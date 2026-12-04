@@ -1,0 +1,75 @@
+---
+name: azure-devops-connector
+description: "Ler e atualizar o Azure DevOps (Boards, Repos, Pipelines, Wiki e Test Plans) pelas tools do servidor MCP azure-devops, com o PAT do usuario cadastrado no Portal. Use para consultar ou criar work items, ler codigo e branches, abrir e revisar pull requests, acompanhar builds e pipelines, ler e publicar wiki e consultar resultados de teste."
+---
+
+# Goal
+
+Acesso ao Azure DevOps da organizacao pelas tools do servidor MCP `azure-devops` (pacote oficial `@azure-devops/mcp`). A credencial e o PAT do usuario, cadastrado em **Configuracao pessoal > MCPs > Azure DevOps** no Portal; o orquestrador o le do banco na hora da chamada. Nenhum token passa pela skill, pelo prompt ou pela maquina.
+
+## Onde estao as tools
+
+As tools chegam pelo gateway do orquestrador. O nome muda conforme o harness:
+
+| Harness | Nome da tool |
+|---------|--------------|
+| Claude Code | `mcp__peoplebudget__azure-devops__<tool>` |
+| Execucao no servidor (MAF) | `<tool>` |
+| Outros (Codex, Copilot) | a tool `<tool>` do servidor `peoplebudget`, prefixo `azure-devops__` |
+
+Se as tools nao aparecerem ou a chamada voltar "precisa do seu token", o usuario ainda nao cadastrou o PAT: oriente o cadastro no Portal e pare. Nao existe caminho alternativo (sem `az` CLI, sem REST com PAT, sem variavel de ambiente).
+
+## Como chamar
+
+A maior parte das tools agrupa operacoes: escolha a operacao no parametro `action`. Na duvida sobre os valores aceitos, chame a tool com uma `action` invalida: o erro lista as validas.
+
+Organizacao e projeto vem do contexto do projeto ativo (AGENTS.md / PROJECT.md). Nao invente nomes.
+
+## Operacoes
+
+| Preciso de | Tool |
+|------------|------|
+| Projetos, times e identidades | `core_list_projects`, `core_list_project_teams`, `core_get_identity_ids` |
+| Ler work items, filhos, revisoes | `wit_work_item` |
+| Criar ou alterar work item, mudar estado | `wit_work_item_write` |
+| Comentar em work item | `wit_work_item_comment_write` |
+| Vincular work items (pai/filho, relacionado, PR) | `wit_work_item_link_write` |
+| Baixar anexo de work item (prints, logs) | `wit_work_item_attachment` |
+| Rodar ou listar queries salvas | `wit_query` |
+| Backlog do time | `wit_backlog` |
+| Iteracoes e capacidade | `work`, `work_iteration_write`, `work_capacity_write` |
+| Buscar work item por texto | `search_workitem` |
+| Repositorios | `repo_repository` |
+| Branches | `repo_branch`, `repo_create_branch` |
+| Ler arquivo ou pasta do repositorio | `repo_file` |
+| Buscar codigo | `search_code` |
+| Buscar commits | `repo_search_commits` |
+| Ler pull requests | `repo_pull_request` |
+| Criar, atualizar, votar, concluir PR | `repo_pull_request_write` |
+| Ler e escrever comentarios de PR | `repo_pull_request_thread`, `repo_pull_request_thread_write` |
+| Builds, logs e artefatos | `pipelines_build`, `pipelines_build_log`, `pipelines_artifact` |
+| Definicoes e execucoes de pipeline | `pipelines_definition`, `pipelines_run` |
+| Disparar ou cancelar pipeline | `pipelines_write` |
+| Wiki | `wiki`, `wiki_upsert_page`, `search_wiki` |
+| Planos, suites e casos de teste | `testplan`, `testplan_test_plan_write`, `testplan_test_suite_write`, `testplan_test_case_write` |
+| Resultado dos testes de um build | `testplan_show_test_results_from_build_id` |
+| Alertas do Advanced Security | `advsec_get_alerts`, `advsec_get_alert_details` |
+
+## Hotfix ou normal (Azure Boards)
+
+Usada pela skill `git-branch-setup` quando o rastreador do projeto e o Azure Boards. Leia o work item com `wit_work_item`:
+
+| Sinal no work item | Classificacao |
+|---|---|
+| Tipo `Hotfix` ou `Incident` | hotfix |
+| Tag `hotfix` (qualquer caixa), em qualquer tipo | hotfix |
+| User Story, Product Backlog Item, Task, Feature, Bug sem a tag `hotfix` | normal |
+
+Na duvida, pergunte. Devolva a classificacao com o motivo (ex.: "Tag hotfix").
+
+## Regras
+
+- Toda tool com `_write` (e `repo_create_branch`, `wiki_upsert_page`) altera o Azure DevOps: confirme com o usuario antes, salvo quando o workflow ja define o passo.
+- Abertura de PR segue a skill `git-pr-open` (titulo, descricao e branch alvo); esta skill so da o acesso.
+- Respostas longas (`testplan`, `wit_query`) vem paginadas: repita a chamada com o `continuationToken` ate ele voltar nulo.
+- Anexo baixado e dado do cliente: grave em `data/<projeto>/out/<ISSUE>/anexos/` e nao copie para fora da pasta da atividade.

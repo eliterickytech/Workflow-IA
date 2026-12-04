@@ -1,0 +1,135 @@
+/* Tour guiado com mascote (RIC-194). Usa apenas tokens do design system
+   (tokens.css) — nunca cor literal fora de var(). */
+
+.tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+}
+
+.tour-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.tour-highlight {
+  position: fixed;
+  border: 2px solid var(--brand-teal);
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px rgba(12, 154, 190, 0.25);
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+
+.tour-balloon {
+  position: fixed;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 360px;
+  min-width: 260px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--dark);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  animation: tour-pop 0.18s ease-out;
+}
+
+@keyframes tour-pop {
+  from { opacity: 0; scale: 0.94; }
+  to { opacity: 1; scale: 1; }
+}
+
+.tour-bot {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--brand-gradient);
+  color: var(--white);
+  font-size: 17px;
+}
+
+.tour-body { min-width: 0; }
+
+.tour-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.tour-text {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tour-dots { display: inline-flex; gap: 4px; }
+
+.tour-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--st-cancel);
+  opacity: 0.45;
+}
+
+.tour-dots i.on {
+  background: var(--brand-teal);
+  opacity: 1;
+}
+
+.tour-actions { display: inline-flex; gap: 6px; }
+
+.tour-skip,
+.tour-nav {
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: var(--st-cancel);
+}
+
+.tour-nav {
+  background: rgba(12, 154, 190, 0.12);
+  color: var(--brand-teal-deep);
+}
+
+.tour-nav.primary {
+  background: var(--brand-gradient);
+  color: var(--white);
+}
+
+.tour-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 900;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-gradient);
+  color: var(--white);
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.tour-fab:hover { filter: brightness(1.08); }

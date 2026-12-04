@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Framework, pacotes de teste e usings herdados de ../Directory.Build.props -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.Domain\PeopleBudget.Orchestrator.Domain.csproj" />
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.Shared\PeopleBudget.Orchestrator.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

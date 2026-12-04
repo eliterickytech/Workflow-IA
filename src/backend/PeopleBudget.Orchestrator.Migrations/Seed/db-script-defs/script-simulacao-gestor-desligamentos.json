@@ -1,0 +1,43 @@
+{
+  "legacy": "SimulationManagement/script simulacao gestor desligamentos.js",
+  "name": "Simulacao gestor desligamentos",
+  "description": "Desligamentos simulados (colaboradores com Dismissal) nas simulacoes de gestor informadas, ordenados por gestor, simulacao e nome. CSV: Gestor, Simulacao, Permissao, Matricula, Nome, Data (data do desligamento).",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationManagementIds", "type": "guid[]", "required": true, "label": "Simulacoes de gestor" }
+  ],
+  "steps": [
+    {
+      "id": "desligamentos",
+      "kind": "aggregate",
+      "collection": "SimulationManagementCollaborator",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "SimulationManagementId": { "$in": { "$param": "SimulationManagementIds" } },
+            "Dismissal": { "$ne": null }
+        } },
+        { "$lookup": { "from": "SimulationManagement", "localField": "SimulationManagementId", "foreignField": "_id", "as": "SimulationManagement" } },
+        { "$unwind": "$SimulationManagement" },
+        { "$lookup": { "from": "PermissionDataAccess", "localField": "SimulationManagement.PermissionDataAccessId", "foreignField": "_id", "as": "PermissionDataAccess" } },
+        { "$unwind": { "path": "$PermissionDataAccess", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Employee", "localField": "EmployeeId", "foreignField": "_id", "as": "Employee" } },
+        { "$unwind": { "path": "$Employee", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Person", "localField": "Employee.PersonId", "foreignField": "_id", "as": "Person" } },
+        { "$unwind": { "path": "$Person", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "_id": 0,
+            "Gestor": "$SimulationManagement.ManagerName",
+            "Simulacao": "$SimulationManagement.Name",
+            "Permissao": "$PermissionDataAccess.Name",
+            "Matricula": "$Employee.Registration",
+            "Nome": "$Person.Name",
+            "Data": "$Dismissal.DismissalDate"
+        } },
+        { "$sort": { "Gestor": 1, "Simulacao": 1, "Nome": 1 } }
+      ],
+      "columns": ["Gestor", "Simulacao", "Permissao", "Matricula", "Nome", "Data"]
+    }
+  ]
+}

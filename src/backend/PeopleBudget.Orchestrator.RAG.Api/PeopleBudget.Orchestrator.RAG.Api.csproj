@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <UserSecretsId>053a6575-923f-436e-aa7f-7503b1289903</UserSecretsId>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>PeopleBudget.Orchestrator.RAG.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.Application\PeopleBudget.Orchestrator.Application.csproj" />
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.Infrastructure\PeopleBudget.Orchestrator.Infrastructure.csproj" />
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.RAG\PeopleBudget.Orchestrator.RAG.csproj" />
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.Web\PeopleBudget.Orchestrator.Web.csproj" />
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.AgentFramework\PeopleBudget.Orchestrator.AgentFramework.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
+    <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+  </ItemGroup>
+
+</Project>

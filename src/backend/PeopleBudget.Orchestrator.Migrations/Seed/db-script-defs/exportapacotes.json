@@ -1,0 +1,144 @@
+{
+  "legacy": "BenefitPlans/ExportaPacotes.js",
+  "name": "Exporta Pacote",
+  "description": "Exporta um pacote (ex.: Gente): valores das contas contabeis do pacote nas alocacoes do ciclo orcamentario das simulacoes de gestor ativas e em aprovacao, agrupados por mes, empresa, estabelecimento, area, CC, item, classe, nivel, funcao, colaborador ou vaga. Parametros: ciclo, status da simulacao (ex.: 3,4,5,6), contas contabeis do pacote, nome do pacote e, opcional, lista de gestores (ManagerName). CSV: gestor, simulacao, empresa, estabelecimento, area, CC, item, classe, nivel, funcao, matricula, admissao, desligamento, conta contabil, nome, tipo, posicao, Values, GradeId, PackageName.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo orcamentario" },
+    { "name": "Status", "type": "int[]", "required": true, "label": "Status da simulacao (ex.: 3,4,5,6)" },
+    { "name": "ManagerNames", "type": "string[]", "required": false, "label": "Gestores (ManagerName)" },
+    { "name": "LedgerAccountIds", "type": "guid[]", "required": true, "label": "Contas contabeis do pacote" },
+    { "name": "PackageName", "type": "string", "required": true, "label": "Nome do pacote (ex.: Gente)" }
+  ],
+  "steps": [
+    {
+      "id": "pacote",
+      "kind": "aggregate",
+      "collection": "SimulationManagement",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "ForApproval": true,
+            "Status": { "$in": { "$param": "Status" } },
+            "BudgetCycleId": { "$param": "BudgetCycleId" },
+            "ManagerName": { "$optional": "ManagerNames", "value": { "$in": { "$param": "ManagerNames" } } }
+        } },
+        { "$project": {
+            "_id": "$_id", "DateCreated": "$DateCreated", "DateUpdated": "$DateUpdated", "ContextId": "$BudgetCycleId",
+            "CompanyGroupId": "$CompanyGroupId", "SimulationManagementId": "$_id", "SimulationManagementName": "$Name",
+            "PermissionDataAccessId": "$PermissionDataAccessId", "PermissionDataCalculationId": "$PermissionDataCalculationId",
+            "SimulationPlaninngId": "$SimulationPlaninngId", "ManagerName": "$ManagerName", "Status": "$Status"
+        } },
+        { "$lookup": { "from": "BudgetCycle", "localField": "SimulationManagementId", "foreignField": "SimulationManagementId", "as": "BudgetCycle" } },
+        { "$unwind": { "path": "$BudgetCycle", "preserveNullAndEmptyArrays": true } },
+        { "$match": { "BudgetCycle.Active": true } },
+        { "$project": {
+            "_id": 0, "BudgetCycleId": "$BudgetCycle._id", "SimulationManagementName": "$SimulationManagementName",
+            "PermissionDataAccessId": "$PermissionDataAccessId", "ManagerName": "$ManagerName", "Status": "$Status"
+        } },
+        { "$lookup": { "from": "BudgetAllocation", "localField": "BudgetCycleId", "foreignField": "BudgetCycleId", "as": "BudgetAllocation" } },
+        { "$unwind": { "path": "$BudgetAllocation", "preserveNullAndEmptyArrays": true } },
+        { "$match": { "BudgetAllocation.Active": true } },
+        { "$addFields": {
+            "AccountingFilters": { "$filter": {
+                "input": "$BudgetAllocation.Accountings",
+                "as": "item",
+                "cond": { "$in": ["$$item.LedgerAccountId", { "$param": "LedgerAccountIds" }] }
+            } }
+        } },
+        { "$unwind": "$AccountingFilters" },
+        { "$group": {
+            "_id": {
+              "Year": "$BudgetAllocation.Year",
+              "Month": "$BudgetAllocation.Month",
+              "LedgerAccountId": "$AccountingFilters.LedgerAccountId",
+              "EmployerId": "$BudgetAllocation.EmployerId",
+              "EstablishmentId": "$BudgetAllocation.EstablishmentId",
+              "DepartmentId": "$BudgetAllocation.DepartmentId",
+              "CostCenterId": "$BudgetAllocation.CostCenterId",
+              "AccountingItemId": "$BudgetAllocation.AccountingItemId",
+              "ValueClassId": "$BudgetAllocation.ValueClassId",
+              "CarrierLevelId": "$BudgetAllocation.CarrierLevelId",
+              "FunctionId": "$BudgetAllocation.FunctionId",
+              "EmployeeId": "$BudgetAllocation.EmployeeId",
+              "Type": "$BudgetAllocation.Type",
+              "GradePositionCode": "$BudgetAllocation.Grade.PositionCode",
+              "GradeId": "$BudgetAllocation.Grade._id",
+              "GradeStart": "$BudgetAllocation.Grade.Start",
+              "GradeEnd": "$BudgetAllocation.Grade.End",
+              "DismissalDate": "$BudgetAllocation.DismissalDate",
+              "ManagerName": "$ManagerName",
+              "SimulationName": "$SimulationManagementName"
+            },
+            "Situation": { "$first": "$BudgetAllocation.Situation" },
+            "Value": { "$sum": "$AccountingFilters.Money.Value" }
+        } },
+        { "$lookup": { "from": "Employer", "localField": "_id.EmployerId", "foreignField": "_id", "as": "Employer" } },
+        { "$lookup": { "from": "Establishment", "localField": "_id.EstablishmentId", "foreignField": "_id", "as": "Establishment" } },
+        { "$lookup": { "from": "Department", "localField": "_id.DepartmentId", "foreignField": "_id", "as": "Department" } },
+        { "$lookup": { "from": "CostCenter", "localField": "_id.CostCenterId", "foreignField": "_id", "as": "CostCenter" } },
+        { "$lookup": { "from": "AccountingItem", "localField": "_id.AccountingItemId", "foreignField": "_id", "as": "AccountingItem" } },
+        { "$lookup": { "from": "ValueClass", "localField": "_id.ValueClassId", "foreignField": "_id", "as": "ValueClass" } },
+        { "$lookup": { "from": "CarrierLevel", "localField": "_id.CarrierLevelId", "foreignField": "_id", "as": "CarrierLevel" } },
+        { "$lookup": { "from": "Function", "localField": "_id.FunctionId", "foreignField": "_id", "as": "Function" } },
+        { "$lookup": {
+            "from": "Employee",
+            "let": { "employeeId": "$_id.EmployeeId" },
+            "pipeline": [
+              { "$match": { "$expr": { "$eq": ["$_id", "$$employeeId"] } } },
+              { "$lookup": {
+                  "from": "Person",
+                  "let": { "personId": "$PersonId" },
+                  "pipeline": [
+                    { "$match": { "$expr": { "$eq": ["$_id", "$$personId"] } } },
+                    { "$limit": 1 }
+                  ],
+                  "as": "Person"
+              } },
+              { "$limit": 1 }
+            ],
+            "as": "Employee"
+        } },
+        { "$lookup": { "from": "LedgerAccount", "localField": "_id.LedgerAccountId", "foreignField": "_id", "as": "LedgerAccount" } },
+        { "$project": {
+            "_id": 0,
+            "ManagerName": "$_id.ManagerName",
+            "SimulationName": "$_id.SimulationName",
+            "EmployerRegistration": { "$first": "$Employer.Identification.Number" },
+            "EmployerRegistrationMasked": { "$first": "$Employer.Identification.Masked" },
+            "Employer": { "$first": "$Employer.Name" },
+            "Establishment": { "$first": "$Establishment.BusinessName" },
+            "EstablishmentRegistration": { "$first": "$Establishment.Identification.Number" },
+            "EstablishmentRegistrationMasked": { "$first": "$Establishment.Identification.Masked" },
+            "Department": { "$first": "$Department.Name" },
+            "CostCenterCode": { "$first": "$CostCenter.Code" },
+            "CostCenter": { "$first": "$CostCenter.Name" },
+            "AccountingItemCode": { "$first": "$AccountingItem.Number" },
+            "AccountingItem": { "$first": "$AccountingItem.Name" },
+            "AccountingValueClassCode": { "$first": "$ValueClass.Number" },
+            "AccountingValueClass": { "$first": "$ValueClass.Name" },
+            "CarrierLevel": { "$first": "$CarrierLevel.Name" },
+            "Function": { "$first": "$Function.Name" },
+            "PersonId": { "$first": "$Employee.PersonId" },
+            "Registration": { "$first": "$Employee.Registration" },
+            "AdmissionDate": { "$cond": { "if": { "$eq": ["$_id.Type", 2] }, "then": "$_id.GradeStart", "else": { "$first": "$Employee.Admission.Date" } } },
+            "DismissalDate": { "$cond": { "if": { "$eq": ["$_id.Type", 2] }, "then": "$_id.GradeEnd", "else": "$_id.DismissalDate" } },
+            "LedgerAccountCode": { "$first": "$LedgerAccount.Code" },
+            "LedgerAccountName": { "$first": "$LedgerAccount.Name" },
+            "Name": { "$cond": { "if": { "$eq": ["$_id.Type", 2] }, "then": "Vaga", "else": { "$first": { "$first": "$Employee.Person.Name" } } } },
+            "Type": "$_id.Type",
+            "PositionNumber": "$_id.GradePositionCode",
+            "Values": { "$toDouble": "$Value" },
+            "GradeId": "$_id.GradeId",
+            "PackageName": { "$literal": { "$param": "PackageName" } }
+        } }
+      ],
+      "columns": ["ManagerName", "SimulationName", "EmployerRegistration", "EmployerRegistrationMasked", "Employer", "Establishment",
+        "EstablishmentRegistration", "EstablishmentRegistrationMasked", "Department", "CostCenterCode", "CostCenter",
+        "AccountingItemCode", "AccountingItem", "AccountingValueClassCode", "AccountingValueClass", "CarrierLevel", "Function",
+        "PersonId", "Registration", "AdmissionDate", "DismissalDate", "LedgerAccountCode", "LedgerAccountName", "Name", "Type",
+        "PositionNumber", "Values", "GradeId", "PackageName"]
+    }
+  ]
+}

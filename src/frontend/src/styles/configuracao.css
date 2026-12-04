@@ -1,0 +1,221 @@
+/* configuracao.css — visual do wizard de configuracao inicial (RIC-17).
+   Espelha o mock (Configuracao do ambiente): stepper horizontal, tiles de
+   provider, linhas de subprojeto e campo de PAT com toggle. Usa tokens do
+   design system (adapta a tema claro/escuro). */
+
+.cfg-wizard { --cfg-gap: 14px; }
+
+/* ── Stepper horizontal (circulo + label + sub, com linhas conectoras) ── */
+.cfg-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 20px;
+}
+.cfg-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+.cfg-step-dot {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  border: 2px solid var(--border-strong);
+  color: var(--fg3);
+  background: var(--card-bg);
+  transition: all .15s;
+}
+.cfg-step.active .cfg-step-dot {
+  border-color: var(--tt-primary);
+  color: #fff;
+  background: var(--tt-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tt-primary) 20%, transparent);
+}
+.cfg-step.done .cfg-step-dot {
+  border-color: var(--st-done);
+  color: #fff;
+  background: var(--st-done);
+}
+.cfg-step-txt { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.cfg-step-txt b { font-size: 13px; color: var(--fg2); }
+.cfg-step.active .cfg-step-txt b { color: var(--fg1); }
+.cfg-step-txt small { font-size: 11px; color: var(--fg3); }
+.cfg-steps-line {
+  flex: 1;
+  height: 2px;
+  min-width: 24px;
+  background: var(--border-strong);
+  border-radius: 2px;
+}
+.cfg-steps-line.on { background: var(--tt-primary); }
+
+/* ── Caminho base ── */
+.cfg-base {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--field-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 4px 6px 4px 12px;
+  margin-bottom: 14px;
+}
+.cfg-base > i { color: var(--fg3); }
+.cfg-base input {
+  flex: 1;
+  border: none;
+  background: none;
+  outline: none;
+  color: var(--fg1);
+  font-size: 13px;
+  font-family: var(--font-mono, monospace);
+}
+.cfg-base input::placeholder { color: var(--fg3); font-family: var(--font-mono, monospace); }
+
+/* ── Linha de subprojeto ── */
+.cfg-sub {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line, rgba(127, 127, 127, .16));
+}
+.cfg-sub:last-child { border-bottom: none; }
+/* Provedor LLM com logo de marca (SVG guardado no banco): fundo claro, logo colorido. */
+.cfg-llm-svg { padding: 6px; }
+.cfg-llm-svg svg { width: 100%; height: 100%; display: block; }
+.cfg-sub-av {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 17px;
+}
+.cfg-sub-meta { flex: 0 0 210px; min-width: 0; }
+.cfg-sub-meta b {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  color: var(--fg1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cfg-sub-meta small { font-size: 11px; color: var(--fg3); }
+.cfg-sub-path { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cfg-sub-path .form-input { flex: 1; }
+
+/* ── Tiles de provider ── */
+.cfg-providers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.cfg-provider {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 118px;
+  padding: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  cursor: pointer;
+  transition: all .15s;
+}
+.cfg-provider:hover { border-color: var(--tt-primary); }
+.cfg-provider.on {
+  border-color: var(--tt-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tt-primary) 18%, transparent);
+}
+.cfg-provider-ic { font-size: 30px; line-height: 1; }
+.cfg-provider-name { font-size: 14px; font-weight: 600; color: var(--fg1); }
+.cfg-provider-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tt-primary);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+
+/* ── Painel de credenciais (aparece abaixo dos tiles) ── */
+.cfg-panel {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--tt-primary);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--tt-primary) 5%, transparent);
+}
+.cfg-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.cfg-fields .cfg-col-2 { grid-column: 1 / -1; }
+.cfg-field { display: flex; flex-direction: column; gap: 4px; }
+
+/* ── Campo de PAT (icone de chave + olho) ── */
+.cfg-pat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--field-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 0 10px;
+}
+.cfg-pat:focus-within { border-color: var(--tt-primary); }
+.cfg-pat > i { color: var(--fg3); font-size: 12px; }
+.cfg-pat input {
+  flex: 1;
+  border: none;
+  background: none;
+  outline: none;
+  color: var(--fg1);
+  font-size: 13px;
+  font-family: var(--font-mono, monospace);
+  padding: 8px 0;
+}
+.cfg-pat button {
+  border: none;
+  background: none;
+  color: var(--fg3);
+  cursor: pointer;
+  padding: 4px;
+}
+.cfg-pat button:hover { color: var(--fg1); }
+
+.cfg-test-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.cfg-test-msg { font-size: 12px; }
+.cfg-test-msg.ok { color: var(--st-done); }
+.cfg-test-msg.err { color: var(--st-failed); }
+
+@media (max-width: 760px) {
+  .cfg-providers { grid-template-columns: 1fr; }
+  .cfg-fields { grid-template-columns: 1fr; }
+  .cfg-sub { flex-wrap: wrap; }
+  .cfg-sub-meta { flex-basis: auto; }
+}

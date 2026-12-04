@@ -1,0 +1,163 @@
+//BudgetCycleID's dos cálculos:
+Base de referência [Base de Referência - OR 2026 - Oficial IV]: BudgetCycleId: CSUUID("598FC037-D198-4469-8642-8E6EA44C6CAA"),
+Planejamento [Orçamento 2026 - V.05]: BudgetCycleId: CSUUID("42680DD5-B665-4F31-807C-E2A66539B467")
+
+//Query para achar os ids das simulações do gestor com filtro de SimulationPlaninngId e status de calculados/aprovados
+db.getCollection("SimulationManagement").find({ 
+    "Active" : true,
+    "SimulationPlaninngId" : CSUUID("77CED907-6698-4DA8-BB5A-7D722259694E"),
+    "Status" : { "$in" : [3, 4, 5, 6] } ,
+	"ForApproval" : true
+	},	
+  {
+    _id: 1
+  })
+
+//Query para achar os ids dos ciclos das simulações do gestor calculadas baseados passando a lista de IDs da query acima em SimulationManagementId
+db.BudgetCycle.find({
+  SimulationManagementId: {
+    $in: [
+
+    ]
+  }
+},{"_id" : 1})
+
+//Query para achar empregados que não foram calculados comparando o BudgetCycleID do planejamento com a lista de IDs da query acima em BudgetCycleID 
+db.BudgetAllocation.aggregate([
+  // 1️⃣ Filtra registros principais
+  {
+    $match: {
+      Active: true,
+      BudgetCycleId: CSUUID("42680DD5-B665-4F31-807C-E2A66539B467"),
+      Year: 2026,
+      Month: 12,
+      Type: 1
+    }
+  },
+
+  // 2️⃣ Lookup para encontrar possíveis correspondências em outros ciclos
+  {
+    $lookup: {
+      from: "BudgetAllocation",
+      let: { empId: "$EmployeeId" },
+      pipeline: [
+        {
+          $match: {
+            $expr: {
+              $and: [
+                { $eq: ["$Active", true] },
+                { $eq: ["$EmployeeId", "$$empId"] },
+                { $in: ["$BudgetCycleId", []] } // adicionar ciclos aqui, se necessário
+              ]
+            }
+          }
+        }
+      ],
+      as: "matchedInSecondCycle"
+    }
+  },
+
+  // 3️⃣ Mantém apenas quem não tem correspondência no outro ciclo
+  {
+    $match: {
+      matchedInSecondCycle: { $eq: [] }
+    }
+  },
+
+  // 4️⃣ Lookup para Employee
+  {
+    $lookup: {
+      from: "Employee",
+      localField: "EmployeeId",
+      foreignField: "_id",
+      as: "Employee"
+    }
+  },
+  { $unwind: "$Employee" },
+
+  // 5️⃣ Lookup para CostCenter (pega dados do centro de custo atual)
+  {
+    $lookup: {
+      from: "CostCenter",
+      localField: "CostCenterEmployeeId",
+      foreignField: "_id",
+      as: "CostCenter"
+    }
+  },
+  {
+    $unwind: {
+      path: "$CostCenter",
+      preserveNullAndEmptyArrays: true
+    }
+  },
+
+  // 6️⃣ Novo relacionamento: lookup em CostCenterGroupCostCenter
+  {
+    $lookup: {
+      from: "CostCenterGroupCostCenter",
+      let: { ccId: "$CostCenterEmployeeId" },
+      pipeline: [
+        {
+          $match: {
+            $expr: {
+              $and: [
+                { $eq: ["$Active", true] },
+                { $eq: ["$CostCenterId", "$$ccId"] }
+              ]
+            }
+          }
+        }
+      ],
+      as: "CostCenterGroupLink"
+    }
+  },
+  {
+    $unwind: {
+      path: "$CostCenterGroupLink",
+      preserveNullAndEmptyArrays: true // mantém mesmo se não tiver vínculo de grupo
+    }
+  },
+
+  // 7️⃣ Lookup para CostCenterGroup, usando o CostCenterGroupId do link
+  {
+    $lookup: {
+      from: "CostCenterGroup",
+      let: { ccGroupId: "$CostCenterGroupLink.CostCenterGroupId" },
+      pipeline: [
+        {
+          $match: {
+            $expr: {
+              $and: [
+                { $eq: ["$Active", true] },
+                { $eq: ["$_id", "$$ccGroupId"] }
+              ]
+            }
+          }
+        }
+      ],
+      as: "CostCenterGroup"
+    }
+  },
+  {
+    $unwind: {
+      path: "$CostCenterGroup",
+      preserveNullAndEmptyArrays: true // mantém mesmo se não houver grupo vinculado
+    }
+  },
+
+  // 8️⃣ Projeção final
+  {
+    $project: {
+      _id: 0,
+      EmployeeRegistration: "$Employee.Registration",
+      CostCenterCode: "$CostCenter.Code",
+      CostCenterName: "$CostCenter.Name",
+      CostCenterGroupName: "$CostCenterGroup.Name"
+    }
+  },
+
+  // 9️⃣ Ordenação
+  {
+    $sort: { EmployeeRegistration: 1 }
+  }
+])

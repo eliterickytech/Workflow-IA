@@ -1,0 +1,48 @@
+---
+name: linear-connector
+description: "Ler e atualizar o Linear do projeto pelas tools do servidor MCP linear, com a credencial do usuario cadastrada no Portal. Use para ler issues, comentarios, projetos, times e usuarios, criar ou atualizar issues e comentar no Linear."
+---
+
+# Goal
+
+Acesso ao Linear pelas tools do servidor MCP `linear`. A credencial e a API key do usuario, cadastrada em **Configuracao pessoal > MCPs > Linear** no Portal; o orquestrador a le do banco na hora da chamada. Nenhum token passa pela skill, pelo prompt, pela maquina ou por variavel de ambiente.
+
+## Onde estao as tools
+
+| Harness | Nome da tool |
+|---------|--------------|
+| Claude Code | `mcp__peoplebudget__linear__<tool>` |
+| Execucao no servidor (MAF) | `<tool>` |
+| Outros (Codex, Copilot) | a tool `<tool>` do servidor `peoplebudget`, prefixo `linear__` |
+
+Se as tools nao aparecerem, o projeto nao tem o Linear como rastreador, o MCP esta desativado ou o usuario nao cadastrou a credencial. Avise e pare: nao existe caminho alternativo (sem chamada GraphQL direta).
+
+## Operacoes
+
+| Preciso de | Tool |
+|------------|------|
+| Ler uma issue (aceita o identificador, ex.: `RIC-201`) | `get_issue` |
+| Buscar issues por time, estado, responsavel e datas | `list_issues` |
+| Criar issue | `create_issue` |
+| Alterar titulo, descricao, estado ou responsavel | `update_issue` |
+| Ler comentarios | `list_comments` |
+| Comentar | `create_comment` |
+| Times, projetos e usuarios (para descobrir ids) | `list_teams`, `list_projects`, `list_users` |
+
+## Hotfix ou normal
+
+Usada pela skill `git-branch-setup` para escolher a base da branch. Leia a issue com `get_issue`:
+
+| Sinal na issue | Classificacao |
+|---|---|
+| Label `hotfix` (qualquer caixa) | hotfix |
+| Label `bug` com prioridade Urgent e label de producao (`producao`/`production`) | hotfix |
+| Qualquer outra issue | normal |
+
+Na duvida, pergunte. Devolva a classificacao com o motivo (ex.: "Label hotfix").
+
+## Regras
+
+- Criar, atualizar e comentar alteram o Linear: confirme com o usuario antes, salvo quando o workflow ja define o passo.
+- Nao invente ids de time, estado ou usuario: descubra com `list_teams` e `list_users` antes de criar ou transicionar.
+- O link da issue vem no campo `url` da resposta; nao monte link a mao.

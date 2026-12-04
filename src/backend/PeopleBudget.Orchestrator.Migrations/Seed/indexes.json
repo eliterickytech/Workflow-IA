@@ -1,0 +1,1246 @@
+[
+ {
+  "collection": "access_requests",
+  "indexes": [
+   {
+    "key": {
+     "email": {
+      "$numberInt": "1"
+     },
+     "areaId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ux_access_requests_email_area_pending",
+    "unique": true,
+    "partialFilterExpression": {
+     "status": "Pending"
+    }
+   },
+   {
+    "key": {
+     "areaId": {
+      "$numberInt": "1"
+     },
+     "status": {
+      "$numberInt": "1"
+     },
+     "createdAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "idx_access_requests_area_status_created"
+   }
+  ]
+ },
+ {
+  "collection": "activities",
+  "indexes": [
+   {
+    "key": {
+     "code": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_code",
+    "unique": true
+   },
+   {
+    "key": {
+     "createdBy": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_createdBy"
+   },
+   {
+    "key": {
+     "isActive": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_isActive"
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   },
+   {
+    "key": {
+     "lastExecutionStatusId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_lastExecutionStatusId"
+   },
+   {
+    "key": {
+     "subProjectIds.subProjectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_subProjectIds_fk"
+   }
+  ]
+ },
+ {
+  "collection": "agents",
+  "indexes": [
+   {
+    "key": {
+     "role": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_agents_role"
+   },
+   {
+    "key": {
+     "isActive": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_agents_isActive"
+   },
+   {
+    "key": {
+     "name": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_agents_name",
+    "unique": true
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   }
+  ]
+ },
+ {
+  "collection": "approval_requests",
+  "indexes": [
+   {
+    "key": {
+     "resolved": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_approval_requests_resolved"
+   },
+   {
+    "key": {
+     "activityId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_approval_requests_activityId"
+   }
+  ]
+ },
+ {
+  "collection": "audit_logs",
+  "indexes": [
+   {
+    "key": {
+     "timestamp": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_timestamp_desc"
+   },
+   {
+    "key": {
+     "action": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_action"
+   },
+   {
+    "key": {
+     "actorUserId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_actor_user_id"
+   },
+   {
+    "key": {
+     "targetUserId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_target_user_id",
+    "sparse": true
+   },
+   {
+    "key": {
+     "action": {
+      "$numberInt": "1"
+     },
+     "timestamp": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_action_timestamp"
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   },
+   {
+    "key": {
+     "result": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_result"
+   },
+   {
+    "key": {
+     "category": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_category"
+   }
+  ]
+ },
+ {
+  "collection": "catalog_families",
+  "indexes": [
+   {
+    "key": {
+     "name": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_catalog_families_name",
+    "unique": true
+   }
+  ]
+ },
+ {
+  "collection": "catalog_files",
+  "indexes": [
+   {
+    "key": {
+     "name": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_catalog_files_name",
+    "unique": true
+   }
+  ]
+ },
+ {
+  "collection": "catalog_sync_runs",
+  "indexes": [
+   {
+    "key": {
+     "userId": {
+      "$numberInt": "1"
+     },
+     "projectId": {
+      "$numberInt": "1"
+     },
+     "startedAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "idx_catalog_sync_runs_scope_started"
+   }
+  ]
+ },
+ {
+  "collection": "catalog_sync_state",
+  "indexes": [
+   {
+    "key": {
+     "userId": {
+      "$numberInt": "1"
+     },
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_catalog_sync_state_scope",
+    "unique": true
+   }
+  ]
+ },
+ {
+  "collection": "cli_session_logs",
+  "indexes": [
+   {
+    "key": {
+     "sessionId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_cli_session_logs_sessionId",
+    "unique": true
+   },
+   {
+    "key": {
+     "activityId": {
+      "$numberInt": "1"
+     },
+     "startedAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "idx_cli_session_logs_activity_startedAt"
+   }
+  ]
+ },
+ {
+  "collection": "domains",
+  "indexes": [
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId_unique",
+    "unique": true
+   },
+   {
+    "key": {
+     "urls.url": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_urls_url_unique",
+    "unique": true
+   }
+  ]
+ },
+ {
+  "collection": "execution_gates",
+  "indexes": [
+   {
+    "key": {
+     "executionId": {
+      "$numberInt": "1"
+     },
+     "gateName": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_exec_gate"
+   },
+   {
+    "key": {
+     "activityId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_activity"
+   },
+   {
+    "key": {
+     "status": {
+      "$numberInt": "1"
+     },
+     "requestedAt": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_status_time"
+   }
+  ]
+ },
+ {
+  "collection": "execution_statuses",
+  "indexes": [
+   {
+    "key": {
+     "code": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_code",
+    "unique": true
+   },
+   {
+    "key": {
+     "order": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_order"
+   }
+  ]
+ },
+ {
+  "collection": "executions",
+  "indexes": [
+   {
+    "key": {
+     "workflowId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_executions_workflowId"
+   },
+   {
+    "key": {
+     "status": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_executions_status"
+   },
+   {
+    "key": {
+     "startedAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_executions_startedAt_desc"
+   },
+   {
+    "key": {
+     "activity": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_executions_activity",
+    "sparse": true
+   },
+   {
+    "key": {
+     "issue": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_executions_issue",
+    "sparse": true
+   },
+   {
+    "key": {
+     "workflowName": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_executions_workflowName",
+    "sparse": true
+   },
+   {
+    "key": {
+     "issue": {
+      "$numberInt": "1"
+     },
+     "startedAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_executions_issue_startedAt",
+    "sparse": true
+   },
+   {
+    "key": {
+     "statusId": {
+      "$numberInt": "1"
+     },
+     "driver": {
+      "$numberInt": "1"
+     },
+     "claimedBy": {
+      "$numberInt": "1"
+     },
+     "queuedAt": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_executions_queue_claim"
+   },
+   {
+    "key": {
+     "statusId": {
+      "$numberInt": "1"
+     },
+     "driver": {
+      "$numberInt": "1"
+     },
+     "claimHeartbeatAt": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_executions_expired_claims"
+   }
+  ]
+ },
+ {
+  "collection": "hook_events",
+  "indexes": [
+   {
+    "key": {
+     "createdAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_created"
+   },
+   {
+    "key": {
+     "hookName": {
+      "$numberInt": "1"
+     },
+     "createdAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_hook_created"
+   },
+   {
+    "key": {
+     "executionId": {
+      "$numberInt": "1"
+     },
+     "createdAt": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_execution"
+   }
+  ]
+ },
+ {
+  "collection": "knowledge_qa_messages",
+  "indexes": [
+   {
+    "key": {
+     "userId": {
+      "$numberInt": "1"
+     },
+     "projectId": {
+      "$numberInt": "1"
+     },
+     "createdAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_user_project_createdAt"
+   }
+  ]
+ },
+ {
+  "collection": "llm_providers",
+  "indexes": [
+   {
+    "key": {
+     "name": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_name_unique",
+    "unique": true
+   },
+   {
+    "key": {
+     "isDefault": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_isDefault"
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   }
+  ]
+ },
+ {
+  "collection": "mcp_servers",
+  "indexes": [
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   }
+  ]
+ },
+ {
+  "collection": "memories",
+  "indexes": [
+   {
+    "key": {
+     "type": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_memories_type"
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     },
+     "name": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_memories_project_name",
+    "unique": true
+   }
+  ]
+ },
+ {
+  "collection": "bootstrap_documents",
+  "indexes": [
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     },
+     "fileName": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ux_bootstrap_documents_project_file",
+    "unique": true
+   }
+  ]
+ },
+ {
+  "collection": "notifications",
+  "indexes": [
+   {
+    "key": {
+     "userId": {
+      "$numberInt": "1"
+     },
+     "isActive": {
+      "$numberInt": "1"
+     },
+     "createdAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "idx_notifications_user_active_created"
+   },
+   {
+    "key": {
+     "userId": {
+      "$numberInt": "1"
+     },
+     "isActive": {
+      "$numberInt": "1"
+     },
+     "isRead": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_notifications_user_active_read"
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_notifications_project"
+   }
+  ]
+ },
+ {
+  "collection": "prerequisites",
+  "indexes": [
+   {
+    "key": {
+     "key": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_prerequisites_key",
+    "unique": true
+   },
+   {
+    "key": {
+     "kind": {
+      "$numberInt": "1"
+     },
+     "order": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_prerequisites_kind_order"
+   }
+  ]
+ },
+ {
+  "collection": "project_settings",
+  "indexes": [
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ux_project_settings_projectId",
+    "unique": true
+   }
+  ]
+ },
+ {
+  "collection": "projects",
+  "indexes": [
+   {
+    "key": {
+     "slug": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_projects_slug",
+    "unique": true
+   },
+   {
+    "key": {
+     "isActive": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_projects_isActive"
+   }
+  ]
+ },
+ {
+  "collection": "prompt_forms",
+  "indexes": []
+ },
+ {
+  "collection": "prompt_templates",
+  "indexes": [
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   }
+  ]
+ },
+ {
+  "collection": "rag_documents",
+  "indexes": [
+   {
+    "key": {
+     "source": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_source"
+   },
+   {
+    "key": {
+     "category": {
+      "$numberInt": "1"
+     },
+     "createdAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_category_createdAt"
+   },
+   {
+    "key": {
+     "createdAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_createdAt"
+   },
+   {
+    "key": {
+     "_fts": "text",
+     "_ftsx": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_text_content_title_source",
+    "weights": {
+     "content": {
+      "$numberInt": "1"
+     },
+     "metadata.breadcrumb": {
+      "$numberInt": "6"
+     },
+     "metadata.identifiers": {
+      "$numberInt": "8"
+     },
+     "metadata.title": {
+      "$numberInt": "10"
+     },
+     "source": {
+      "$numberInt": "5"
+     },
+     "title": {
+      "$numberInt": "10"
+     }
+    },
+    "default_language": "portuguese",
+    "language_override": "_pbTextLanguage",
+    "textIndexVersion": {
+     "$numberInt": "3"
+    }
+   }
+  ]
+ },
+ {
+  "collection": "rag_eval_questions",
+  "indexes": [
+   {
+    "key": {
+     "active": {
+      "$numberInt": "1"
+     },
+     "category": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_active_category"
+   },
+   {
+    "key": {
+     "category": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_category"
+   }
+  ]
+ },
+ {
+  "collection": "rag_eval_runs",
+  "indexes": [
+   {
+    "key": {
+     "runAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_runAt_desc"
+   }
+  ]
+ },
+ {
+  "collection": "rag_execution_memories",
+  "indexes": []
+ },
+ {
+  "collection": "rag_folder_sources",
+  "indexes": []
+ },
+ {
+  "collection": "rag_query_logs",
+  "indexes": [
+   {
+    "key": {
+     "ts": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ts_-1"
+   }
+  ]
+ },
+ {
+  "collection": "roles",
+  "indexes": [
+   {
+    "key": {
+     "name": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_roles_name_unique",
+    "unique": true
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   }
+  ]
+ },
+ {
+  "collection": "shared_instructions",
+  "indexes": []
+ },
+ {
+  "collection": "skills",
+  "indexes": [
+   {
+    "key": {
+     "category": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_skills_category"
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     },
+     "name": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ux_skills_project_name",
+    "unique": true
+   }
+  ]
+ },
+ {
+  "collection": "spec_refinements",
+  "indexes": [
+   {
+    "key": {
+     "issueKey": {
+      "$numberInt": "1"
+     },
+     "mode": {
+      "$numberInt": "1"
+     },
+     "isActive": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_issueKey_mode_active"
+   },
+   {
+    "key": {
+     "createdBy": {
+      "$numberInt": "1"
+     },
+     "updatedAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_createdBy_updatedAt"
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     },
+     "status": {
+      "$numberInt": "1"
+     },
+     "updatedAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_project_status_updatedAt"
+   },
+   {
+    "key": {
+     "squadId": {
+      "$numberInt": "1"
+     },
+     "updatedAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "ix_squadId_updatedAt"
+   }
+  ]
+ },
+ {
+  "collection": "squads",
+  "indexes": [
+   {
+    "key": {
+     "slug": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_squads_slug_unique",
+    "unique": true
+   }
+  ]
+ },
+ {
+  "collection": "tdn_agent_runs",
+  "indexes": [
+   {
+    "key": {
+     "jobId": {
+      "$numberInt": "1"
+     },
+     "at": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "jobId_at"
+   },
+   {
+    "key": {
+     "agentName": {
+      "$numberInt": "1"
+     },
+     "at": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "agentName_at"
+   }
+  ]
+ },
+ {
+  "collection": "tdn_documents",
+  "indexes": [
+   {
+    "key": {
+     "pageId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "pageId_unique",
+    "unique": true
+   },
+   {
+    "key": {
+     "jobId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "jobId"
+   },
+   {
+    "key": {
+     "rootId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "rootId"
+   }
+  ]
+ },
+ {
+  "collection": "tdn_jobs",
+  "indexes": [
+   {
+    "key": {
+     "status": {
+      "$numberInt": "1"
+     },
+     "createdAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "status_createdAt"
+   }
+  ]
+ },
+ {
+  "collection": "tdn_summaries",
+  "indexes": [
+   {
+    "key": {
+     "documentId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "documentId_unique",
+    "unique": true
+   },
+   {
+    "key": {
+     "status": {
+      "$numberInt": "1"
+     },
+     "updatedAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "status_updatedAt"
+   }
+  ]
+ },
+ {
+  "collection": "technologies",
+  "indexes": [
+   {
+    "key": {
+     "name": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_technologies_name_unique",
+    "unique": true
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   }
+  ]
+ },
+ {
+  "collection": "tools",
+  "indexes": [
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   }
+  ]
+ },
+ {
+  "collection": "user_sync_control",
+  "indexes": [
+   {
+    "key": {
+     "userId": {
+      "$numberInt": "1"
+     },
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_user_sync_control_user_project",
+    "unique": true
+   }
+  ]
+ },
+ {
+  "collection": "users",
+  "indexes": [
+   {
+    "key": {
+     "projects.email": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_users_projects_email_unique",
+    "unique": true,
+    "sparse": true
+   }
+  ]
+ },
+ {
+  "collection": "webhook_deliveries",
+  "indexes": [
+   {
+    "key": {
+     "executionId": {
+      "$numberInt": "1"
+     },
+     "webhookUrl": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_execution_webhook_unique",
+    "unique": true
+   },
+   {
+    "key": {
+     "workflowId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_workflowId"
+   },
+   {
+    "key": {
+     "status": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_status"
+   },
+   {
+    "key": {
+     "lastAttemptAt": {
+      "$numberInt": "-1"
+     }
+    },
+    "name": "idx_lastAttemptAt"
+   },
+   {
+    "key": {
+     "projects": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_projects"
+   }
+  ]
+ },
+ {
+  "collection": "workflows",
+  "indexes": [
+   {
+    "key": {
+     "type": {
+      "$numberInt": "1"
+     },
+     "context": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_workflows_type_context"
+   },
+   {
+    "key": {
+     "isActive": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "idx_workflows_isActive"
+   },
+   {
+    "key": {
+     "projectId": {
+      "$numberInt": "1"
+     }
+    },
+    "name": "ix_projectId"
+   }
+  ]
+ }
+]

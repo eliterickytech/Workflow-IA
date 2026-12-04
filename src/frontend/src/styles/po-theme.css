@@ -1,0 +1,324 @@
+/* Ponte entre @po-ui/style e os componentes React do Portal.
+   As variaveis oficiais sao importadas uma vez em main.tsx; preferencias em AppShell. */
+:root {
+  --app-bg: var(--color-neutral-light-05);
+  --card-bg: var(--color-neutral-light-00);
+  --border: var(--color-neutral-light-20);
+  --border-strong: var(--color-neutral-mid-40);
+  --fg1: var(--color-neutral-dark-90);
+  --fg2: var(--color-neutral-dark-70);
+  --fg3: var(--color-neutral-dark-70);
+  --silver: var(--color-neutral-light-10);
+  --silver-lighter: var(--color-neutral-light-05);
+  --font-sans: var(--font-family-theme), Arial, sans-serif;
+  --pbo-space-sm: 8px;
+  --pbo-space-md: 16px;
+  --pbo-space-lg: 24px;
+  --pbo-control-height: 44px;
+  --pbo-cell-padding: 12px;
+}
+
+.rt-app,
+.login-screen {
+  --color-brand-01-base: var(--tt-primary);
+  --color-brand-01-dark: var(--tt-primary-deep);
+  --color-brand-01-darker: color-mix(in srgb, var(--tt-primary-deep), black 15%);
+  --color-brand-01-darkest: color-mix(in srgb, var(--tt-primary-deep), black 30%);
+  --color-brand-01-lightest: var(--tt-primary-soft);
+  --color-action-default: var(--action-text, var(--tt-primary-deep));
+  --color-action-hover: var(--tt-primary-deep);
+  --color-action-focus: var(--action-text, var(--tt-primary-deep));
+  --pbo-control-background: var(--card-bg);
+  --pbo-focus-ring: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--color-action-focus);
+}
+.rt-app.theme-dark {
+  --color-brand-01-lightest: color-mix(in srgb, var(--tt-primary) 18%, var(--card-bg));
+  --color-action-hover: color-mix(in srgb, var(--tt-primary) 65%, white);
+}
+.density-compact {
+  --pbo-control-height: 36px;
+  --pbo-cell-padding: 8px;
+  --pbo-space-md: 12px;
+}
+.density-comfy {
+  --pbo-control-height: 48px;
+  --pbo-cell-padding: 16px;
+  --pbo-space-md: 24px;
+}
+
+.pbo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pbo-grid-min)), 1fr));
+  align-items: stretch;
+  min-width: 0;
+}
+.pbo-grid > * {
+  min-width: 0;
+}
+.pbo-gap-small {
+  gap: var(--pbo-space-sm);
+}
+.pbo-gap-medium {
+  gap: var(--pbo-space-md);
+}
+.pbo-gap-large {
+  gap: var(--pbo-space-lg);
+}
+.pbo-kpi-grid {
+  margin-bottom: var(--pbo-space-lg);
+}
+.pbo-kpi .stat-main {
+  min-width: 0;
+}
+.pbo-kpi .stat-value {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.pbo-text {
+  margin: 0;
+  font-family: var(--font-sans);
+}
+.pbo-text-body {
+  font-size: var(--font-size-default-normal);
+  line-height: 24px;
+}
+.pbo-text-small {
+  font-size: 12px;
+  line-height: 16px;
+}
+.pbo-text-large {
+  font-size: 16px;
+  line-height: 24px;
+}
+.pbo-text-title {
+  font-size: 34px;
+  line-height: 48px;
+  font-weight: 300;
+}
+.pbo-text-subtitle {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 400;
+}
+.pbo-tone-default {
+  color: inherit;
+}
+.pbo-tone-muted {
+  color: var(--fg2);
+}
+.pbo-tone-danger {
+  color: var(--st-failed);
+}
+.pbo-tone-success {
+  color: var(--st-done);
+}
+
+.pbo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.pbo-field-label {
+  font: 700 14px/24px var(--font-sans);
+  color: var(--fg1);
+}
+.pbo-field > .po-select-wrap {
+  display: flex;
+  width: 100%;
+}
+.pbo-field > .po-input {
+  width: 100%;
+}
+.rt-app .po-input:where(:not([type='checkbox']):not([type='radio'])),
+.rt-app .po-select {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--pbo-control-height);
+  padding: calc((var(--pbo-control-height) - 26px) / 2) 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--pbo-control-background);
+  color: var(--fg1);
+  font: 400 16px/24px var(--font-sans);
+}
+.rt-app .po-select-searchable > .po-select {
+  padding-right: 66px;
+}
+.rt-app .po-input::placeholder {
+  color: var(--fg2);
+  opacity: 1;
+}
+.rt-app .po-input:hover:not(:disabled):not(:read-only),
+.rt-app .po-select:hover:not(:disabled) {
+  border-color: var(--color-action-hover);
+}
+.rt-app .po-input:focus-visible,
+.rt-app .po-select:focus-visible,
+.rt-app .po-button:focus-visible,
+.rt-app .po-select-search:focus-visible,
+.rt-app .po-options button:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--pbo-focus-ring);
+}
+.rt-app .po-input[aria-invalid='true'],
+.rt-app .po-select[aria-invalid='true'] {
+  border-color: var(--st-failed);
+}
+.rt-app .po-input:disabled,
+.rt-app .po-select:disabled {
+  background: var(--silver);
+  color: var(--fg2);
+  border-color: var(--border);
+  cursor: not-allowed;
+  opacity: 1;
+}
+.rt-app .po-input:read-only {
+  background: var(--silver-lighter);
+}
+.rt-app .po-textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+
+/* Buscas compostas: a caixa externa e o unico controle visual. O input
+   interno nao pode recuperar a altura/borda/padding do campo independente. */
+.rt-app :is(.hdr-search, .sb-search, .crud-search, .help-search) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--pbo-control-height);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--pbo-control-background);
+  gap: 8px;
+  padding: 0 12px;
+}
+.rt-app :is(.hdr-search, .sb-search, .crud-search, .help-search) > input.po-input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+  outline: none;
+  box-shadow: none;
+}
+.rt-app :is(.hdr-search, .sb-search, .crud-search, .help-search):focus-within {
+  border-color: var(--color-action-focus);
+  box-shadow: var(--pbo-focus-ring);
+}
+.rt-app :is(.hdr-search, .sb-search, .crud-search, .help-search) > :is(i, kbd, button) {
+  flex-shrink: 0;
+}
+.rt-app :is(.pt-search, .squad-search, .fb-search) {
+  min-width: 0;
+  max-width: 100%;
+}
+.rt-app :is(.pt-search, .squad-search, .fb-search) > input.po-input {
+  width: 100%;
+  padding-left: 36px;
+}
+
+/* Filtragem e formularios devem ceder largura antes de invadir os vizinhos. */
+.rt-app .crud-filters {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rt-app .crud-search {
+  flex: 1 1 220px;
+  min-width: min(220px, 100%);
+}
+.rt-app .crud-filters > .po-select-wrap {
+  flex: 1 1 200px;
+}
+.rt-app .panel-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rt-app :is(.page-head-row, .exec-actions, .squad-toolbar, .sp-fb-group, .modal-foot, .po-table-toolbar) {
+  flex-wrap: wrap;
+}
+.rt-app :is(.form-grid, .modal-grid) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rt-app :is(.form-grid, .modal-grid) > *,
+.rt-app :is(.fld, .form-field, .spec-side-search, .sp-fb-group) {
+  min-width: 0;
+}
+.rt-app :is(.fld, .form-field) > :is(.po-input, .po-select-wrap) {
+  max-width: 100%;
+}
+.rt-app .fb-group {
+  flex-wrap: wrap;
+}
+.rt-app .po-table-sort {
+  white-space: normal;
+}
+.rt-app .po-table-sort > i {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .rt-app .crud-filters {
+    width: 100%;
+  }
+  .rt-app .crud-filters > :is(.crud-search, .po-select-wrap) {
+    flex-basis: 100%;
+  }
+  .rt-app :is(.form-grid, .modal-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rt-app .squad-search {
+    flex: 1 1 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+}
+@media (max-width: 480px) {
+  .rt-app .rt-brand .brand-words {
+    display: none;
+  }
+  .rt-app .rt-brand {
+    max-width: none;
+    padding-inline: 12px;
+  }
+}
+.rt-app .po-table th,
+.rt-app .po-table td {
+  padding: var(--pbo-cell-padding) 16px;
+  border-bottom: 1px solid var(--border);
+}
+.rt-app .po-table th {
+  background: var(--silver-lighter);
+  color: var(--fg1);
+}
+.rt-app .po-table tbody tr:hover {
+  background: var(--surface-selected);
+}
+.rt-app .po-table-compact .po-table th,
+.rt-app .po-table-compact .po-table td {
+  padding-block: 6px;
+}
+
+@media (max-width: 600px) {
+  .pbo-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .pbo-text-title {
+    font-size: 28px;
+    line-height: 36px;
+  }
+}
+@media (forced-colors: active) {
+  .rt-app :is(.po-input, .po-select, .po-button, .po-select-search):focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Utilitario de linha de comando que libera as portas locais do workflow-ai
+       (5173 = vite do src/frontend, 6678 = PeopleBudget.Orchestrator.API,
+       6679 = PeopleBudget.Orchestrator.RAG.Api),
+       encerrando os processos que estiverem escutando nelas.
+
+       Publicado como binario unico autocontido e trimado: nao exige runtime
+       .NET instalado na maquina. Native AOT nao e usado aqui porque depende do
+       toolchain C++ (link.exe/vswhere), ausente em parte das estacoes.
+       Publicar: dotnet publish -c Release -o bin\publish neste diretorio. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>close-workflow-ai</AssemblyName>
+    <RootNamespace>PeopleBudget.ScriptsUtils.CloseWorkflowAi</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>

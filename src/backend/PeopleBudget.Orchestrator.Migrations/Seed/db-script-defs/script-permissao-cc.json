@@ -1,0 +1,34 @@
+{
+  "legacy": "PermissionDataAccess/script permissao cc.js",
+  "name": "Centros de custo das permissoes de dados",
+  "description": "Lista os centros de custo liberados nas permissoes de dados informadas pelo nome, com a empresa (razao social) e o CNPJ do empregador do CC. Parametro: Names (nomes exatos das permissoes). CSV: PermissionName, CostCenterCode, EmployerLegalName, EmployerIdentificationNumber.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "Names", "type": "string[]", "required": true, "label": "Nomes das permissoes de dados" }
+  ],
+  "steps": [
+    {
+      "id": "permissao_ccs",
+      "kind": "aggregate",
+      "collection": "PermissionDataAccess",
+      "pipeline": [
+        { "$match": { "Name": { "$in": { "$param": "Names" } } } },
+        { "$unwind": "$CostCenters.Items" },
+        { "$lookup": { "from": "CostCenter", "localField": "CostCenters.Items", "foreignField": "_id", "as": "costCenter" } },
+        { "$unwind": "$costCenter" },
+        { "$lookup": { "from": "Employer", "localField": "costCenter.EmployerId", "foreignField": "_id", "as": "employer" } },
+        { "$unwind": "$employer" },
+        { "$project": {
+            "_id": 0,
+            "PermissionName": "$Name",
+            "CostCenterCode": "$costCenter.Code",
+            "EmployerLegalName": "$employer.LegalName",
+            "EmployerIdentificationNumber": "$employer.Identification.Number"
+        } },
+        { "$sort": { "PermissionName": 1, "CostCenterCode": 1 } }
+      ],
+      "columns": ["PermissionName", "CostCenterCode", "EmployerLegalName", "EmployerIdentificationNumber"]
+    }
+  ]
+}

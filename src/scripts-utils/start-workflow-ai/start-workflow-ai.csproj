@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Utilitario de linha de comando que prepara e sobe o ambiente local do
+       workflow-ai. Espelha, em modo de desenvolvimento, o mesmo conjunto que o
+       Desktop empacota — a diferenca e a forma, nao o escopo.
+
+       DERRUBA antes de tudo os servicos selecionados que estiverem de pe: as
+       janelas que ele mesmo abriu na subida anterior e, para o que veio de
+       outro lugar, quem escuta nas portas e o Worker por nome. A parada usa o
+       codigo do close-workflow-ai, compilado aqui por link: uma fonte so.
+
+       PUBLICA antes de subir (binario consumido por processo externo, que
+       apodrece em silencio quando fica para tras):
+         ma-hooks .dll framework-dependent em .ai/hooks/bin, chamado pelos
+                  harnesses como `dotnet ma-hooks.dll <evento>` (RIC-261). O
+                  pb-mcp saiu na RIC-253: o MCP e o gateway /mcp da propria API.
+
+       SOBE, cada um em sua propria janela de console, que permanece viva depois
+       que este utilitario termina:
+         API    PeopleBudget.Orchestrator.API na porta 6678 (exige
+                ASPNETCORE_ENVIRONMENT=Development, senao cai em Production)
+         RAG    PeopleBudget.Orchestrator.RAG.Api na porta 6679 (RIC-275: a API
+                chama em Rag:BaseUrl, e ninguem o subia)
+         Front  vite do src/frontend na porta 5173 (proxy /api -> 6678)
+         Worker PeopleBudget.Orchestrator.Worker, sem porta — desde a RIC-119 a
+                API so enfileira, entao sem ele nada executa
+
+       API e Worker rodam por 'dotnet run' a partir dos fontes, de proposito: em
+       dev o que vale e o codigo editado, nao um binario publicado. Par do
+       close-workflow-ai, que encerra exatamente este mesmo conjunto.
+
+       Publicado como binario unico autocontido e trimado: nao exige runtime
+       .NET instalado na maquina. Native AOT nao e usado aqui porque depende do
+       toolchain C++ (link.exe/vswhere), ausente em parte das estacoes.
+       Publicar: dotnet publish -c Release -o bin\publish neste diretorio. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>start-workflow-ai</AssemblyName>
+    <RootNamespace>PeopleBudget.ScriptsUtils.StartWorkflowAi</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\close-workflow-ai\TcpTable.cs" Link="Stop\TcpTable.cs" />
+    <Compile Include="..\close-workflow-ai\PortReleaser.cs" Link="Stop\PortReleaser.cs" />
+    <Compile Include="..\close-workflow-ai\ProcessSweeper.cs" Link="Stop\ProcessSweeper.cs" />
+  </ItemGroup>
+
+</Project>

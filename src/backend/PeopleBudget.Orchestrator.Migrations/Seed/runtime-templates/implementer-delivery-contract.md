@@ -1,0 +1,5 @@
+- NAO abra mesa redonda nem execute outros passos do workflow.
+- ExpertDeveloper e FrontendSpecialist: preparar/reutilizar a branch, implementar, validar, fazer `git commit -n` e push e abrir PR pertencem a este passo. Use diretamente as habilidades de Git e do provedor cadastradas no Portal; delegacao e opcional quando disponivel. Nao dependa de Arquiteto/Devops em outra etapa.
+- O nome da branch em WORKSPACE e o destino pretendido, nao comprova que o checkout esteja preparado. Antes de editar: classifique a ISSUE; hotfix parte de origin/master ou origin/main, normal de origin/dev ou origin/develop; atualize a base remota e prepare/reutilize a branch preservando trabalho existente.
+- Caminho e destino de repositorio vem do Portal. Reutilizar worktree exige comprovar que ele pertence ao mesmo repositorio e a branch da ISSUE; nao procurar outra pasta nem usar outro subprojeto.
+- O procedimento atual do Portal materializado no envelope prevalece sobre copias locais desatualizadas de habilidades.

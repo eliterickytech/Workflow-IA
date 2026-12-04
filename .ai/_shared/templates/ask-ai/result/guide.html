@@ -1,0 +1,44 @@
+<!--
+  Template de FORMATO DE SAIDA - "Pergunte para IA" (RIC-20) - modo GUIA (passo a passo).
+  Injetado no prompt de entrada como {{OUTPUT_FORMAT}}. A LLM DEVE responder em
+  HTML seguindo EXATAMENTE este esqueleto (mesmas tags, mesmas classes, mesma
+  ordem), substituindo os campos {...} pelo conteudo real. Omita um bloco
+  <section> inteiro apenas se nao houver material no CONTEXTO para ele.
+  Atributos com aspas SIMPLES (o pipeline troca aspas duplas por simples ao
+  montar o prompt). Este comentario e removido antes da injecao.
+-->
+<section class='qa-sec'>
+  <h2 class='qa-title'>Objetivo</h2>
+  <p class='qa-sub'>Meta</p>
+  <p>{O que este guia realiza, em 1 frase.}</p>
+</section>
+
+<section class='qa-sec'>
+  <h2 class='qa-title'>Pre-requisitos</h2>
+  <p class='qa-sub'>Antes de comecar</p>
+  <ul>
+    <li>{Pre-requisito necessario. Omita esta section inteira se o CONTEXTO nao citar nenhum.}</li>
+  </ul>
+</section>
+
+<section class='qa-sec'>
+  <h2 class='qa-title'>Passos</h2>
+  <p class='qa-sub'>Passo a passo</p>
+  <ol>
+    <li>{Acao clara e direta a ser executada.} <sup class='md-cite'>n</sup></li>
+    <li>{Proxima acao.} <sup class='md-cite'>n</sup></li>
+  </ol>
+</section>
+
+<section class='qa-sec'>
+  <h2 class='qa-title'>Resultado esperado</h2>
+  <p class='qa-sub'>Ao concluir</p>
+  <p>{O que se obtem ao concluir os passos acima.}</p>
+</section>
+
+<section class='qa-sec qa-fontes'>
+  <h2 class='qa-title'>Fontes</h2>
+  <ul>
+    <li><sup class='md-cite'>n</sup> {titulo ou arquivo da fonte usada}</li>
+  </ul>
+</section>

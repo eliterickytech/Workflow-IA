@@ -1,0 +1,141 @@
+.ob-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 16px;
+  background: var(--bg, #0b0d12);
+  color: var(--fg, #e5e7eb);
+  overflow-y: auto;
+}
+
+.ob-card {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ob-head h1 {
+  font-size: 1.4rem;
+  margin: 0 0 4px;
+}
+
+.ob-head p {
+  margin: 0;
+  color: var(--fg-muted, #9ca3af);
+  font-size: 0.9rem;
+}
+
+.ob-sec {
+  border: 1px solid var(--border, #232833);
+  border-radius: 12px;
+  background: var(--bg-elev, #12151c);
+  padding: 16px;
+}
+
+.ob-sec-title {
+  font-size: 1rem;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ob-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border, #232833);
+}
+
+.ob-item:first-of-type {
+  border-top: none;
+}
+
+.ob-item-ic {
+  width: 28px;
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+.ob-item-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.ob-item-meta b {
+  display: block;
+}
+
+.ob-item-meta small {
+  color: var(--fg-muted, #9ca3af);
+  word-break: break-word;
+}
+
+.ob-ok {
+  color: var(--ok, #34d399);
+}
+
+.ob-miss {
+  color: var(--warn, #f59e0b);
+}
+
+.ob-fail {
+  color: var(--danger, #f87171);
+}
+
+.ob-progress {
+  height: 8px;
+  border-radius: 6px;
+  background: var(--border, #232833);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.ob-progress-fill {
+  height: 100%;
+  background: var(--brand, #7c3aed);
+  transition: width 0.25s ease;
+}
+
+.ob-log {
+  margin-top: 10px;
+  max-height: 160px;
+  overflow-y: auto;
+  font-size: 0.82rem;
+  color: var(--fg-muted, #9ca3af);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ob-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.ob-btn {
+  border: 1px solid var(--border, #232833);
+  background: var(--bg-elev, #12151c);
+  color: var(--fg, #e5e7eb);
+  border-radius: 8px;
+  padding: 9px 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.ob-btn.brand {
+  background: var(--brand, #7c3aed);
+  border-color: var(--brand, #7c3aed);
+  color: #fff;
+}
+
+.ob-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

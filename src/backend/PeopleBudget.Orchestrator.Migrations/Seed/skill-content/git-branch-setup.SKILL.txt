@@ -1,0 +1,69 @@
+---
+name: git-branch-setup
+description: "Prepara ou reutiliza a branch da ISSUE no repositorio cadastrado no Portal. Hotfix usa origin/master ou origin/main; normal usa origin/dev ou origin/develop. O proprio implementador executa antes de codificar, sem depender de Arquiteto ou Devops."
+---
+
+# Objetivo
+
+ExpertDeveloper e FrontendSpecialist preparam diretamente a branch de sua implementacao. Devops pode executar por delegacao disponivel, mas nao e dependencia obrigatoria.
+
+## Fonte dos dados
+
+- ISSUE e classificacao hotfix/normal: tarefa e tracker do projeto. Consulte o tipo e a regra de hotfix pela habilidade do tracker injetada. Especificacao suficiente deve ser usada; ausencia de outro agente nao impede preparar Git.
+- RepositoryPath e SourceRepositoryPath: envelope do runtime, resolvidos dos caminhos do dono da execucao no Portal.
+- Repositorio, branch de desenvolvimento e template do PR: cadastro do projeto no Portal, pela capacidade de contexto de PR injetada.
+- Tipo ambiguo: devolver a pergunta concreta ao runtime; nunca presumir hotfix por estar em master.
+
+## Politica obrigatoria
+
+| Tipo confirmado | Base remota | Destino do PR |
+|---|---|---|
+| hotfix | origin/master; origin/main se master nao existir | Mesma base registrada |
+| normal | branch dev/develop cadastrada; senao origin/dev, depois origin/develop | Mesma base registrada |
+
+Para normal, master/main NUNCA sao fallback, mesmo se targetBranch estiver cadastrado assim. Registrar a divergencia do cadastro e usar a branch de desenvolvimento existente. Sem dev/develop, bloquear com as referencias consultadas. Para hotfix nao usar dev/develop.
+
+## Preparar antes de editar
+
+1. Conferir `git rev-parse --show-toplevel`, `git remote get-url origin`, `git status --porcelain` e `git worktree list --porcelain` no caminho recebido. O remoto precisa corresponder ao repositorio cadastrado no Portal. Nao procurar pastas pelo disco.
+2. Nao commitar, stashear nem apagar alteracoes alheias para liberar o caminho. Se ha trabalho da propria ISSUE, preservar e continuar apenas no checkout correto.
+3. Executar `git fetch origin --prune`. Conferir a base com `git show-ref --verify refs/remotes/origin/<base>` e registrar o SHA.
+4. Se a branch da ISSUE ja existe, verificar primeiro os worktrees desse MESMO repositorio. Reutilizar o checkout valido da ISSUE, com diretorio existente e git-common-dir igual ao do repositorio do Portal; nao criar outra branch. Essa verificacao autoriza usar esse worktree registrado. Nao apagar branch, recriar worktree nem usar force. Registro apontando para pasta ausente e impedimento de workspace com caminho e evidencia, nao ausencia de responsabilidade do agente.
+5. Para uma branch nova, atualizar a base local por fast-forward e criar SEMPRE da referencia remota atualizada, nunca do HEAD que estava aberto.
+
+```powershell
+# Variaveis recebidas do Portal e da classificacao, nao caminhos ou projetos inventados.
+Push-Location $RepositoryPath
+if (git status --porcelain) { throw 'Checkout com alteracoes: preservar trabalho antes de preparar outra branch.' }
+git fetch origin --prune
+if ($LASTEXITCODE -ne 0) { throw 'Fetch falhou; nao criar branch com referencia antiga.' }
+
+$candidates = if ($classificacao -eq 'hotfix') { @('master','main') } elseif ($classificacao -eq 'normal') {
+  @($targetBranch | Where-Object { $_ -in @('dev','develop') }) + @('dev','develop')
+} else { throw 'Classificacao nao confirmada pelo tracker ou usuario.' }
+$base = $null
+foreach ($candidate in ($candidates | Select-Object -Unique)) {
+  git show-ref --verify --quiet "refs/remotes/origin/$candidate"
+  if ($LASTEXITCODE -eq 0) { $base=$candidate; break }
+}
+if (-not $base) { throw 'Nenhuma base remota permitida encontrada para a classificacao.' }
+
+# Executar este bloco APENAS quando a branch da ISSUE ainda nao existe local ou remotamente.
+git show-ref --verify --quiet "refs/heads/$base"
+if ($LASTEXITCODE -eq 0) { git switch $base } else { git switch --track -c $base "origin/$base" }
+if ($LASTEXITCODE -ne 0) { throw 'Nao foi possivel selecionar a base; conferir worktrees antes de continuar.' }
+git pull --ff-only origin $base
+if ($LASTEXITCODE -ne 0) { throw 'Base local divergente; nao resetar nem criar da base errada.' }
+git switch --no-track -c $ISSUE "origin/$base"
+if ($LASTEXITCODE -ne 0) { throw 'Criacao da branch falhou; conferir o historico e os worktrees.' }
+$baseSha = git rev-parse "origin/$base"
+Pop-Location
+```
+
+A branch nova deve ter o mesmo HEAD de origin/<base>. Para reutilizacao, registrar a origem comprovada e o merge-base; nao apresentar o SHA atual como origem historica sem evidencia. Se o historico for incompativel com a base exigida, regularizar preservando commits e trabalho, sem force/reset; conflitos ou operacao destrutiva exigem devolver o impedimento concreto.
+
+## Registro e entrega
+
+Salvar no DeliverablesPath a preparacao por repositorio: ISSUE, classificacao, evidencia do tracker, repo cadastrado, caminho utilizado, status created/reused/blocked, base_branch, base_sha e branch. Esse registro alimenta a habilidade de PR. Marcar o item branch do checklist somente depois da verificacao, com evidencia real.
+
+Nao fazer commit ou push nesta preparacao. Depois de implementar e validar, o mesmo implementador executa as habilidades de descricao, entrega e publicacao do PR injetadas. Nao pedir outro agente apenas por estar em master ou por faltar branch pronta. O runtime controla gates e encerramento da atividade.

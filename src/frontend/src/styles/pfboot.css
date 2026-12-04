@@ -1,0 +1,124 @@
+.pfboot {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--app-bg);
+  padding: 24px;
+}
+
+.pfboot-card {
+  width: 100%;
+  max-width: 560px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 28px;
+}
+
+.pfboot-title {
+  font-size: var(--fs-h2);
+  color: var(--fg1);
+  margin: 0 0 8px;
+}
+
+.pfboot-lede {
+  color: var(--fg2);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  margin: 0 0 20px;
+}
+
+.pfboot-list {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pfboot-item {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--app-bg);
+}
+
+.pfboot-item i {
+  color: var(--orange);
+}
+
+.pfboot-item-key {
+  font-family: var(--font-mono);
+  color: var(--fg1);
+  font-weight: 600;
+}
+
+.pfboot-item-detail {
+  color: var(--fg3);
+  font-size: var(--fs-sm);
+  text-align: right;
+}
+
+.pfboot-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--brand-blue);
+  color: var(--fg-on-brand);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pfboot-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.pfboot-manual {
+  color: var(--fg2);
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+.pfboot-progress {
+  margin-top: 14px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.pfboot-bar {
+  height: 100%;
+  background: var(--brand-blue);
+  transition: width 0.2s ease;
+}
+
+.pfboot-log {
+  margin-top: 14px;
+  max-height: 220px;
+  overflow: auto;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--fg2);
+  white-space: pre-wrap;
+}
+
+.pfboot-err {
+  color: var(--red);
+  font-size: var(--fs-sm);
+  margin-top: 12px;
+}

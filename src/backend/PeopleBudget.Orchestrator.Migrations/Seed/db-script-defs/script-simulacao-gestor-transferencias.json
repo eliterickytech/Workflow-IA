@@ -1,0 +1,61 @@
+{
+  "legacy": "SimulationManagement/script simulacao gestor transferencias.js",
+  "name": "Simulacao gestor transferencias",
+  "description": "Transferencias e emprestimos simulados nas simulacoes de gestor informadas, com centro de custo, item e classe de destino e a competencia de inicio (MM/AAAA), ordenados por gestor, simulacao e nome. CSV: Gestor, Simulacao, Permissao, Matricula, Nome, CC, Item, Classe, Data.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationManagementIds", "type": "guid[]", "required": true, "label": "Simulacoes de gestor" }
+  ],
+  "steps": [
+    {
+      "id": "transferencias",
+      "kind": "aggregate",
+      "collection": "SimulationManagementCollaborator",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "SimulationManagementId": { "$in": { "$param": "SimulationManagementIds" } },
+            "TransferOrLoan.0": { "$exists": true }
+        } },
+        { "$unwind": { "path": "$TransferOrLoan", "preserveNullAndEmptyArrays": false } },
+        { "$lookup": { "from": "SimulationManagement", "localField": "SimulationManagementId", "foreignField": "_id", "as": "SimulationManagement" } },
+        { "$unwind": "$SimulationManagement" },
+        { "$lookup": { "from": "PermissionDataAccess", "localField": "SimulationManagement.PermissionDataAccessId", "foreignField": "_id", "as": "PermissionDataAccess" } },
+        { "$unwind": { "path": "$PermissionDataAccess", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "CostCenter", "localField": "TransferOrLoan.Destination.CostCenterId", "foreignField": "_id", "as": "CostCenter" } },
+        { "$unwind": { "path": "$CostCenter", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "AccountingItem", "localField": "TransferOrLoan.Destination.AccountingItemId", "foreignField": "_id", "as": "AccountingItem" } },
+        { "$unwind": { "path": "$AccountingItem", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "ValueClass", "localField": "TransferOrLoan.Destination.ValueClassId", "foreignField": "_id", "as": "ValueClass" } },
+        { "$unwind": { "path": "$ValueClass", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Employee", "localField": "EmployeeId", "foreignField": "_id", "as": "Employee" } },
+        { "$unwind": { "path": "$Employee", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Person", "localField": "Employee.PersonId", "foreignField": "_id", "as": "Person" } },
+        { "$unwind": { "path": "$Person", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "_id": 0,
+            "Gestor": "$SimulationManagement.ManagerName",
+            "Simulacao": "$SimulationManagement.Name",
+            "Permissao": "$PermissionDataAccess.Name",
+            "Matricula": "$Employee.Registration",
+            "Nome": "$Person.Name",
+            "CC": "$CostCenter.Code",
+            "Item": "$AccountingItem.Number",
+            "Classe": "$ValueClass.Number",
+            "Data": { "$concat": [
+              { "$cond": [
+                { "$lt": ["$TransferOrLoan.StartDate.Month", 10] },
+                { "$concat": ["0", { "$toString": "$TransferOrLoan.StartDate.Month" }] },
+                { "$toString": "$TransferOrLoan.StartDate.Month" }
+              ] },
+              "/",
+              { "$toString": "$TransferOrLoan.StartDate.Year" }
+            ] }
+        } },
+        { "$sort": { "Gestor": 1, "Simulacao": 1, "Nome": 1 } }
+      ],
+      "columns": ["Gestor", "Simulacao", "Permissao", "Matricula", "Nome", "CC", "Item", "Classe", "Data"]
+    }
+  ]
+}

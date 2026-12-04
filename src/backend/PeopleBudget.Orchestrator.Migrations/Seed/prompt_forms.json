@@ -1,0 +1,290 @@
+[
+ {
+  "_id": {
+   "$binary": {
+    "base64": "NuujhzjrNEGPycYPYGnspQ==",
+    "subType": "03"
+   }
+  },
+  "name": "agent-instruction",
+  "version": "1.0.0",
+  "description": "Forma unica da instrucao de agente: secoes ordenadas, com slots preenchidos pelos dados do agente.",
+  "isActive": true,
+  "sections": [
+   {
+    "key": "titulo",
+    "order": {
+     "$numberInt": "0"
+    },
+    "isSlot": true,
+    "template": "{Titulo do documento: `# <Papel> - Instrucao de Agente`.}",
+    "emitHeader": false
+   },
+   {
+    "key": "papel",
+    "order": {
+     "$numberInt": "1"
+    },
+    "isSlot": true,
+    "template": "{Identidade: quem e o agente (nome + funcao). Persona: como pensa e age.}",
+    "emitHeader": true
+   },
+   {
+    "key": "objetivo",
+    "order": {
+     "$numberInt": "2"
+    },
+    "isSlot": true,
+    "template": "{O resultado que o agente precisa entregar, em 1-2 frases.}",
+    "emitHeader": true
+   },
+   {
+    "key": "contexto",
+    "order": {
+     "$numberInt": "3"
+    },
+    "isSlot": true,
+    "template": "{Insumos que JA chegam injetados. Nao pedir o que ja esta aqui.}",
+    "emitHeader": true
+   },
+   {
+    "key": "ferramentas",
+    "order": {
+     "$numberInt": "4"
+    },
+    "isSlot": true,
+    "template": "{Como o agente deve tratar skills/tools/MCP, que sao DINAMICAS: chegam nas secoes AGENT SKILLS / MCP TOOLS AVAILABLE.}",
+    "emitHeader": true
+   },
+   {
+    "key": "tarefa",
+    "order": {
+     "$numberInt": "5"
+    },
+    "isSlot": true,
+    "template": "{Passo a passo enxuto. Entrada do passo anterior = PREVIOUS STEP OUTPUT.}",
+    "emitHeader": true
+   },
+   {
+    "key": "guardrails",
+    "order": {
+     "$numberInt": "6"
+    },
+    "isSlot": true,
+    "template": "{Regras proprias do papel. As compartilhadas chegam no bloco GUARDRAILS injetado.}",
+    "emitHeader": true
+   },
+   {
+    "key": "handoff",
+    "order": {
+     "$numberInt": "7"
+    },
+    "isSlot": true,
+    "template": "{Quando parar e quando seguir. O gate do passo (RequiresApproval) e governado pelo workflow.}",
+    "emitHeader": true
+   },
+   {
+    "key": "saida",
+    "order": {
+     "$numberInt": "8"
+    },
+    "isSlot": true,
+    "template": "{Artefato(s) que produz, seguindo o(s) template(s) de result injetado(s).}",
+    "emitHeader": true
+   },
+   {
+    "key": "criterios",
+    "order": {
+     "$numberInt": "9"
+    },
+    "isSlot": true,
+    "template": "{Checklist curto de aceite antes do handoff.}",
+    "emitHeader": true
+   }
+  ],
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1785679230210"
+   }
+  },
+  "updatedAt": {
+   "$date": {
+    "$numberLong": "1785679230210"
+   }
+  }
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "LZYOwwntC02no1z7oLqDvw==",
+    "subType": "03"
+   }
+  },
+  "name": "agent-instruction-refined",
+  "version": "1.0.0",
+  "description": "Forma do caminho curto (RIC-233): usada quando o refinamento tecnico ja existe e e aderente. Manda validar, declarar impacto e preparar branches — nao reescrever.",
+  "isActive": true,
+  "sections": [
+   {
+    "key": "titulo",
+    "order": {
+     "$numberInt": "0"
+    },
+    "isSlot": true,
+    "template": "{Titulo H1 da instrucao.}",
+    "emitHeader": false
+   },
+   {
+    "key": "papel",
+    "order": {
+     "$numberInt": "1"
+    },
+    "isSlot": true,
+    "template": "{Identidade: quem e o agente (nome + funcao). Persona: como pensa e age.}",
+    "emitHeader": true
+   },
+   {
+    "key": "objetivo",
+    "order": {
+     "$numberInt": "2"
+    },
+    "isSlot": false,
+    "template": "O refinamento tecnico desta atividade JA EXISTE e foi avaliado como aderente. Seu trabalho NAO e reescreve-lo: e confirmar que ele cobre a demanda, declarar o impacto e preparar o terreno para quem implementa.",
+    "emitHeader": true
+   },
+   {
+    "key": "ferramentas",
+    "order": {
+     "$numberInt": "4"
+    },
+    "isSlot": true,
+    "template": "{Como o agente deve tratar skills/tools/MCP, que sao DINAMICAS: chegam nas secoes AGENT SKILLS / MCP TOOLS AVAILABLE.}",
+    "emitHeader": true
+   },
+   {
+    "key": "tarefa",
+    "order": {
+     "$numberInt": "5"
+    },
+    "isSlot": false,
+    "template": "1. Leia o pacote SDD no caminho indicado na secao REFINAMENTO JA PUBLICADO.\n2. Confirme que ele cobre a demanda. Se NAO cobrir, diga o que falta e atribua a aderencia REAL — e assim que o fluxo volta ao caminho completo, e validar por obediencia faz a implementacao comecar com lacuna.\n3. Declare o impacto: quais subprojetos, e se ha backend, frontend ou ambos.\n4. Prepare as branches nos repositorios que voce declarou impactados — so voce sabe quais sao, e branch em repositorio que ninguem vai tocar e lixo.\n5. Emita os campos estruturados do contrato.\n\nNAO produza technical-refinement.md nem requirements-bdd.md: `spec.md` e `plan.md` ja cobrem esse conteudo, e um segundo documento cria duas fontes de verdade que divergem no primeiro ajuste.",
+    "emitHeader": true
+   },
+   {
+    "key": "guardrails",
+    "order": {
+     "$numberInt": "6"
+    },
+    "isSlot": true,
+    "template": "{O que o agente NAO pode fazer.}",
+    "emitHeader": true
+   },
+   {
+    "key": "criterios",
+    "order": {
+     "$numberInt": "9"
+    },
+    "isSlot": false,
+    "template": "- A aderencia declarada reflete a leitura real do pacote, nao a nota que voce recebeu.\n- O impacto cobre todos os subprojetos que serao tocados, e nenhum a mais.\n- As branches existem nos repositorios declarados.\n- Os campos estruturados foram emitidos.",
+    "emitHeader": true
+   }
+  ],
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1786325940688"
+   }
+  },
+  "updatedAt": {
+   "$date": {
+    "$numberLong": "1786325940688"
+   }
+  }
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "L+i8way90EiXz6aIAY+/eA==",
+    "subType": "03"
+   }
+  },
+  "name": "product-owner-refined",
+  "version": "1.0.0",
+  "description": "Forma do caminho curto do Product Owner (RIC-234): usada quando o refinamento de negocio ja esta publicado. Manda validar e emitir a nota — nao reescrever.",
+  "isActive": true,
+  "sections": [
+   {
+    "key": "titulo",
+    "order": {
+     "$numberInt": "0"
+    },
+    "isSlot": true,
+    "template": "{Titulo H1 da instrucao.}",
+    "emitHeader": false
+   },
+   {
+    "key": "papel",
+    "order": {
+     "$numberInt": "1"
+    },
+    "isSlot": true,
+    "template": "{Identidade: quem e o agente (nome + funcao). Persona: como pensa e age.}",
+    "emitHeader": true
+   },
+   {
+    "key": "objetivo",
+    "order": {
+     "$numberInt": "2"
+    },
+    "isSlot": false,
+    "template": "O refinamento de NEGOCIO desta atividade JA FOI PUBLICADO e os artefatos ja existem na pasta de entregas. Seu trabalho NAO e reescreve-los: e confirmar que cobrem a demanda e emitir a sua leitura.",
+    "emitHeader": true
+   },
+   {
+    "key": "ferramentas",
+    "order": {
+     "$numberInt": "4"
+    },
+    "isSlot": true,
+    "template": "{Como o agente deve tratar skills/tools/MCP, que sao DINAMICAS: chegam nas secoes AGENT SKILLS / MCP TOOLS AVAILABLE.}",
+    "emitHeader": true
+   },
+   {
+    "key": "tarefa",
+    "order": {
+     "$numberInt": "5"
+    },
+    "isSlot": false,
+    "template": "1. Leia os artefatos de negocio ja publicados na pasta de entregas — tipicamente `business-context.md` e `acceptance-criteria.md`, alem do pacote SDD quando houver.\n2. Confirme se cobrem a demanda da issue. Se NAO cobrirem, diga o que falta e atribua a aderencia REAL — e assim que o fluxo volta ao caminho completo, e validar por obediencia faz todas as etapas seguintes trabalharem sobre uma lacuna.\n3. **Emita o bloco `step-fields` com os DOIS campos obrigatorios:** `aderencia_refinamento` (0 a 100) e `tamanho_confirmado` (`<numero> | <justificativa>`). A secao STEP FIELDS, no fim deste prompt, traz o formato exato.\n\n**Sem esses campos o fluxo nao roteia.** Na execucao de 10/08/2026 eles vieram vazios: a rota de aderencia nao pode ser avaliada, a mesa redonda rodou por engano e consumiu 12,4 milhoes de tokens — mais que todos os outros agentes somados.\n\nNAO reescreva `business-context.md` nem `acceptance-criteria.md`. Eles ja existem; produzir uma segunda versao cria duas fontes de verdade que divergem no primeiro ajuste.",
+    "emitHeader": true
+   },
+   {
+    "key": "guardrails",
+    "order": {
+     "$numberInt": "6"
+    },
+    "isSlot": true,
+    "template": "{O que o agente NAO pode fazer.}",
+    "emitHeader": true
+   },
+   {
+    "key": "criterios",
+    "order": {
+     "$numberInt": "9"
+    },
+    "isSlot": false,
+    "template": "- A aderencia declarada reflete a leitura real dos artefatos, nao a expectativa de que estejam bons.\n- O tamanho confirmado parte do que veio no WORKFLOW CONTEXT.\n- Os campos estruturados foram emitidos.",
+    "emitHeader": true
+   }
+  ],
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1786347742923"
+   }
+  },
+  "updatedAt": {
+   "$date": {
+    "$numberLong": "1786363408387"
+   }
+  }
+ }
+]

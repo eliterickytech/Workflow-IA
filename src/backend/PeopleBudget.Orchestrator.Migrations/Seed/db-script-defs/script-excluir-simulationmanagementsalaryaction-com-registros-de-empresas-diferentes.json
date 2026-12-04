@@ -1,0 +1,41 @@
+{
+  "legacy": "DataFix/script excluir SimulationManagementSalaryAction com registros de empresas diferentes.js",
+  "name": "Excluir SalaryAction com empresas diferentes",
+  "description": "Remove das acoes salariais da simulacao os registros cujo empregador diverge do empregador do estabelecimento, do centro de custo, do item contabil ou da classe de valor. Parametro: SimulationManagementId. Gera backup CSV dos registros antes de excluir.",
+  "capabilities": ["write"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationManagementId", "type": "guid", "required": true, "label": "Simulacao" }
+  ],
+  "steps": [
+    {
+      "id": "divergentes",
+      "kind": "aggregate",
+      "collection": "SimulationManagementSalaryAction",
+      "pipeline": [
+        { "$match": { "Active": true, "SimulationManagementId": { "$param": "SimulationManagementId" } } },
+        { "$lookup": { "from": "Establishment", "localField": "EstablishmentId", "foreignField": "_id", "as": "establishment" } },
+        { "$unwind": "$establishment" },
+        { "$lookup": { "from": "CostCenter", "localField": "CostCenterId", "foreignField": "_id", "as": "costCenter" } },
+        { "$unwind": "$costCenter" },
+        { "$lookup": { "from": "AccountingItem", "localField": "AccountingItemId", "foreignField": "_id", "as": "accountingItem" } },
+        { "$unwind": "$accountingItem" },
+        { "$lookup": { "from": "ValueClass", "localField": "ValueClassId", "foreignField": "_id", "as": "valueClass" } },
+        { "$unwind": "$valueClass" },
+        { "$match": { "$expr": { "$not": [ { "$and": [
+            { "$eq": ["$EmployerId", "$establishment.EmployerId"] },
+            { "$eq": ["$EmployerId", "$costCenter.EmployerId"] },
+            { "$eq": ["$EmployerId", "$accountingItem.EmployerId"] },
+            { "$eq": ["$EmployerId", "$valueClass.EmployerId"] }
+        ] } ] } } },
+        { "$unset": ["establishment", "costCenter", "accountingItem", "valueClass"] }
+      ]
+    },
+    {
+      "id": "excluir",
+      "kind": "deleteMany",
+      "collection": "SimulationManagementSalaryAction",
+      "filter": { "_id": { "$in": { "$fromStep": "divergentes", "field": "_id" } } }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "legacy": "SimulationManagement/script budgetCycleId por SimulationManagementId.js",
+  "name": "BudgetCycleId por SimulationManagementId",
+  "description": "Devolve o _id do ciclo orcamentario (BudgetCycle) de cada simulacao de gestor informada. CSV: _id.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationManagementIds", "type": "guid[]", "required": true, "label": "Simulacoes de gestor" }
+  ],
+  "steps": [
+    {
+      "id": "ciclos",
+      "kind": "aggregate",
+      "collection": "BudgetCycle",
+      "pipeline": [
+        { "$match": { "SimulationManagementId": { "$in": { "$param": "SimulationManagementIds" } } } },
+        { "$project": { "_id": 1 } }
+      ],
+      "columns": ["_id"]
+    }
+  ]
+}

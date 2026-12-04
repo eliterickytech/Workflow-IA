@@ -1,0 +1,109 @@
+{
+  "mode": "fixtures-sem-backend",
+  "results": [
+    {
+      "name": "light",
+      "dark": false,
+      "density": "regular",
+      "width": 1440,
+      "metrics": {
+        "height": 44,
+        "color": "rgb(29, 36, 38)",
+        "background": "rgb(255, 255, 255)",
+        "font": "Roboto, Arial, sans-serif",
+        "brand": "#0c9abe"
+      },
+      "apiInterceptada": [
+        "/api/users/me",
+        "/api/config",
+        "/api/notifications",
+        "/api/llm-providers/cli-status",
+        "/api/users/me/projects",
+        "/api/projects",
+        "/api/preflight/verify",
+        "/api/preflight/gate"
+      ],
+      "errors": [],
+      "horizontalOverflow": false,
+      "appearanceControls": "cor-densidade-tema-verificados"
+    },
+    {
+      "name": "dark",
+      "dark": true,
+      "density": "compact",
+      "width": 1440,
+      "metrics": {
+        "height": 36,
+        "color": "rgb(237, 243, 250)",
+        "background": "rgb(27, 43, 62)",
+        "font": "Roboto, Arial, sans-serif",
+        "brand": "#0c9abe"
+      },
+      "apiInterceptada": [
+        "/api/users/me",
+        "/api/config",
+        "/api/notifications",
+        "/api/llm-providers/cli-status",
+        "/api/users/me/projects",
+        "/api/preflight/verify",
+        "/api/projects",
+        "/api/preflight/gate"
+      ],
+      "errors": [],
+      "horizontalOverflow": false,
+      "appearanceControls": "cor-densidade-tema-verificados"
+    },
+    {
+      "name": "mobile-light",
+      "dark": false,
+      "density": "regular",
+      "width": 390,
+      "metrics": {
+        "height": 44,
+        "color": "rgb(29, 36, 38)",
+        "background": "rgb(255, 255, 255)",
+        "font": "Roboto, Arial, sans-serif",
+        "brand": "#0c9abe"
+      },
+      "apiInterceptada": [
+        "/api/users/me",
+        "/api/config",
+        "/api/notifications",
+        "/api/llm-providers/cli-status",
+        "/api/users/me/projects",
+        "/api/projects",
+        "/api/preflight/gate",
+        "/api/preflight/verify"
+      ],
+      "errors": [],
+      "horizontalOverflow": false,
+      "appearanceControls": "cor-densidade-tema-verificados"
+    },
+    {
+      "name": "mobile-dark",
+      "dark": true,
+      "density": "comfy",
+      "width": 390,
+      "metrics": {
+        "height": 48,
+        "color": "rgb(237, 243, 250)",
+        "background": "rgb(27, 43, 62)",
+        "font": "Roboto, Arial, sans-serif",
+        "brand": "#0c9abe"
+      },
+      "apiInterceptada": [
+        "/api/users/me",
+        "/api/config",
+        "/api/notifications",
+        "/api/llm-providers/cli-status",
+        "/api/users/me/projects",
+        "/api/projects",
+        "/api/preflight/gate",
+        "/api/preflight/verify"
+      ],
+      "errors": [],
+      "horizontalOverflow": false,
+      "appearanceControls": "cor-densidade-tema-verificados"
+    }
+  ]
+}

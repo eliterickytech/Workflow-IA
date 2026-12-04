@@ -1,0 +1,26 @@
+{
+  "sourceIssue": "DRHOPERACAO-1183",
+  "name": "Acessos ao TRHO por tela - Datadog RUM",
+  "description": "Extracao da DRHOPERACAO-1183: uma linha por view do TRHO em producao, somente acessos vinculados ao tenant TOTVS. Conexao exclusivamente pelo MCP Datadog do multiagente, com token pessoal cadastrado no banco. CSV em horario de Brasilia, separado por ponto e virgula. Informe o inicio e o fim com fuso horario, por exemplo 2026-11-01T00:00:00-03:00.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["prod"],
+  "parameters": [
+    { "name": "From", "type": "date", "required": true, "label": "Inicio do periodo (com fuso horario)", "description": "Data e hora ISO 8601, com fuso horario. Exemplo: 2026-11-01T00:00:00-03:00." },
+    { "name": "To", "type": "date", "required": true, "label": "Fim do periodo (com fuso horario)", "description": "Data e hora ISO 8601, posterior ao inicio." }
+  ],
+  "steps": [
+    {
+      "id": "views",
+      "kind": "datadogRumViews",
+      "collection": "rum",
+      "pipeline": {
+        "query": "@type:view service:rh-people-budget-ui env:prod",
+        "tenantId": "zf0y84vo717g8hjx",
+        "tenantName": "TOTVS",
+        "from": { "$param": "From" },
+        "to": { "$param": "To" }
+      },
+      "columns": ["data_hora_brt", "usuario", "email", "tenant_id", "tela", "url_path", "tempo_na_tela_s", "sessao_id"]
+    }
+  ]
+}

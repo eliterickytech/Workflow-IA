@@ -1,0 +1,232 @@
+var array = db.getCollection("SimulationManagementVacationCurve").aggregate([
+
+  // 1️⃣ Filtro inicial
+  {
+    $match: {
+        "Active" : true,
+      "SimulationManagementId": { "$in": [
+CSUUID("A545E17A-9FFF-4ADC-86CC-BFD8C91DF2BE"),
+CSUUID("73058907-D44E-4396-9F31-AE2959DE4DC5"),
+CSUUID("700A1C01-5C0A-4AB1-B41A-55ABA36773D5"),
+CSUUID("047D13FC-2338-4175-9723-8CEFD5A60A1E"),
+CSUUID("424EBB8A-4D65-4180-9A10-420632F6B69D"),
+CSUUID("E37462E7-DD8D-443D-98B9-DA9A8AD45AA6"),
+CSUUID("034007DB-13A8-4B67-BB98-E317836C7A6F"),
+CSUUID("E9835780-4AB2-4F1C-8D69-C2AB24C3AF99"),
+CSUUID("83EEB442-E6D6-4C99-B101-645A0C028A72"),
+CSUUID("213A367C-C0B5-4957-9F0F-486CC1E71BE2"),
+CSUUID("7632C4B1-3B54-494B-957D-A66473D30AB3"),
+CSUUID("73B63FC1-E73C-422B-BBF5-AD087F45D4FC"),
+CSUUID("2898FF69-EB67-4D84-8A71-1C5AE908F8A7"),
+CSUUID("1E307DEA-137F-44DD-91A4-DAF08817C520"),
+CSUUID("93F8523A-E180-4D6E-B027-12BF1B14B94A"),
+CSUUID("2F45F1DA-FB45-44F4-B3EA-0B0DD457386F"),
+CSUUID("4F0C93B6-875E-45FF-8B18-FAA40BF455F9"),
+CSUUID("57B1CA3B-7B95-4A85-95DB-48596F991E25"),
+CSUUID("ECABF216-80C7-43A4-AD41-9A1B92D97976"),
+CSUUID("49FCDE15-8A22-469D-9A4E-726F939BC163"),
+CSUUID("4B04C0B4-7707-4306-90EC-A93FE59AF8DF"),
+CSUUID("171CA956-4D62-4629-822B-1011F8DFB39B"),
+CSUUID("ED23A1C2-76A6-4EDC-B206-73D10FA7B1B9"),
+CSUUID("AAC5197B-06A3-4C4C-9FF7-EC9FC7CFD55C"),
+CSUUID("79E15DB9-23C6-4A39-913C-BD440B04A26F"),
+CSUUID("227B7ED9-C3E7-4BA8-8679-7158CB3FDDDA"),
+CSUUID("823DD92E-D94C-4B51-8C9C-B5264B3915E2"),
+CSUUID("CB5D85DE-E5E7-4B1A-ADAA-8360A292E56D"),
+CSUUID("3A71327E-FF34-4C84-B762-D0C66FF683C3"),
+CSUUID("F664B8D0-A7B0-45D1-9D21-9DB862434973"),
+CSUUID("566CCF2C-63C1-40ED-854F-F58B40165959"),
+CSUUID("A29549C6-6A98-4467-A247-B2B442CA3742"),
+CSUUID("BB5F341B-7D94-4DE3-A6B0-CC5E697CBFA0"),
+CSUUID("924646E5-5DF8-4B80-B6BA-9B2242B85110"),
+CSUUID("63721243-0F9C-4A7F-94ED-E0F1D298F09A"),
+CSUUID("C62C3CD9-A0AC-4C26-9492-1D5D83D1B738"),
+CSUUID("D64538AB-12A5-48AD-9C26-98E63AB6EDE7"),
+CSUUID("7117DBE3-A3F0-49A6-A3EE-ED4948EBA0E0"),
+CSUUID("192518DD-A27E-4AE9-97B8-22960621D88D"),
+CSUUID("68145608-0DCD-4154-B008-E8ACD3A2CCA3"),
+CSUUID("289B58F6-12CB-486E-B676-0ED4E8D8C0DD"),
+CSUUID("519B2E0C-652D-4470-AFC1-5888BAD695F3"),
+CSUUID("D2DA7E57-CE5C-468E-9053-D770776341EA"),
+CSUUID("D268D18A-C57F-4919-B991-E4DE818B63DB"),
+CSUUID("D2A9BEF8-426D-4988-A353-9248CDE67AAA"),
+CSUUID("E5D32E16-08AA-48D3-BAB2-818BDD17402D"),
+      ]}
+    }
+  },
+
+  // 2️⃣ Explode o array de meses
+  { $unwind: "$Months" },
+
+  // 3️⃣ Filtra apenas percentuais > 0 (opcional)
+  {
+    $match: {
+      "Months.VacationPercentage": { $gt: NumberDecimal("0") }
+    }
+  },
+
+  // 4️⃣ Lookup em CostCenter
+  {
+    $lookup: {
+      from: "CostCenter",
+      localField: "CostCenterId",
+      foreignField: "_id",
+      as: "CostCenter"
+    }
+  },
+  { $unwind: { path: "$CostCenter", preserveNullAndEmptyArrays: true } },
+
+  // 5️⃣ Lookup em Employer
+  {
+    $lookup: {
+      from: "Employer",
+      localField: "CostCenter.EmployerId",
+      foreignField: "_id",
+      as: "Employer"
+    }
+  },
+  { $unwind: { path: "$Employer", preserveNullAndEmptyArrays: true } },
+
+  // 6️⃣ Lookup em ValueClass
+  {
+    $lookup: {
+      from: "ValueClass",
+      localField: "ValueClassId",
+      foreignField: "_id",
+      as: "ValueClass"
+    }
+  },
+  { $unwind: { path: "$ValueClass", preserveNullAndEmptyArrays: true } },
+
+  // 7️⃣ Lookup em AccountingItem
+  {
+    $lookup: {
+      from: "AccountingItem",
+      localField: "AccountingItemId",
+      foreignField: "_id",
+      as: "AccountingItem"
+    }
+  },
+  { $unwind: { path: "$AccountingItem", preserveNullAndEmptyArrays: true } },
+
+  // 8️⃣ Lookup em SimulationManagement
+  {
+    $lookup: {
+      from: "SimulationManagement",
+      localField: "SimulationManagementId",
+      foreignField: "_id",
+      as: "SimulationManagement"
+    }
+  },
+  { $unwind: { path: "$SimulationManagement", preserveNullAndEmptyArrays: true } },
+
+  // 9️⃣ Agrupa por chave principal e mês
+  {
+    $group: {
+      _id: {
+        CostCenterId: "$CostCenterId",
+        ValueClassId: "$ValueClassId",
+        AccountingItemId: "$AccountingItemId",
+        Month: "$Months.Month"
+      },
+      EmployerLegalName: { $first: "$Employer.LegalName" },
+      CostCenterCode: { $first: "$CostCenter.Code" },
+      ValueClassNumber: { $first: "$ValueClass.Number" },
+      AccountingItemNumber: { $first: "$AccountingItem.Number" },
+      SimulationManagerName: { $first: "$SimulationManagement.ManagerName" },
+      SimulationName: { $first: "$SimulationManagement.Name" },
+      Percent: { $first: "$Months.VacationPercentage" }
+    }
+  },
+
+  // 🔟 Reagrupa para pivotar os meses
+  {
+    $group: {
+      _id: {
+        CostCenterId: "$_id.CostCenterId",
+        ValueClassId: "$_id.ValueClassId",
+        AccountingItemId: "$_id.AccountingItemId"
+      },
+      EmployerLegalName: { $first: "$EmployerLegalName" },
+      CostCenterCode: { $first: "$CostCenterCode" },
+      ValueClassNumber: { $first: "$ValueClassNumber" },
+      AccountingItemNumber: { $first: "$AccountingItemNumber" },
+      SimulationManagerName: { $first: "$SimulationManagerName" },
+      SimulationName: { $first: "$SimulationName" },
+      Percents: { $addToSet: { k: "$_id.Month", v: "$Percent" } }
+    }
+  },
+
+  // 1️⃣1️⃣ Converte array de pares em objeto
+  {
+    $project: {
+      _id: 0,
+      SimulationManagerName: 1,
+      SimulationName: 1,
+      EmployerLegalName: 1,
+      CostCenterCode: 1,
+      ValueClassNumber: 1,
+      AccountingItemNumber: 1,
+      Percents: { $arrayToObject: "$Percents" }
+    }
+  },
+
+  // 1️⃣2️⃣ Expande os meses fixos
+  {
+    $addFields: {
+      "10/2025": { $ifNull: [ "$Percents.10/2025", NumberDecimal("0") ] },
+      "11/2025": { $ifNull: [ "$Percents.11/2025", NumberDecimal("0") ] },
+      "12/2025": { $ifNull: [ "$Percents.12/2025", NumberDecimal("0") ] },
+      "1/2026": { $ifNull: [ "$Percents.01/2026", NumberDecimal("0") ] },
+      "2/2026": { $ifNull: [ "$Percents.02/2026", NumberDecimal("0") ] },
+      "3/2026": { $ifNull: [ "$Percents.03/2026", NumberDecimal("0") ] },
+      "4/2026": { $ifNull: [ "$Percents.04/2026", NumberDecimal("0") ] },
+      "5/2026": { $ifNull: [ "$Percents.05/2026", NumberDecimal("0") ] },
+      "6/2026": { $ifNull: [ "$Percents.06/2026", NumberDecimal("0") ] },
+      "7/2026": { $ifNull: [ "$Percents.07/2026", NumberDecimal("0") ] },
+      "8/2026": { $ifNull: [ "$Percents.08/2026", NumberDecimal("0") ] },
+      "9/2026": { $ifNull: [ "$Percents.09/2026", NumberDecimal("0") ] },
+      "10/2026": { $ifNull: [ "$Percents.10/2026", NumberDecimal("0") ] },
+      "11/2026": { $ifNull: [ "$Percents.11/2026", NumberDecimal("0") ] },
+      "12/2026": { $ifNull: [ "$Percents.12/2026", NumberDecimal("0") ] }
+    }
+  },
+
+  // 1️⃣3️⃣ Ordena pelos campos solicitados
+  {
+    $sort: {
+      SimulationManagerName: 1,
+      SimulationName: 1,
+      CostCenterCode: 1,
+      AccountingItemNumber: 1,
+      ValueClassNumber: 1
+    }
+  },
+
+  // 1️⃣4️⃣ Remove o campo temporário
+  { $unset: "Percents" }
+
+]).toArray();
+var fs = require('fs');
+var path = require('path');
+if (array.length > 0) {
+var json = array;
+var fields = Object.keys(json[0]);
+var replacer = function (key, value) { return value === null ? '' : value };
+var csv = json.map(function (row) {
+return fields.map(function (fieldName) {
+return JSON.stringify(row[fieldName], replacer);
+}).join(';');
+});
+csv.unshift(fields.join(';')); // adiciona o header
+csv = csv.join('\r\n');
+// Define o diretório e o nome do arquivo
+var directory = 'C:\\Fontes'; // Defina o caminho do diretório
+var filePath = path.join(directory, 'simulacao_gestor_curva.csv'); // Cria o caminho completo do arquivo
+// Salva o CSV no diretório especificado
+fs.writeFileSync(filePath, csv);
+print(`CSV salvo com sucesso no arquivo '${filePath}'.`);
+}
+else {
+print("Result is Empty");
+}

@@ -1,0 +1,33 @@
+{
+  "legacy": "Persons/Exporta_Usuarios_Para_Excel.js",
+  "name": "Exporta usuarios do portal",
+  "description": "Exporta os usuarios ativos do portal com a primeira permissao de acesso a dados e os grupos de CC dessa permissao (uma linha por grupo). Sem parametros. CSV: PersonName, PermissionDataAccessName, CostCenterGroupName, ordenado por PersonName.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [],
+  "steps": [
+    {
+      "id": "usuarios",
+      "kind": "aggregate",
+      "collection": "Person",
+      "pipeline": [
+        { "$match": { "Active": true, "PortalUser.UserId": { "$ne": null } } },
+        { "$addFields": { "FirstPermissionDataAccessId": { "$arrayElemAt": ["$PortalUser.PermissionDataAccess", 0] } } },
+        { "$lookup": { "from": "PermissionDataAccess", "localField": "FirstPermissionDataAccessId", "foreignField": "_id", "as": "PermissionDataAccess" } },
+        { "$unwind": "$PermissionDataAccess" },
+        { "$unwind": "$PermissionDataAccess.CostCenterGroups" },
+        { "$unwind": "$PermissionDataAccess.CostCenterGroups.Items" },
+        { "$lookup": { "from": "CostCenterGroup", "localField": "PermissionDataAccess.CostCenterGroups.Items", "foreignField": "_id", "as": "CostCenterGroup" } },
+        { "$unwind": "$CostCenterGroup" },
+        { "$project": {
+            "_id": 0,
+            "PersonName": "$Name",
+            "PermissionDataAccessName": "$PermissionDataAccess.Name",
+            "CostCenterGroupName": "$CostCenterGroup.Name"
+        } },
+        { "$sort": { "PersonName": 1 } }
+      ],
+      "columns": ["PersonName", "PermissionDataAccessName", "CostCenterGroupName"]
+    }
+  ]
+}

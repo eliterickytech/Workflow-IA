@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Biblioteca de SUPORTE compartilhada por todos os projetos da solucao (API,
+       Infrastructure, AgentFramework, Worker, Hooks...): classes unicas que
+       centralizam logica transversal (ex.: localizar a raiz do repositorio).
+       REGRA: ZERO dependencia externa (so BCL) e AOT-compativel, para poder ser
+       referenciada por qualquer camada — inclusive executaveis Native AOT — sem
+       arrastar grafo nenhum. Contratos de DADOS entre processos ficam no projeto
+       Contracts; aqui ficam os utilitarios/helpers. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PeopleBudget.Orchestrator.Shared</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+</Project>

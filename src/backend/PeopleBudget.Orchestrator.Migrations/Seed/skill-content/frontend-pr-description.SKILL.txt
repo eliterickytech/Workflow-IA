@@ -1,0 +1,90 @@
+---
+name: frontend-pr-description
+description: "Preencher a descricao de Pull Request frontend com o template cadastrado e evidencias da alteracao. Use para gerar ou revisar o Markdown; git-pr-open coordena a entrega e a skill do provedor publica o PR."
+---
+
+# Goal
+
+Produzir a descricao completa de um PR frontend por repositorio, no template do projeto ativo. Esta skill gera o conteudo; `git-pr-open` coordena a entrega e a skill do provedor publica o PR.
+
+Para repositorios backend use `backend-pr-description`.
+
+## Entradas e contexto
+
+Receber de quem chamou a ISSUE e seu link real, repositorio, template cadastrado (`prTemplateName` ou conteudo resolvido do cadastro), documento tecnico, diff e evidencias da automacao dos fluxos alterados. Receber tambem a classificacao `hotfix` ou `normal` e a `base_branch` registradas pela `git-branch-setup` para esse repositorio.
+
+Reaproveitar o contexto ja resolvido pela `git-pr-open`. Em uso isolado, resolver apenas o que faltar:
+
+- **Azure DevOps:** `devops_pr_context` (`repoKey`) fornece o contexto cadastrado e `prTemplateName`; ler o template em `.ai/{prTemplateName}`.
+- **Outros provedores:** usar o template resolvido do cadastro por quem chamou, pelas ferramentas disponiveis. `devops_pr_context` e especifica do Azure DevOps; nao e pre-requisito dos outros provedores.
+- **Tracker:** o link da ISSUE vem da skill do tracker configurado no projeto. No Jira, usar `url` de `jira_get_issue`; nao exigir Jira em projetos com outro tracker.
+- **Checkout:** resolver o caminho pelo CONTEXTO DA SESSAO ou pelo Portal.
+- **HotFix e destino:** recuperar a classificacao e a base do registro de preparacao da branch quando nao vierem na entrada. Nao reclassificar por label, diff ou nome da branch, nem escolher outro destino de PR.
+
+Sem template, link da ISSUE, classificacao confirmada ou evidencia para campo obrigatorio, devolver `bloqueado` com as pendencias. Nao apresentar rascunho como descricao pronta nem usar `N/A` para encobrir informacao desconhecida. Nao aplicabilidade so vale quando prevista pelo template e confirmada.
+
+Credenciais e URLs de integracao vem do cadastro, pelas tools do gateway. Nunca ler credenciais ou montar links com variaveis de ambiente.
+
+## Workflow
+
+1. Usar a ISSUE, o link, o template e a classificacao confirmados nas entradas. Copiar somente o corpo preenchivel do template, excluindo instrucoes de uso e exemplos preenchidos. Preservar titulos, ordem e opcoes; substituir os placeholders que realmente existem no template.
+
+2. Ler o SDD/refinamento quando existir (`data/{slug}/out`, com `{slug}` = slug da linha "Projeto ativo" do contexto da sessao):
+
+```text
+data/{slug}/out/<ISSUE>/tecnico.md
+```
+
+3. Conferir o diff do frontend quando houver checkout local:
+
+```bash
+git -C <repo-frontend> status --short --branch
+git -C <repo-frontend> diff origin/<base_branch>...HEAD
+git -C <repo-frontend> diff --cached
+git -C <repo-frontend> diff
+```
+
+Conferir o diff completo da entrega (commits da branch, staged e working tree) e ler tambem os arquivos novos previstos. Sem checkout local, usar o diff fornecido pelas ferramentas do repositorio. `diff --stat` sozinho nao comprova os campos.
+
+4. Preencher `Descricao da alteracao` com uma frase curta no formato:
+
+```text
+> <Modulo> -> <acao principal e resultado esperado>
+```
+
+5. Preencher `Processo do sistema impactado` com uma linha por processo:
+
+```text
+> Importação -> Beneficios
+> Importação -> Grupo de centro de custo
+```
+
+6. Marcar os checkboxes de acordo com evidencias reais:
+   - Feature flag: marcar `Nao` quando nao houver codigo/config de flag.
+   - Variaveis de ambiente: marcar `Nao` quando nao houver alteracao em environments/config.
+   - Migrations: responder conforme a necessidade da entrega, inclusive dependencias backend confirmadas; nao assumir `Nao` apenas por ser frontend.
+   - HotFix: marcar `Sim` para a classificacao recebida `hotfix` e `Nao` para `normal`, usando o mesmo registro da preparacao da branch.
+   - Automacao: informar a execucao e o resultado reais dos testes dos fluxos alterados. Testes unitarios nao substituem automacao de fluxo; falha de teste continua sendo pendencia da entrega.
+   - data-cy: conferir os pontos automatizaveis alterados e os seletores existentes ou adicionados. Usar a opcao `Nao se aplica` do template somente se a alteracao nao exigir seletores; falta de evidencia nao significa nao aplicabilidade.
+
+## Output
+
+Entregar apenas o Markdown final da descricao do PR, sem explicacoes adicionais, quando o usuario pedir "descrição do PR" ou "template do PR".
+
+No fluxo da `git-pr-open`, salvar sempre no caminho recebido. Em uso isolado, salvar quando solicitado. Sem caminho especificado, usar:
+
+```text
+data/{slug}/out/<ISSUE>/pr-description-frontend.md
+```
+
+Para varios repositorios frontend, usar `pr-description-frontend-<repo-curto>.md`, uma descricao por repositorio.
+
+## Non-Negotiable Rules
+
+- Sempre usar o template cadastrado para o repositorio alvo; template ausente bloqueia a descricao.
+- Sempre incluir o link real da ISSUE obtido do tracker configurado no projeto.
+- Nunca marcar `Sim` para feature flag, variavel de ambiente, migration, automacao ou data-cy sem evidencia.
+- Preservar os titulos e checkboxes do template.
+- Usar linguagem curta, gerencial e adequada para PR.
+- Responder cada grupo de checkboxes com uma unica opcao. Informacao desconhecida e pendencia, nao resposta `Nao` automatica.
+- Nao criar branch, executar commit ou push, abrir PR, resumir secoes obrigatorias para caber em limite nem transferir parte da descricao para comentarios.

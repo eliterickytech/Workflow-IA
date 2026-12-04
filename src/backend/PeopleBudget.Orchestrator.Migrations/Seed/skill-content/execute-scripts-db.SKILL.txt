@@ -1,0 +1,42 @@
+---
+name: execute-scripts-db
+description: Executar scripts de banco do HR PeopleBudget cadastrados no Portal (extracao CSV, correcao com dry-run e apply) em DEV ou PROD pelas tools db_script_* dos servidores mongodb-dev e mongodb-prod. Use quando o usuario pedir para rodar, extrair, exportar ou corrigir dados com um script do catalogo, informando CompanyGroupId, TableIndexId, BudgetCycleId ou outro parametro.
+---
+
+# Executar scripts de banco
+
+Os scripts vivem no banco do orquestrador e sao editados no Portal, em Orquestracao > Scripts de Banco. Nao existe script em disco nem mongosh: cada script e uma lista de passos (pipeline de agregacao ou escrita tipada) com placeholders tipados. GUID e sempre convertido para CSUUID pela tool; nunca monte `CSUUID(...)` a mao.
+
+O AMBIENTE e o servidor chamado: `mongodb-dev` para DEV, `mongodb-prod` para PROD. Nao ha outro ambiente.
+
+## Fluxo obrigatorio
+
+1. **Qual script.** Chame `db_script_list` (no servidor de qualquer ambiente) e apresente os ativos (`runnableHere`), agrupados por categoria, com nome e descricao. Pergunte: "Qual script voce quer executar?". Se o usuario ja disse, confirme pela chave.
+2. **Qual ambiente.** Pergunte: "Iremos executar em DEV ou PROD?". Respeite `environments` do script; se o escolhido nao estiver la, diga e pare.
+3. **Tenant.** Pergunte o cliente e confirme com `product_db_list_tenants` do mesmo servidor.
+4. **Parametros.** Peca so os declarados pelo script, dizendo tipo e se e obrigatorio (ex.: `BudgetCycleId (guid, obrigatorio)`). Lista aceita varios valores separados por virgula. Nao invente valor nem reuse GUID de exemplo.
+5. **Destino do arquivo.** Com ISSUE na sessao, o arquivo vai para `data/{slug}/out/{ISSUE}/extracoes/` (passe `issue`). Sem ISSUE, PERGUNTE o caminho absoluto da pasta e passe em `outputPath`.
+6. **Resumo e confirmacao.** Mostre script (chave e versao), ambiente, tenant, parametros e destino. Em PROD, peca confirmacao explicita antes de chamar a tool.
+7. **Execucao.**
+   - Script de leitura (`writes=false`): `db_script_run` com `mode=extract`.
+   - Script de escrita (`writes=true`): primeiro `mode=dryRun`. Ao concluir, mostre o backup gerado e quantos registros cada passo de escrita atingiria (`writes[].matched`). So com o "sim" do usuario chame `mode=apply` com `dryRunId` = runId do dry-run e os MESMOS parametros. O apply e recusado se o script mudou, se os parametros mudaram ou se o dry-run tem mais de 60 minutos.
+8. **Progresso.** Depois do `db_script_run`, chame `db_script_run_wait` em sequencia ate o status ser final. Cada retorno chega no proximo multiplo de 5%: informe em uma linha, ex.: `35% - 120.400 de 344.000 linhas (passo simulacoes)`.
+9. **Resultado.** Informe caminho e linhas de cada arquivo (`files`), e no apply os totais gravados (`writes[].deleted`/`modified`). Em falha, mostre o `error` e nao tente de novo sem o usuario pedir.
+
+## Regras
+
+- Nunca rode apply sem dry-run concluido e sem confirmacao explicita do usuario na conversa.
+- Nunca use `product_db_*` para contornar um script: alteracao de dado so por script cadastrado.
+- Script inativo ainda nao foi convertido do mongosh antigo: oriente a converter no Portal (o texto original fica em "Fonte legada").
+- Para cancelar: `db_script_run_cancel` com o runId.
+
+## Extracao Datadog RUM no Portal
+
+A extracao da DRHOPERACAO-1183 esta em Scripts de Banco, chave
+`datadog.relatorio-acessos-trho`. Usa exclusivamente o MCP `datadog` do multiagente
+e o token pessoal cadastrado no banco. Nao use localStorage, cookies, variaveis
+de ambiente ou REST direto. Informe From e To com fuso horario; somente PROD,
+sem tenant MongoDB. Inclui somente acessos vinculados ao tenant TOTVS.
+O tenantId e o tenantName ficam na definicao do script no banco; contagem e busca
+usam o mesmo filtro. Eventos de outros tenants ou sem tenant identificado ficam fora.
+O CSV so conclui apos consumir os cursores e conferir a contagem total.

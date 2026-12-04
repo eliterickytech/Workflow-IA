@@ -1,0 +1,179 @@
+[
+ {
+  "_id": {
+   "$binary": {
+    "base64": "P7p/t7cD5kWvFViyiNUQYg==",
+    "subType": "03"
+   }
+  },
+  "name": "Administrador",
+  "description": "Acesso administrativo total",
+  "color": "#8753de",
+  "icon": "fa-user-shield",
+  "isActive": true,
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1782609015602"
+   }
+  },
+  "updatedAt": null,
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "updatedBy": null,
+  "code": "administrador",
+  "profile": "Administrator"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "phK86ldiZ0GyVBYU/ZvyUQ==",
+    "subType": "03"
+   }
+  },
+  "name": "Desenvolvedor",
+  "description": "Desenvolve e implementa as atividades",
+  "color": "#00acac",
+  "icon": "fa-code",
+  "isActive": true,
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1782609017195"
+   }
+  },
+  "updatedAt": null,
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "updatedBy": null,
+  "code": "desenvolvedor",
+  "profile": "Developer"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "QnXqyuSAtki7tLH5bw9YtQ==",
+    "subType": "03"
+   }
+  },
+  "name": "Gestor",
+  "description": "Gerencia a equipe e o backlog",
+  "color": "#f59c1a",
+  "icon": "fa-user-tie",
+  "isActive": true,
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1782609018406"
+   }
+  },
+  "updatedAt": null,
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "updatedBy": null,
+  "code": "gestor",
+  "profile": "Manager"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "dsZoZcVUd0ym4y1cGToT3Q==",
+    "subType": "03"
+   }
+  },
+  "name": "Q.A",
+  "description": "Quality Assurance",
+  "color": "#0c9abe",
+  "icon": "fa-clipboard-check",
+  "isActive": true,
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1782609020670"
+   }
+  },
+  "updatedAt": {
+   "$date": {
+    "$numberLong": "1783353641445"
+   }
+  },
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "updatedBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "code": "qa",
+  "profile": "Qa"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "WwflEnSd7E6Efu5ljbApBw==",
+    "subType": "03"
+   }
+  },
+  "name": "Product Owner",
+  "color": "#8a2be2",
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1782622578951"
+   }
+  },
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "description": "Priorizacao e dono de produto.",
+  "icon": "fa-clipboard-list",
+  "isActive": true,
+  "updatedAt": null,
+  "updatedBy": null,
+  "code": "product-owner",
+  "profile": "ProductOwner"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "yYEnRsl/NkafGx9toMTs7w==",
+    "subType": "03"
+   }
+  },
+  "name": "Administrador Global",
+  "color": "#b8860b",
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1784142594928"
+   }
+  },
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "description": "Acesso a TODOS os projetos do orquestrador.",
+  "icon": "fa-globe",
+  "isActive": true,
+  "updatedAt": null,
+  "updatedBy": null,
+  "code": "administrador-global",
+  "profile": "GlobalAdministrator"
+ }
+]

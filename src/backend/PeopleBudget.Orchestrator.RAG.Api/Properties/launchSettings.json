@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "PeopleBudget.Orchestrator.RAG.Api": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:6679",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    }
+  }
+}

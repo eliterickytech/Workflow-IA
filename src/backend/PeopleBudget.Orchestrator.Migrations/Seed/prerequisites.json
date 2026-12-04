@@ -1,0 +1,180 @@
+[
+ {
+  "_id": {
+   "$binary": {
+    "base64": "rkhnFNeTc0mjeeS38FBPeg==",
+    "subType": "03"
+   }
+  },
+  "key": "webview2",
+  "kind": "Runtime",
+  "detectCommand": "reg query \"HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}\" /v pv",
+  "detectMatch": ".+",
+  "installCommand": "{InstallerDir}\\MicrosoftEdgeWebView2Setup.exe /silent /install",
+  "authProbe": "None",
+  "order": {
+   "$numberInt": "5"
+  },
+  "isActive": true
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "jGYKflmkbEelO640blqa6A==",
+    "subType": "03"
+   }
+  },
+  "key": "dotnet-sdk-9",
+  "kind": "Runtime",
+  "detectCommand": "dotnet --list-sdks",
+  "detectMatch": "^9\\.",
+  "installCommand": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"& { Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile $env:TEMP\\dotnet-install.ps1; & $env:TEMP\\dotnet-install.ps1 -Channel 9.0 -Quality GA -InstallDir '{InstallDir}' }\"",
+  "authProbe": "None",
+  "order": {
+   "$numberInt": "10"
+  },
+  "isActive": true,
+  "installDir": "{LocalAppData}\\Microsoft\\dotnet"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "oKj0i+v3B0Gb/1m04JgVZQ==",
+    "subType": "03"
+   }
+  },
+  "key": "node-20",
+  "kind": "Runtime",
+  "detectCommand": "node -v",
+  "detectMatch": "^v(2[0-9]|[3-9][0-9])\\.",
+  "installCommand": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"& { $idx = Invoke-RestMethod https://nodejs.org/dist/index.json; $v = ($idx | Where-Object { $_.version -like 'v22.*' } | Select-Object -First 1).version; $u = \\\"https://nodejs.org/dist/$v/node-$v-win-x64.zip\\\"; $z = \\\"$env:TEMP\\node22.zip\\\"; Invoke-WebRequest $u -OutFile $z; Expand-Archive $z -DestinationPath '{InstallDir}' -Force }\"",
+  "authProbe": "None",
+  "order": {
+   "$numberInt": "20"
+  },
+  "isActive": true,
+  "minNodeMajor": {
+   "$numberInt": "20"
+  },
+  "installDir": "{LocalAppData}\\PeopleBudget\\node"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "js6GIl57hEiIEa2xrjO5gA==",
+    "subType": "03"
+   }
+  },
+  "key": "cli-claude",
+  "kind": "Cli",
+  "providerName": "anthropic",
+  "cliTool": "claude",
+  "npmPackage": "@anthropic-ai/claude-code",
+  "minNodeMajor": {
+   "$numberInt": "22"
+  },
+  "detectCommand": "claude --version",
+  "detectMatch": ".+",
+  "installCommand": "npm install -g @anthropic-ai/claude-code",
+  "authProbe": "Status",
+  "order": {
+   "$numberInt": "100"
+  },
+  "isActive": true
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "m93eWYfPAEGU/Qgj4LiSeg==",
+    "subType": "03"
+   }
+  },
+  "key": "cli-codex",
+  "kind": "Cli",
+  "providerName": "openai",
+  "cliTool": "codex",
+  "npmPackage": "@openai/codex",
+  "minNodeMajor": {
+   "$numberInt": "22"
+  },
+  "detectCommand": "codex --version",
+  "detectMatch": ".+",
+  "installCommand": "npm install -g @openai/codex",
+  "authProbe": "Status",
+  "order": {
+   "$numberInt": "110"
+  },
+  "isActive": true
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "vtMUknPgnk2kchYURz0TEA==",
+    "subType": "03"
+   }
+  },
+  "key": "cli-copilot",
+  "kind": "Cli",
+  "providerName": "github",
+  "cliTool": "copilot",
+  "npmPackage": "@github/copilot",
+  "minNodeMajor": {
+   "$numberInt": "22"
+  },
+  "detectCommand": "copilot --version",
+  "detectMatch": ".+",
+  "installCommand": "npm install -g @github/copilot",
+  "authProbe": "Smoke",
+  "order": {
+   "$numberInt": "120"
+  },
+  "isActive": true,
+  "smokePrompt": "responda apenas OK"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "W3Wd3nE7SE++wGydMp/0eQ==",
+    "subType": "03"
+   }
+  },
+  "key": "cli-gemini",
+  "kind": "Cli",
+  "providerName": "google",
+  "cliTool": "gemini",
+  "npmPackage": "@google/gemini-cli",
+  "minNodeMajor": {
+   "$numberInt": "22"
+  },
+  "detectCommand": "gemini --version",
+  "detectMatch": ".+",
+  "installCommand": "npm install -g @google/gemini-cli",
+  "authProbe": "Smoke",
+  "order": {
+   "$numberInt": "130"
+  },
+  "isActive": true,
+  "smokePrompt": "responda apenas OK"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "jR1tGNTBFV6EOlwf8Vdj8w==",
+    "subType": "03"
+   }
+  },
+  "key": "cli-kiro",
+  "kind": "Cli",
+  "providerName": "kiro",
+  "cliTool": "kiro",
+  "detectCommand": "kiro-cli --version",
+  "detectMatch": "^kiro-cli 3\\.",
+  "installCommand": "",
+  "authProbe": "Smoke",
+  "order": {
+   "$numberInt": "140"
+  },
+  "isActive": true,
+  "smokePrompt": "responda apenas OK"
+ }
+]

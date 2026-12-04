@@ -1,0 +1,39 @@
+---
+name: figma-design
+description: "Ler telas e componentes do Figma (estrutura, tokens de design, screenshot e mapeamento Code Connect) pelas tools do servidor MCP figma, com o token do usuario cadastrado no Portal. Use quando a atividade tiver link do Figma ou pedir para implementar, revisar ou especificar uma tela a partir do design."
+---
+
+# Goal
+
+Trazer o design do Figma para a atividade pelas tools do servidor MCP `figma`. A credencial e o token pessoal do usuario, cadastrado em **Configuracao pessoal > MCPs > figma** no Portal; o orquestrador o le do banco na hora da chamada.
+
+## Onde estao as tools
+
+| Harness | Nome da tool |
+|---------|--------------|
+| Claude Code | `mcp__peoplebudget__figma__<tool>` |
+| Execucao no servidor (MAF) | `<tool>` |
+| Outros (Codex, Copilot) | a tool `<tool>` do servidor `peoplebudget`, prefixo `figma__` |
+
+Chamada que volta "precisa do seu token" ou "vencido": oriente o cadastro ou a renovacao no Portal e pare.
+
+## Link do Figma
+
+`figma.com/design/<fileKey>/<nome>?node-id=<nodeId>`: use `fileKey` e `nodeId`, trocando `-` por `:` no nodeId (`1-23` vira `1:23`). Branch: `figma.com/design/<fileKey>/branch/<branchKey>/...` usa o `branchKey` como fileKey.
+
+## Operacoes
+
+| Preciso de | Tool |
+|------------|------|
+| Estrutura do arquivo ou do frame (nomes, hierarquia, ids) | `get_metadata` |
+| Contexto para implementar a tela (layout, estilos, textos) | `get_design_context` |
+| Imagem do frame para conferir ou anexar a evidencia | `get_screenshot` |
+| Cores, tipografia e espacamentos (tokens) | `get_variable_defs` |
+| Qual componente do codigo corresponde ao do Figma | `get_code_connect_map` |
+
+## Como usar
+
+1. Frame grande: comece por `get_metadata` e pegue so os nodes que importam; `get_design_context` de uma pagina inteira estoura o contexto.
+2. Para implementar: `get_design_context` do frame + `get_variable_defs` + `get_code_connect_map`. O codigo gerado e referencia: adapte aos componentes, tokens e padroes que o frontend ja tem.
+3. Para especificar (PO, Analista): descreva campos, estados, mensagens e regras visiveis no design; anexe o `get_screenshot` ao documento da atividade.
+4. Divergencia entre design e regra de negocio: aponte, nao escolha sozinho.

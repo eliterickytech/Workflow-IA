@@ -1,0 +1,17 @@
+/* db-scripts.css — Scripts de Banco (Orquestracao).
+   A tela segue os componentes padrao (rt-table, stepper, form-grid, md-editor, skill-pick);
+   aqui fica so o que nao existe neles: o cartao de execucao com a barra de progresso e a
+   linha de controles do passo dentro do md-col-head. Sem cor nova: tokens de tokens.css. */
+
+.ds-step-head { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ds-step-head .ctl { height: 26px; padding: 0 8px; }
+.ds-step-head .ctl:first-child { width: 140px; }
+.ds-step-head select.ctl { width: 130px; }
+.md-col-head > .ctl.mono { height: 26px; padding: 0 8px; }
+
+.ds-run { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; background: var(--card-bg); }
+.ds-run:last-child { margin-bottom: 0; }
+.ds-run-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; margin-bottom: 8px; color: var(--fg1); }
+.ds-run-files { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 11px; color: var(--fg1); }
+.ds-run-files code { word-break: break-all; }
+.ds-progress .prog-track span { background: var(--brand-gradient); transition: width .4s ease; }

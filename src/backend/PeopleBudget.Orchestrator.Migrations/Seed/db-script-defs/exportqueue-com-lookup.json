@@ -1,0 +1,73 @@
+{
+  "legacy": "Others/ExportQueue_Com_Lookup.js",
+  "name": "Fila de exportacao com detalhes",
+  "description": "Pedidos da fila de exportacao (ExportQueue) da rotina informada (1 base de referencia, 2 planejamento, 3 simulacao do gestor), mais recentes primeiro, com permissao de dados, pacote, nome da base/planejamento/simulacao e gestor, filtrados pelo nome do gestor. ExportType opcional. Uma linha por pacote do filtro. Usado para investigar exportacao que nao gerou arquivo.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "Routine", "type": "int", "required": true, "label": "Rotina (1 base de referencia, 2 planejamento, 3 simulacao do gestor)" },
+    { "name": "ExportType", "type": "int", "required": false, "label": "Tipo de exportacao" },
+    { "name": "ManagerName", "type": "string", "required": true, "label": "Nome do gestor da simulacao" }
+  ],
+  "steps": [
+    {
+      "id": "fila_exportacao",
+      "kind": "aggregate",
+      "collection": "ExportQueue",
+      "pipeline": [
+        { "$match": {
+            "Routine": { "$param": "Routine" },
+            "ExportType": { "$optional": "ExportType", "value": { "$param": "ExportType" } }
+        } },
+        { "$sort": { "DateUpdated": -1 } },
+        { "$lookup": { "from": "PermissionDataAccess", "localField": "PermissionDataAccessId", "foreignField": "_id", "as": "PermissionDataAccess" } },
+        { "$unwind": { "path": "$PermissionDataAccess", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "ReferenceBase", "localField": "ReferenceBaseId", "foreignField": "_id", "as": "ReferenceBase" } },
+        { "$unwind": { "path": "$ReferenceBase", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "SimulationManagement", "localField": "SimulationManagementId", "foreignField": "_id", "as": "SimulationManagement" } },
+        { "$unwind": { "path": "$SimulationManagement", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "SimulationPlanning", "localField": "SimulationPlaningId", "foreignField": "_id", "as": "SimulationPlanning" } },
+        { "$unwind": { "path": "$SimulationPlanning", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Package", "localField": "Filter.PackageIds", "foreignField": "_id", "as": "Package" } },
+        { "$unwind": { "path": "$Package", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "_id": "$_id",
+            "Active": "$Active",
+            "DateCreated": "$DateCreated",
+            "DateUpdated": "$DateUpdated",
+            "BudgetCycleId": "$BudgetCycleId",
+            "PermissionDataAccessId": "$PermissionDataAccessId",
+            "Routine": "$Routine",
+            "ExportType": "$ExportType",
+            "UserName": "$UserName",
+            "Name": "$Name",
+            "Status": "$Status",
+            "ReferenceBaseId": "$ReferenceBaseId",
+            "SimulationPlaningId": "$SimulationPlaningId",
+            "SimulationManagementId": "$SimulationManagementId",
+            "TotalProcessing": "$TotalProcessing",
+            "TotalProcessed": "$TotalProcessed",
+            "DownloadLink": "$DownloadLink",
+            "FileName": "$FileName",
+            "PermissionDataAccessName": "$PermissionDataAccess.Name",
+            "PackageName": "$Package.Name",
+            "SimulationName": {
+              "$switch": {
+                "branches": [
+                  { "case": { "$eq": ["$Routine", 1] }, "then": "$ReferenceBase.Name" },
+                  { "case": { "$eq": ["$Routine", 2] }, "then": "$SimulationPlanning.Name" },
+                  { "case": { "$eq": ["$Routine", 3] }, "then": "$SimulationManagement.Name" }
+                ],
+                "default": null
+              }
+            },
+            "ManagerName": "$SimulationManagement.ManagerName"
+        } },
+        { "$match": { "ManagerName": { "$param": "ManagerName" } } }
+      ],
+      "columns": ["_id", "Active", "DateCreated", "DateUpdated", "BudgetCycleId", "PermissionDataAccessId", "Routine", "ExportType",
+        "UserName", "Name", "Status", "ReferenceBaseId", "SimulationPlaningId", "SimulationManagementId", "TotalProcessing",
+        "TotalProcessed", "DownloadLink", "FileName", "PermissionDataAccessName", "PackageName", "SimulationName", "ManagerName"]
+    }
+  ]
+}

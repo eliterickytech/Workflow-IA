@@ -1,0 +1,42 @@
+---
+name: drawio-diagrams
+description: "Criar e editar diagramas do draw.io (arquitetura, fluxo, sequencia, ER, organograma) pelas tools do servidor MCP drawio. Use quando a atividade pedir um diagrama novo, a atualizacao de um .drawio existente ou a conversao de Mermaid/CSV em diagrama."
+---
+
+# Goal
+
+Gerar e manter diagramas do draw.io pelas tools do servidor MCP `drawio` (pacote oficial `@drawio/mcp`). O servidor nao pede credencial.
+
+## Onde estao as tools
+
+| Harness | Nome da tool |
+|---------|--------------|
+| Claude Code | `mcp__peoplebudget__drawio__<tool>` |
+| Execucao no servidor (MAF) | `<tool>` |
+| Outros (Codex, Copilot) | a tool `<tool>` do servidor `peoplebudget`, prefixo `drawio__` |
+
+## Operacoes
+
+| Preciso de | Tool |
+|------------|------|
+| Sintaxe aceita (chame uma vez antes do primeiro diagrama da conversa) | `get_drawio_reference` (`format`: `mermaid` ou `xml`) |
+| Diagrama novo a partir de Mermaid (fluxo, sequencia, classe, estado, ER) | `open_drawio_mermaid` |
+| Diagrama novo a partir de tabela (organograma, lista de times) | `open_drawio_csv` |
+| Diagrama com controle total de layout e estilo | `open_drawio_xml` |
+| Icone de dominio (Azure, AWS, rede) com o estilo exato | `search_shapes` |
+| Ver as paginas de um .drawio local | `list_pages` |
+| Ler o XML de uma pagina | `get_page` |
+| Substituir uma pagina sem mexer nas outras | `set_page` |
+
+## Como escolher
+
+1. Fluxo ou sequencia simples: Mermaid (`open_drawio_mermaid`). E o caminho mais curto e o resultado continua editavel.
+2. Estrutura vinda de dados: CSV (`open_drawio_csv`).
+3. Arquitetura com icones, camadas ou posicionamento fino: XML (`open_drawio_xml`), com `search_shapes` para os icones.
+4. Arquivo que ja existe: `list_pages` > `get_page` > edite o XML > `set_page`. Nunca recrie o arquivo inteiro para mudar uma pagina.
+
+## Regras
+
+- O arquivo do diagrama da atividade fica em `data/<projeto>/out/<ISSUE>/` ou no caminho de documentacao do subprojeto. Nao grave fora do projeto.
+- Diagrama de arquitetura acompanha o documento tecnico: cite o arquivo no texto.
+- Nomes de componentes iguais aos do codigo (projeto, servico, colecao), para o diagrama servir de mapa.

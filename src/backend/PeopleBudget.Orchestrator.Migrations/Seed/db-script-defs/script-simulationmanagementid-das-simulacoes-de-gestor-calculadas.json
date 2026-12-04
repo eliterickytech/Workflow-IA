@@ -1,0 +1,27 @@
+{
+  "legacy": "SimulationManagement/script simulationManagementId das simulações de gestor calculadas.js",
+  "name": "Ids das simulacoes de gestor calculadas",
+  "description": "Devolve o _id das simulacoes de gestor ativas, principais (ForApproval) e calculadas (status 3 a 6) do planejamento informado. Parametro: SimulationPlaninngId. CSV com a coluna _id.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationPlaninngId", "type": "guid", "required": true, "label": "Simulacao de planejamento" }
+  ],
+  "steps": [
+    {
+      "id": "simulacoes_calculadas",
+      "kind": "aggregate",
+      "collection": "SimulationManagement",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "SimulationPlaninngId": { "$param": "SimulationPlaninngId" },
+            "Status": { "$in": [3, 4, 5, 6] },
+            "ForApproval": true
+        } },
+        { "$project": { "_id": 1 } }
+      ],
+      "columns": ["_id"]
+    }
+  ]
+}

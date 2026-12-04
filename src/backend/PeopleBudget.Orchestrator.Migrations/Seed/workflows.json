@@ -1,0 +1,770 @@
+[
+ {
+  "_id": {
+   "$binary": {
+    "base64": "AQAAABEREUGBEQAAAAAAAQ==",
+    "subType": "03"
+   }
+  },
+  "name": "Basico Backend",
+  "description": "Workflow simples — implementacao, revisao tecnica e validacao final, sem Mesa Redonda. Para demandas pequenas.",
+  "type": "Simple",
+  "context": "General",
+  "useRAG": true,
+  "enableCheckpoints": true,
+  "parallelFanOut": false,
+  "version": {
+   "major": {
+    "$numberInt": "1"
+   },
+   "minor": {
+    "$numberInt": "0"
+   },
+   "patch": {
+    "$numberInt": "4"
+   }
+  },
+  "isActive": true,
+  "projectId": null,
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1781023687526"
+   }
+  },
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "updatedAt": {
+   "$date": {
+    "$numberLong": "1787368741417"
+   }
+  },
+  "updatedBy": null,
+  "provenance": null,
+  "steps": [
+   {
+    "_id": {
+     "$binary": {
+      "base64": "E7cA801UY06Dr56qrzG7Ag==",
+      "subType": "03"
+     }
+    },
+    "workflowId": {
+     "$binary": {
+      "base64": "AQAAABEREUGBEQAAAAAAAQ==",
+      "subType": "03"
+     }
+    },
+    "agentId": {
+     "$binary": {
+      "base64": "+LIAeNrC6kiGq75SsK/pXw==",
+      "subType": "03"
+     }
+    },
+    "agentName": "ExpertDeveloper",
+    "order": {
+     "$numberInt": "4"
+    },
+    "requiresApproval": true,
+    "timeoutMinutes": {
+     "$numberInt": "60"
+    },
+    "stepType": "Normal",
+    "outputArtifactPath": null,
+    "conditionalField": null,
+    "nextStepIdOnSuccess": null,
+    "nextStepIdOnFailure": null,
+    "maxRetries": {
+     "$numberInt": "2"
+    },
+    "joinPolicy": null,
+    "routes": [
+     {
+      "field": null,
+      "operator": "Equals",
+      "value": null,
+      "targetStepId": {
+       "$binary": {
+        "base64": "muk9BjR7GkWXiLjt/jrdkw==",
+        "subType": "03"
+       }
+      },
+      "isDefault": true,
+      "verdict": null,
+      "maxIterations": {
+       "$numberInt": "0"
+      }
+     }
+    ]
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "muk9BjR7GkWXiLjt/jrdkw==",
+      "subType": "03"
+     }
+    },
+    "workflowId": {
+     "$binary": {
+      "base64": "AQAAABEREUGBEQAAAAAAAQ==",
+      "subType": "03"
+     }
+    },
+    "agentId": {
+     "$binary": {
+      "base64": "fdKFHmIjYUCJp3lPCagW1w==",
+      "subType": "03"
+     }
+    },
+    "agentName": "CodeReviewer",
+    "order": 5,
+    "requiresApproval": false,
+    "timeoutMinutes": 30,
+    "stepType": "Normal",
+    "maxRetries": 0,
+    "outputArtifactPath": "code-review.md",
+    "nextStepIdOnSuccess": {
+     "$binary": {
+      "base64": "QuEyR1eoYEamkp3vBfX+bg==",
+      "subType": "03"
+     }
+    },
+    "nextStepIdOnFailure": null,
+    "routes": [
+     {
+      "field": null,
+      "operator": "Equals",
+      "value": null,
+      "targetStepId": {
+       "$binary": {
+        "base64": "QuEyR1eoYEamkp3vBfX+bg==",
+        "subType": "03"
+       }
+      },
+      "isDefault": true,
+      "verdict": null,
+      "maxIterations": 0
+     },
+     {
+      "field": null,
+      "operator": "Equals",
+      "value": null,
+      "targetStepId": {
+       "$binary": {
+        "base64": "E7cA801UY06Dr56qrzG7Ag==",
+        "subType": "03"
+       }
+      },
+      "isDefault": false,
+      "verdict": "Adjust",
+      "maxIterations": 3
+     }
+    ]
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "QuEyR1eoYEamkp3vBfX+bg==",
+      "subType": "03"
+     }
+    },
+    "workflowId": {
+     "$binary": {
+      "base64": "AQAAABEREUGBEQAAAAAAAQ==",
+      "subType": "03"
+     }
+    },
+    "agentId": {
+     "$binary": {
+      "base64": "UG+QjsY+bUuoWxFV88I15Q==",
+      "subType": "03"
+     }
+    },
+    "agentName": "ProductOwnerFinal",
+    "order": 6,
+    "requiresApproval": true,
+    "timeoutMinutes": {
+     "$numberInt": "15"
+    },
+    "stepType": "Normal",
+    "outputArtifactPath": null,
+    "conditionalField": null,
+    "nextStepIdOnSuccess": null,
+    "nextStepIdOnFailure": null,
+    "maxRetries": {
+     "$numberInt": "2"
+    },
+    "joinPolicy": null,
+    "routes": [
+     {
+      "field": null,
+      "operator": "Equals",
+      "value": null,
+      "targetStepId": {
+       "$binary": {
+        "base64": "E7cA801UY06Dr56qrzG7Ag==",
+        "subType": "03"
+       }
+      },
+      "isDefault": false,
+      "verdict": "Adjust",
+      "maxIterations": 3
+     }
+    ]
+   }
+  ],
+  "catalogKey": "basic",
+  "humanHandoffsRequired": true
+ },
+ {
+    "_id": {
+      "$binary": {
+        "base64": "AwAAADMzM0ODMwAAAAAAAw==",
+        "subType": "03"
+      }
+    },
+    "context": "General",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1781023687526"
+      }
+    },
+    "createdBy": {
+      "$binary": {
+        "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+        "subType": "03"
+      }
+    },
+    "description": "SDD: Analista de Requisitos; reutilizacao do Refinamento com certeza >= 80%; backend e frontend em paralelo por escopo; convergencia, revisao e handoffs humanos.",
+    "enableCheckpoints": true,
+    "isActive": true,
+    "name": "SDD - Fullstack",
+    "steps": [
+      {
+        "_id": {
+          "$binary": {
+            "base64": "XXQcP8b2UkmOeYx8XvhAlw==",
+            "subType": "03"
+          }
+        },
+        "agentId": {
+          "$binary": {
+            "base64": "u44XslrCiEmwLvx5WI6FpQ==",
+            "subType": "03"
+          }
+        },
+        "agentName": "RequirementsAnalyst",
+        "order": 1,
+        "requiresApproval": true,
+        "timeoutMinutes": {
+          "$numberInt": "25"
+        },
+        "stepType": "Normal",
+        "maxRetries": {
+          "$numberInt": "2"
+        },
+        "routes": [
+          {
+            "field": "scope",
+            "operator": "Contains",
+            "value": "backend",
+            "targetStepId": {
+              "$binary": {
+                "base64": "GoBxL9TssEiyYNmHjNZ+gQ==",
+                "subType": "03"
+              }
+            },
+            "isDefault": false,
+            "verdict": null,
+            "maxIterations": 0
+          },
+          {
+            "field": "scope",
+            "operator": "Contains",
+            "value": "frontend",
+            "targetStepId": {
+              "$binary": {
+                "base64": "45jLCvZYo0W00NxEInFCaQ==",
+                "subType": "03"
+              }
+            },
+            "isDefault": false,
+            "verdict": null,
+            "maxIterations": 0
+          }
+        ],
+        "outputArtifactPath": "requirements-bdd.md"
+      },
+      {
+        "_id": {
+          "$binary": {
+            "base64": "GoBxL9TssEiyYNmHjNZ+gQ==",
+            "subType": "03"
+          }
+        },
+        "agentId": {
+          "$binary": {
+            "base64": "+LIAeNrC6kiGq75SsK/pXw==",
+            "subType": "03"
+          }
+        },
+        "order": 2,
+        "requiresApproval": true,
+        "timeoutMinutes": {
+          "$numberInt": "120"
+        },
+        "stepType": "Normal",
+        "maxRetries": {
+          "$numberInt": "2"
+        },
+        "conditionalField": null,
+        "agentName": "ExpertDeveloper",
+        "routes": [
+          {
+            "field": null,
+            "operator": "Equals",
+            "value": null,
+            "targetStepId": {
+              "$binary": {
+                "base64": "jRRyV2DQc0WMjc8lCfX67A==",
+                "subType": "03"
+              }
+            },
+            "isDefault": true,
+            "verdict": null,
+            "maxIterations": 0
+          }
+        ],
+        "outputArtifactPath": null
+      },
+      {
+        "_id": {
+          "$binary": {
+            "base64": "45jLCvZYo0W00NxEInFCaQ==",
+            "subType": "03"
+          }
+        },
+        "agentId": {
+          "$binary": {
+            "base64": "V7Qd4bHc30eCCFoG6BvRRQ==",
+            "subType": "03"
+          }
+        },
+        "order": 3,
+        "requiresApproval": true,
+        "timeoutMinutes": {
+          "$numberInt": "120"
+        },
+        "stepType": "Normal",
+        "maxRetries": {
+          "$numberInt": "2"
+        },
+        "conditionalField": null,
+        "agentName": "FrontendSpecialist",
+        "routes": [
+          {
+            "field": null,
+            "operator": "Equals",
+            "value": null,
+            "targetStepId": {
+              "$binary": {
+                "base64": "jRRyV2DQc0WMjc8lCfX67A==",
+                "subType": "03"
+              }
+            },
+            "isDefault": true,
+            "verdict": null,
+            "maxIterations": 0
+          }
+        ],
+        "outputArtifactPath": null
+      },
+      {
+        "_id": {
+          "$binary": {
+            "base64": "jRRyV2DQc0WMjc8lCfX67A==",
+            "subType": "03"
+          }
+        },
+        "agentId": {
+          "$binary": {
+            "base64": "AAAAAAAAAAAAAAAAAAAAAA==",
+            "subType": "03"
+          }
+        },
+        "agentName": "",
+        "order": 4,
+        "requiresApproval": false,
+        "timeoutMinutes": 1,
+        "stepType": "Join",
+        "maxRetries": 0,
+        "joinPolicy": "AllOf",
+        "nextStepIdOnSuccess": {
+          "$binary": {
+            "base64": "DzVgyMiHykCnBDWVfYNe/w==",
+            "subType": "03"
+          }
+        }
+      },
+      {
+        "_id": {
+          "$binary": {
+            "base64": "DzVgyMiHykCnBDWVfYNe/w==",
+            "subType": "03"
+          }
+        },
+        "workflowId": {
+          "$binary": {
+            "base64": "AwAAADMzM0ODMwAAAAAAAw==",
+            "subType": "03"
+          }
+        },
+        "agentId": {
+          "$binary": {
+            "base64": "fdKFHmIjYUCJp3lPCagW1w==",
+            "subType": "03"
+          }
+        },
+        "agentName": "CodeReviewer",
+        "order": 5,
+        "requiresApproval": true,
+        "timeoutMinutes": 30,
+        "stepType": "Normal",
+        "maxRetries": 0,
+        "outputArtifactPath": "code-review.md",
+        "routes": [
+          {
+            "field": null,
+            "operator": "Equals",
+            "value": null,
+            "targetStepId": {
+              "$binary": {
+                "base64": "t/AVjVel1EqVkUBR66bMBA==",
+                "subType": "03"
+              }
+            },
+            "isDefault": true,
+            "verdict": null,
+            "maxIterations": 0
+          }
+        ]
+      },
+      {
+        "_id": {
+          "$binary": {
+            "base64": "t/AVjVel1EqVkUBR66bMBA==",
+            "subType": "03"
+          }
+        },
+        "agentId": {
+          "$binary": {
+            "base64": "UG+QjsY+bUuoWxFV88I15Q==",
+            "subType": "03"
+          }
+        },
+        "order": 6,
+        "requiresApproval": true,
+        "timeoutMinutes": {
+          "$numberInt": "15"
+        },
+        "stepType": "Normal",
+        "maxRetries": {
+          "$numberInt": "2"
+        },
+        "agentName": "ProductOwnerFinal",
+        "routes": []
+      }
+    ],
+    "type": "Hard",
+    "useRAG": true,
+    "version": {
+      "major": {
+        "$numberInt": "1"
+      },
+      "minor": {
+        "$numberInt": "0"
+      },
+      "patch": {
+        "$numberInt": "0"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1787368741939"
+      }
+    },
+    "parallelFanOut": true,
+    "catalogKey": "sdd-simple",
+    "humanHandoffsRequired": true
+  },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "MEZiWtdwI0CWDGSG4BGzug==",
+    "subType": "03"
+   }
+  },
+  "name": "Basico Frontend",
+  "description": "Workflow simples — implementacao, revisao tecnica e validacao final, sem Mesa Redonda. Para demandas pequenas.",
+  "type": "Simple",
+  "context": "General",
+  "useRAG": true,
+  "enableCheckpoints": true,
+  "parallelFanOut": false,
+  "version": {
+   "major": {
+    "$numberInt": "1"
+   },
+   "minor": {
+    "$numberInt": "0"
+   },
+   "patch": {
+    "$numberInt": "2"
+   }
+  },
+  "isActive": true,
+  "projectId": null,
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1786933703905"
+   }
+  },
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "updatedAt": {
+   "$date": {
+    "$numberLong": "1786933732585"
+   }
+  },
+  "updatedBy": null,
+  "provenance": null,
+  "steps": [
+   {
+    "_id": {
+     "$binary": {
+      "base64": "QXENnrOjbkyxZ0IekREtpQ==",
+      "subType": "03"
+     }
+    },
+    "workflowId": {
+     "$binary": {
+      "base64": "MEZiWtdwI0CWDGSG4BGzug==",
+      "subType": "03"
+     }
+    },
+    "agentId": {
+     "$binary": {
+      "base64": "V7Qd4bHc30eCCFoG6BvRRQ==",
+      "subType": "03"
+     }
+    },
+    "agentName": "FrontendSpecialist",
+    "order": {
+     "$numberInt": "4"
+    },
+    "requiresApproval": true,
+    "timeoutMinutes": {
+     "$numberInt": "60"
+    },
+    "stepType": "Normal",
+    "outputArtifactPath": null,
+    "conditionalField": null,
+    "nextStepIdOnSuccess": null,
+    "nextStepIdOnFailure": null,
+    "maxRetries": {
+     "$numberInt": "2"
+    },
+    "joinPolicy": null,
+    "routes": [
+     {
+      "field": null,
+      "operator": "Equals",
+      "value": null,
+      "targetStepId": {
+       "$binary": {
+        "base64": "uayPND6djUCqjKamvRpyAQ==",
+        "subType": "03"
+       }
+      },
+      "isDefault": true,
+      "verdict": null,
+      "maxIterations": {
+       "$numberInt": "0"
+      }
+     }
+    ]
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "uayPND6djUCqjKamvRpyAQ==",
+      "subType": "03"
+     }
+    },
+    "workflowId": {
+     "$binary": {
+      "base64": "MEZiWtdwI0CWDGSG4BGzug==",
+      "subType": "03"
+     }
+    },
+    "agentId": {
+     "$binary": {
+      "base64": "fdKFHmIjYUCJp3lPCagW1w==",
+      "subType": "03"
+     }
+    },
+    "agentName": "CodeReviewer",
+    "order": 5,
+    "requiresApproval": false,
+    "timeoutMinutes": 30,
+    "stepType": "Normal",
+    "maxRetries": 0,
+    "outputArtifactPath": "code-review.md",
+    "nextStepIdOnSuccess": {
+     "$binary": {
+      "base64": "uBJiZFhJMkmrHVDYdtorCw==",
+      "subType": "03"
+     }
+    },
+    "nextStepIdOnFailure": null,
+    "routes": [
+     {
+      "field": null,
+      "operator": "Equals",
+      "value": null,
+      "targetStepId": {
+       "$binary": {
+        "base64": "uBJiZFhJMkmrHVDYdtorCw==",
+        "subType": "03"
+       }
+      },
+      "isDefault": true,
+      "verdict": null,
+      "maxIterations": 0
+     },
+     {
+      "field": null,
+      "operator": "Equals",
+      "value": null,
+      "targetStepId": {
+       "$binary": {
+        "base64": "QXENnrOjbkyxZ0IekREtpQ==",
+        "subType": "03"
+       }
+      },
+      "isDefault": false,
+      "verdict": "Adjust",
+      "maxIterations": 3
+     }
+    ]
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "uBJiZFhJMkmrHVDYdtorCw==",
+      "subType": "03"
+     }
+    },
+    "workflowId": {
+     "$binary": {
+      "base64": "MEZiWtdwI0CWDGSG4BGzug==",
+      "subType": "03"
+     }
+    },
+    "agentId": {
+     "$binary": {
+      "base64": "UG+QjsY+bUuoWxFV88I15Q==",
+      "subType": "03"
+     }
+    },
+    "agentName": "ProductOwnerFinal",
+    "order": 6,
+    "requiresApproval": true,
+    "timeoutMinutes": {
+     "$numberInt": "15"
+    },
+    "stepType": "Normal",
+    "outputArtifactPath": null,
+    "conditionalField": null,
+    "nextStepIdOnSuccess": null,
+    "nextStepIdOnFailure": null,
+    "maxRetries": {
+     "$numberInt": "2"
+    },
+    "joinPolicy": null,
+    "routes": [
+     {
+      "field": null,
+      "operator": "Equals",
+      "value": null,
+      "targetStepId": {
+       "$binary": {
+        "base64": "QXENnrOjbkyxZ0IekREtpQ==",
+        "subType": "03"
+       }
+      },
+      "isDefault": false,
+      "verdict": "Adjust",
+      "maxIterations": 3
+     }
+    ]
+   }
+  ],
+  "humanHandoffsRequired": true
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "bh0qSz98WE6aIT9tjAteFw==",
+    "subType": "03"
+   }
+  },
+  "name": "Harness",
+  "description": "Atividade conduzida pela sessao do harness (CLI ou chat do editor), sem MAF: a sessao analisa a ISSUE e o operador decide cada passo.",
+  "type": "Simple",
+  "context": "General",
+  "useRAG": false,
+  "enableCheckpoints": false,
+  "parallelFanOut": false,
+  "version": {
+   "major": {
+    "$numberInt": "1"
+   },
+   "minor": {
+    "$numberInt": "0"
+   },
+   "patch": {
+    "$numberInt": "0"
+   }
+  },
+  "isActive": true,
+  "projectId": null,
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1792177948556"
+   }
+  },
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "updatedAt": {
+   "$date": {
+    "$numberLong": "1792177948556"
+   }
+  },
+  "updatedBy": null,
+  "provenance": null,
+  "steps": [],
+  "catalogKey": "harness"
+ }
+]

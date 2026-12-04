@@ -1,0 +1,41 @@
+<Project>
+
+  <!-- Publica o ma-hooks junto do build da API (RIC-261).
+
+       Existe porque o publish era um comando manual e separado, e o destino
+       (.ai/hooks/bin/) e gitignored: o binario nao chegava nem pelo deploy nem pelo
+       clone. O resultado era desvio silencioso — na sessao que originou esta mudanca,
+       o binario publicado era de 11/09 e o fonte de 13/09, e os guardrails rodavam
+       regras de dois dias antes sem ninguem notar.
+
+       Nao usamos ProjectReference para isso de proposito. A API nao consome tipo
+       nenhum do projeto de hooks; o vinculo aqui e de EMPACOTAMENTO, nao de
+       compilacao. Um ProjectReference colocaria o assembly de hooks no bin da API e
+       sugeriria uma dependencia que nao existe.
+
+       ContinueOnError: falha ao publicar hooks NAO derruba o build da API. Quem roda
+       a API para mexer no frontend nao deve ficar bloqueado por isso — o aviso sai no
+       log, e o check_hooks_version reclama em tempo de execucao se o artefato estiver
+       velho. -->
+
+  <PropertyGroup>
+    <MaHooksProject>$(MSBuildThisFileDirectory)..\PeopleBudget.Orchestrator.Hooks\PeopleBudget.Orchestrator.Hooks.csproj</MaHooksProject>
+    <MaHooksOutput>$(MSBuildThisFileDirectory)..\..\..\.ai\hooks\bin</MaHooksOutput>
+    <!-- Desligavel para builds que nao precisam dos hooks (CI de frontend, container
+         que so serve a API). -->
+    <PublishMaHooks Condition="'$(PublishMaHooks)' == ''">true</PublishMaHooks>
+  </PropertyGroup>
+
+  <Target Name="PublishMaHooks"
+          AfterTargets="Build"
+          Condition="'$(PublishMaHooks)' == 'true' AND '$(DesignTimeBuild)' != 'true'">
+    <Message Importance="high" Text="ma-hooks: publicando em $(MaHooksOutput)" />
+    <Exec Command="dotnet publish &quot;$(MaHooksProject)&quot; -c $(Configuration) -o &quot;$(MaHooksOutput)&quot; --nologo -v q"
+          ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="MaHooksExit" />
+    </Exec>
+    <Warning Condition="'$(MaHooksExit)' != '0'"
+             Text="ma-hooks nao foi publicado (exit $(MaHooksExit)). Os guardrails podem estar rodando uma versao antiga." />
+  </Target>
+
+</Project>

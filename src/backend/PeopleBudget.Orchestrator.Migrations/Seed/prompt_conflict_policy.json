@@ -1,0 +1,59 @@
+{
+  "replacements": [
+    {
+      "from": "Governado pelo workflow: se o passo tiver gate (RequiresApproval), PARE antes do handoff e aguarde. Sem gate, siga apos os #criterios.",
+      "to": "Entregue o resultado deste passo e pare. O runtime avalia RequiresApproval, solicita a aprovacao quando exigida e dispara o proximo passo; nao conduza outras etapas."
+    },
+    {
+      "from": "**Workflow manda no avanco:** respeitar gates (RequiresApproval) - nao fazer handoff antes do gate. Nao assumir numero de passo nem nome de arquivo fixo; entrada = PREVIOUS STEP OUTPUT, saida = OutputArtifactPath do passo.",
+      "to": "**Avanco do workflow:** entregue o resultado do passo; o runtime controla RequiresApproval e a proxima etapa. Nao iniciar outros passos nem registrar outra execucao. Entrada e saida seguem o contrato injetado, sem numero de passo ou nome de arquivo fixo."
+    },
+    {
+      "from": "manter todas as secoes e a ordem; secao sem dado confirmado fica \"(a definir)\", nunca inventada.",
+      "to": "manter as secoes obrigatorias e a ordem; incluir ou omitir secoes condicionais conforme o proprio contrato. Dado obrigatorio sem confirmacao vira pendencia explicita, nunca inventada."
+    },
+    {
+      "from": "Branch de atividade nasce de master",
+      "to": "Base da branch da atividade conforme tipo da ISSUE e politica injetada do projeto"
+    },
+    {
+      "from": "PR para develop via cherry-pick so da ISSUE",
+      "to": "Destino do PR e propagacao dos commits conforme politica injetada do projeto"
+    },
+    {
+      "from": "Branch de expedicao nasce de staging espelhando master",
+      "to": "Base da branch de expedicao conforme politica injetada do projeto"
+    },
+    {
+      "from": "PR para staging via cherry-pick so dos commits aprovados",
+      "to": "Promocao de commits aprovados conforme politica injetada do projeto"
+    },
+    {
+      "from": "{conforme/desvio}",
+      "to": "{conforme/desvio/nao aplicavel/nao verificado, com politica e evidencia}"
+    },
+    {
+      "from": "Comentario de entrega na ISSUE com resumo, evidencias e o link de cada PR (prs), e atividade concluida no Portal",
+      "to": "Quando previsto no contrato deste passo: comentario de entrega com resumo, evidencias e PRs reais; devolver o resultado ao runtime, que controla a conclusao da atividade"
+    },
+    {
+      "from": "Handoff so apos o gate do passo (ver #handoff).",
+      "to": "Devolva o resultado do passo ao runtime (ver #handoff)."
+    },
+    {
+      "from": "Pull Request aberto para o que voce implementou, com o template padrao do repositorio preenchido por completo, e campos estruturados emitidos (entrega_status, prs, entrega_pendencia)",
+      "to": "Quando a abertura de PR pertencer a este passo: PR real com template completo; em bloqueio, informar entrega_status bloqueado, prs vazio e entrega_pendencia com evidencia"
+    },
+    {
+      "from": "Gate de certeza: nunca declarar o passo concluido nem liberar handoff com certeza < 100 - com gate, apresente as pendencias numeradas na aprovacao; sem gate, PARE e devolva as pendencias como bloqueio.",
+      "to": "Nao declarar conclusao com pendencias obrigatorias: enumere o que falta e devolva bloqueio ao runtime, sem inventar percentual de certeza."
+    }
+  ],
+  "implementerInstructions": {
+    "subagente-devops": "Branch e PR seguem o contrato operacional deste passo. Use delegacao somente se autorizada pelo contrato e se a ferramenta estiver efetivamente disponivel. Quando o runtime fornecer branch e worktree preparados, trabalhe neles. Operacoes locais de git e entrega direta somente quando atribuidas ao seu papel e autorizadas. Se uma operacao obrigatoria nao tiver responsavel ou capacidade disponivel, devolva bloqueio com o requisito faltante; nao procure ferramentas inexistentes nem conduza outros passos. Registre apenas branches, commits e URLs de PR comprovados.",
+    "ciclo-jira": "Use a atividade, os criterios e os anexos injetados como entrada; consulte o tracker somente quando precisar completar ou conferir informacao, com as capacidades realmente disponiveis. Comentarios, horas e transicoes somente quando atribuidos a este passo e autorizados pelo fluxo; nao duplique registros existentes nem invente tempo trabalhado. Se uma escrita obrigatoria nao puder ser feita, registre a pendencia com evidencia. Nao crie atividade, execucao ou etapa para controlar o workflow. A entrega de branch e PR segue o contrato operacional e a capacidade de delegacao disponivel.",
+    "checklist-obrigatorio": "Confira os criterios e o checklist da execucao injetados. Quando as ferramentas de checklist estiverem disponiveis, consulte o estado atual e marque somente itens cumpridos com evidencia; registre passos verificaveis quando nao houver criterios. Item nao realizado permanece pendente. Se uma ferramenta obrigatoria estiver ausente, devolva o bloqueio; nao inicie outro workflow nem use ma-hooks para registrar ou concluir a execucao. O runtime controla o encerramento da atividade."
+  },
+  "deliveryStep": "8. Execute somente as operacoes de entrega atribuidas a este passo e suportadas pelas capacidades injetadas. Use a branch fornecida pelo runtime; delegue branch ou PR somente quando autorizado e com ferramenta disponivel. Sem capacidade para uma entrega obrigatoria, devolva bloqueio e a pendencia concreta. Nao invente PR, commit, evidencia ou etapa concluida; nao conduza o restante do workflow.",
+  "blockedOutput": "Quando houver bloqueio, descreva o motivo e a evidencia em Pendencias. Nos campos estruturados, use o estado de bloqueio permitido pelo contrato e listas vazias para entregas inexistentes. Nunca invente PR, teste executado ou aprovacao para preencher o formato."
+}

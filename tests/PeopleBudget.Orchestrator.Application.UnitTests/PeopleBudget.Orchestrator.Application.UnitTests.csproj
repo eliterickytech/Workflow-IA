@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Framework, pacotes de teste e usings herdados de ../Directory.Build.props -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.Application\PeopleBudget.Orchestrator.Application.csproj" />
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.AgentFramework\PeopleBudget.Orchestrator.AgentFramework.csproj" />
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.Domain\PeopleBudget.Orchestrator.Domain.csproj" />
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.Infrastructure\PeopleBudget.Orchestrator.Infrastructure.csproj" />
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.TestCommon\PeopleBudget.Orchestrator.TestCommon.csproj" />
+  </ItemGroup>
+
+</Project>

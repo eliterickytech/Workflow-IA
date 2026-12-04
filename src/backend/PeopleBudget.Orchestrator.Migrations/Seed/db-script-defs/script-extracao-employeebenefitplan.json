@@ -1,0 +1,34 @@
+{
+  "legacy": "BenefitPlans/script extracao EmployeeBenefitPlan.js",
+  "name": "Extracao EmployeeBenefitPlan",
+  "description": "Extrai os planos de beneficio vinculados a colaboradores e dependentes, no modelo de carga. Sem parametros. CSV: CNPJ do Empregador, Matricula do Colaborador, CPF do Dependente, Finalidade (Beneficio), Codigo do Plano.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [],
+  "steps": [
+    {
+      "id": "planos_beneficio",
+      "kind": "aggregate",
+      "collection": "EmployeeBenefitPlan",
+      "pipeline": [
+        { "$lookup": { "from": "Employee", "localField": "EmployeeId", "foreignField": "_id", "as": "Employee" } },
+        { "$unwind": "$Employee" },
+        { "$lookup": { "from": "Employer", "localField": "Employee.EmployerId", "foreignField": "_id", "as": "Employer" } },
+        { "$unwind": "$Employer" },
+        { "$lookup": { "from": "Dependent", "localField": "DependentId", "foreignField": "_id", "as": "Dependent" } },
+        { "$unwind": { "path": "$Dependent", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "PurposeTable", "localField": "PurposeTableId", "foreignField": "_id", "as": "PurposeTable" } },
+        { "$unwind": { "path": "$PurposeTable", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "_id": 0,
+            "CNPJ do Empregador": "$Employer.Identification.Number",
+            "Matricula do Colaborador": "$Employee.Registration",
+            "CPF do Dependente": { "$ifNull": ["$Dependent.Identification.Number", ""] },
+            "Finalidade (Beneficio)": { "$ifNull": ["$PurposeTable.Code", ""] },
+            "Codigo do Plano": "$BenefitPlanCode"
+        } }
+      ],
+      "columns": ["CNPJ do Empregador", "Matricula do Colaborador", "CPF do Dependente", "Finalidade (Beneficio)", "Codigo do Plano"]
+    }
+  ]
+}

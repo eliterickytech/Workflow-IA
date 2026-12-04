@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>38794226-9ee8-469d-a136-5405791b1e10</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Seed\*.json" />
+    <EmbeddedResource Include="Seed\HarnessProfile\default.json" LogicalName="harness-profile:default.json" />
+    <EmbeddedResource Include="Seed\AGENTS.template.md" LogicalName="PeopleBudget.Orchestrator.Migrations.Seed.AGENTS.template.md" />
+    <EmbeddedResource Include="Seed\PROJECT.template.md" LogicalName="PeopleBudget.Orchestrator.Migrations.Seed.PROJECT.template.md" />
+    <EmbeddedResource Include="Seed\skill-attachments\**\*" LogicalName="skill-attachment:%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\skill-content\*.SKILL.txt" LogicalName="skill-content:%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\db-scripts\**\*" LogicalName="db-script:%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\db-script-defs\*.json" LogicalName="db-script-def:%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\extraction-defs\*.json" LogicalName="extraction-def:%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\hook-templates\delivery_coverage_gate\*.md" LogicalName="hook-template:delivery_coverage_gate/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\hook-templates\agent_definition_validator\*.md" LogicalName="hook-template:agent_definition_validator/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\template-content\*.txt" LogicalName="template-content:%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\agent-templates\prompt\*.md" LogicalName="agent-template:prompt/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\agent-templates\guardrails\*.md" LogicalName="agent-template:guardrails/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\agent-templates\result\*.md" LogicalName="agent-template:result/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed\runtime-templates\*.md" LogicalName="runtime-template:%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\hooks\session_context\context-session.md" Link="Seed\hooks\session_context\context-session.md" LogicalName="hook-template:session_context/context-session.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\hooks\check_workspace\context-wrong-workspace.md" Link="Seed\hooks\check_workspace\context-wrong-workspace.md" LogicalName="hook-template:check_workspace/context-wrong-workspace.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\hooks\workflow_trigger_gate\context-gate.md" Link="Seed\hooks\workflow_trigger_gate\context-gate.md" LogicalName="hook-template:workflow_trigger_gate/context-gate.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\hooks\workflow_trigger_gate\block-unregistered.md" Link="Seed\hooks\workflow_trigger_gate\block-unregistered.md" LogicalName="hook-template:workflow_trigger_gate/block-unregistered.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\hooks\execution_state_sync\line-abandoned-expired.md" Link="Seed\hooks\execution_state_sync\line-abandoned-expired.md" LogicalName="hook-template:execution_state_sync/line-abandoned-expired.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\hooks\mcp_gateway_only\block-foreign.md" Link="Seed\hooks\mcp_gateway_only\block-foreign.md" LogicalName="hook-template:mcp_gateway_only/block-foreign.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\hooks\session_context\context-harness.md" Link="Seed\hooks\session_context\context-harness.md" LogicalName="hook-template:session_context/context-harness.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\hooks\session_context\context-harness-off.md" Link="Seed\hooks\session_context\context-harness-off.md" LogicalName="hook-template:session_context/context-harness-off.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\agents\result\systems-architect.technical-refinement.md" Link="Seed\templates\agents\result\systems-architect.technical-refinement.md" LogicalName="file-template:agents/result/systems-architect.technical-refinement.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\spec-assistant\prompt\tecnico.md" Link="Seed\templates\spec-assistant\prompt\tecnico.md" LogicalName="file-template:spec-assistant/prompt/tecnico.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\spec-assistant\result\tecnico.md" Link="Seed\templates\spec-assistant\result\tecnico.md" LogicalName="file-template:spec-assistant/result/tecnico.md" />
+    <EmbeddedResource Include="..\..\..\.ai\_shared\templates\spec-assistant\continuation\tecnico.md" Link="Seed\templates\spec-assistant\continuation\tecnico.md" LogicalName="file-template:spec-assistant/continuation/tecnico.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.Extensions" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="9.0.0" />
+    <PackageReference Include="MongoDB.Driver" Version="2.28.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.Domain\PeopleBudget.Orchestrator.Domain.csproj" />
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.Infrastructure\PeopleBudget.Orchestrator.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

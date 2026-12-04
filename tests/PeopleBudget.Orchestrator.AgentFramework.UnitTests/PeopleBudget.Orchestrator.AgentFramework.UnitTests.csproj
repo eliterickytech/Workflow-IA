@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Framework, pacotes de teste e usings herdados de ../Directory.Build.props -->
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\src\backend\PeopleBudget.Orchestrator.Migrations\Seed\runtime-templates\cli-step-preamble.md" LogicalName="test-cli-preamble" />
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.AgentFramework\PeopleBudget.Orchestrator.AgentFramework.csproj" />
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.Domain\PeopleBudget.Orchestrator.Domain.csproj" />
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.Application\PeopleBudget.Orchestrator.Application.csproj" />
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.TestCommon\PeopleBudget.Orchestrator.TestCommon.csproj" />
+  </ItemGroup>
+
+</Project>

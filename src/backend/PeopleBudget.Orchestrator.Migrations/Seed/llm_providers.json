@@ -1,0 +1,1057 @@
+[
+ {
+  "_id": {
+   "$binary": {
+    "base64": "V+qhEAz0okWU7Xe8/NeN5Q==",
+    "subType": "03"
+   }
+  },
+  "name": "openai",
+  "displayName": "GPT",
+  "description": "OpenAI GPT models and embeddings",
+  "baseUrl": "https://api.openai.com/v1",
+  "isDefault": false,
+  "isActive": true,
+  "models": [
+   {
+    "_id": {
+     "$binary": {
+      "base64": "tua0Wdb/6ka5ZU6OEClPCQ==",
+      "subType": "03"
+     }
+    },
+    "name": "gpt-4.1",
+    "displayName": "GPT-4.1",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "32768"
+    },
+    "isDefault": true,
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "PAom6z7CpEqzIIlJjE1/wg==",
+      "subType": "03"
+     }
+    },
+    "name": "gpt-4.1-mini",
+    "displayName": "GPT-4.1 Mini",
+    "capabilities": [
+     "chat",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "16384"
+    },
+    "isDefault": false,
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "0uw0v3jhj0SARj17fJ/dwg==",
+      "subType": "03"
+     }
+    },
+    "name": "text-embedding-3-large",
+    "displayName": "Text Embedding 3 Large",
+    "capabilities": [
+     "embedding"
+    ],
+    "maxTokens": {
+     "$numberInt": "8191"
+    },
+    "isDefault": false,
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "drHmGFypy0OGce6/q1V3Sg==",
+      "subType": "03"
+     }
+    },
+    "name": "o3",
+    "displayName": "o3",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "100000"
+    },
+    "isDefault": false,
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "01vioqbUgU2iJapV4NeRpQ==",
+      "subType": "03"
+     }
+    },
+    "name": "o4-mini",
+    "displayName": "o4 Mini",
+    "capabilities": [
+     "chat",
+     "reasoning"
+    ],
+    "maxTokens": {
+     "$numberInt": "100000"
+    },
+    "isDefault": false,
+    "isEnabled": true
+   }
+  ],
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1778808203047"
+   }
+  },
+  "updatedAt": {
+   "$date": {
+    "$numberLong": "1786371703607"
+   }
+  },
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "color": "#10a37f",
+  "icon": "<svg viewBox='0 0 24 24' fill='#000'><path d='M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7462-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0805.0805 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z'/></svg>"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "XTqO/4NxxECKBlJm7yaMvw==",
+    "subType": "03"
+   }
+  },
+  "name": "anthropic",
+  "displayName": "Claude",
+  "description": "Anthropic Claude models (precos por 1M tokens conforme claude.com/pricing)",
+  "baseUrl": "https://api.anthropic.com",
+  "isDefault": false,
+  "isActive": true,
+  "models": [
+   {
+    "_id": {
+     "$binary": {
+      "base64": "DTapX0YV2U+ngIvQ7mTI+w==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-opus-4-8",
+    "displayName": "Claude Opus 4.8",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "200000"
+    },
+    "isDefault": true,
+    "inputCostPer1MUsd": {
+     "$numberDecimal": "5"
+    },
+    "outputCostPer1MUsd": {
+     "$numberDecimal": "25"
+    },
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "h3t95WSuWE+TD77f0w9PjQ==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-opus-4-7",
+    "displayName": "Claude Opus 4.7",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "200000"
+    },
+    "isDefault": false,
+    "inputCostPer1MUsd": {
+     "$numberDecimal": "5"
+    },
+    "outputCostPer1MUsd": {
+     "$numberDecimal": "25"
+    },
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "klHnKz2UhEuzfMZ26PHZ9w==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-opus-4-6",
+    "displayName": "Claude Opus 4.6",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "200000"
+    },
+    "isDefault": false,
+    "inputCostPer1MUsd": {
+     "$numberDecimal": "5"
+    },
+    "outputCostPer1MUsd": {
+     "$numberDecimal": "25"
+    },
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "TYe02Ea/kk+IMVtFhA5ulg==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-opus-4-5",
+    "displayName": "Claude Opus 4.5",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "200000"
+    },
+    "isDefault": false,
+    "inputCostPer1MUsd": {
+     "$numberDecimal": "5"
+    },
+    "outputCostPer1MUsd": {
+     "$numberDecimal": "25"
+    },
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "aBf8c19JO0Gy6UTP59dakQ==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-opus-4-1",
+    "displayName": "Claude Opus 4.1",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "200000"
+    },
+    "isDefault": false,
+    "inputCostPer1MUsd": {
+     "$numberDecimal": "15"
+    },
+    "outputCostPer1MUsd": {
+     "$numberDecimal": "75"
+    },
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "aBQAVBPMd0iWYuhBJ9RsMQ==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-sonnet-4-6",
+    "displayName": "Claude Sonnet 4.6",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "200000"
+    },
+    "isDefault": false,
+    "inputCostPer1MUsd": {
+     "$numberDecimal": "3"
+    },
+    "outputCostPer1MUsd": {
+     "$numberDecimal": "15"
+    },
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "y9jyBKE2vE+e4bgpNN6lpA==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-sonnet-4-5",
+    "displayName": "Claude Sonnet 4.5",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "200000"
+    },
+    "isDefault": false,
+    "inputCostPer1MUsd": {
+     "$numberDecimal": "3"
+    },
+    "outputCostPer1MUsd": {
+     "$numberDecimal": "15"
+    },
+    "isEnabled": true
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "WPS16a8YkkSVRgGxD67xbQ==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-haiku-4-5",
+    "displayName": "Claude Haiku 4.5",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "200000"
+    },
+    "isDefault": false,
+    "inputCostPer1MUsd": {
+     "$numberDecimal": "1"
+    },
+    "outputCostPer1MUsd": {
+     "$numberDecimal": "5"
+    },
+    "isEnabled": true
+   }
+  ],
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1780385937969"
+   }
+  },
+  "updatedAt": null,
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "color": "#d97757",
+  "icon": "<svg viewBox='0 0 24 24' fill='#d97757'><path d='M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.541Zm-.3712 10.2456 2.2914-5.9456 2.2914 5.9456Z'/></svg>"
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "nzCv0ndjQEqhPhp41MBE8g==",
+    "subType": "03"
+   }
+  },
+  "name": "gemini",
+  "baseUrl": "https://generativelanguage.googleapis.com",
+  "color": "#4285f4",
+  "createdAt": {
+   "$date": {
+    "$numberLong": "1783309717881"
+   }
+  },
+  "createdBy": {
+   "$binary": {
+    "base64": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "subType": "03"
+   }
+  },
+  "displayName": "Gemini",
+  "icon": "<svg viewBox='0 0 24 24'><defs><linearGradient id='gem' x1='2' y1='22' x2='22' y2='2' gradientUnits='userSpaceOnUse'><stop stop-color='#1c7dff'/><stop offset='.52' stop-color='#9b72cb'/><stop offset='1' stop-color='#d96570'/></linearGradient></defs><path fill='url(#gem)' d='M12 0c0 3.31-1.34 6.31-3.51 8.49S3.31 12 0 12c3.31 0 6.31 1.34 8.49 3.51S12 20.69 12 24c0-3.31 1.34-6.31 3.51-8.49S20.69 12 24 12c-3.31 0-6.31-1.34-8.49-3.51S12 3.31 12 0z'/></svg>",
+  "isActive": true,
+  "isDefault": false,
+  "models": [
+   {
+    "_id": {
+     "$binary": {
+      "base64": "yUbHp/Ennk20S+vLKSgV2w==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "nzCv0ndjQEqhPhp41MBE8g==",
+      "subType": "03"
+     }
+    },
+    "name": "gemini-3.1-pro-preview",
+    "displayName": "Gemini 3.1 Pro (preview)",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "1048576"
+    },
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "fIJILlnm+E6mL8ozHdnozw==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "nzCv0ndjQEqhPhp41MBE8g==",
+      "subType": "03"
+     }
+    },
+    "name": "gemini-3-pro-preview",
+    "displayName": "Gemini 3 Pro (preview)",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "1048576"
+    },
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "eaB/XJyoBkKCB2AikjPeBw==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "nzCv0ndjQEqhPhp41MBE8g==",
+      "subType": "03"
+     }
+    },
+    "name": "gemini-3.5-flash",
+    "displayName": "Gemini 3.5 Flash",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "1048576"
+    },
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "Nwf3qqFB2k6bMqBHDiYFiQ==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "nzCv0ndjQEqhPhp41MBE8g==",
+      "subType": "03"
+     }
+    },
+    "name": "gemini-3-flash-preview",
+    "displayName": "Gemini 3 Flash (preview)",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "1048576"
+    },
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "ggrmoU1ulkaxcgLAKHkTog==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "nzCv0ndjQEqhPhp41MBE8g==",
+      "subType": "03"
+     }
+    },
+    "name": "gemini-3.1-flash-lite",
+    "displayName": "Gemini 3.1 Flash-Lite",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "1048576"
+    },
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "FtoqjH09EkyM03/kUTf5vA==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "nzCv0ndjQEqhPhp41MBE8g==",
+      "subType": "03"
+     }
+    },
+    "name": "gemini-2.5-pro",
+    "displayName": "Gemini 2.5 Pro",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "1048576"
+    },
+    "isDefault": true,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "mZa64YV7ZE+cJxteVtsX5Q==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "nzCv0ndjQEqhPhp41MBE8g==",
+      "subType": "03"
+     }
+    },
+    "name": "gemini-2.5-flash",
+    "displayName": "Gemini 2.5 Flash",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "1048576"
+    },
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "CYeNpDXjykWBjbaI3GdRDg==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "nzCv0ndjQEqhPhp41MBE8g==",
+      "subType": "03"
+     }
+    },
+    "name": "gemini-2.5-flash-lite",
+    "displayName": "Gemini 2.5 Flash-Lite",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "1048576"
+    },
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   }
+  ],
+  "updatedAt": {
+   "$date": {
+    "$numberLong": "1787089976142"
+   }
+  }
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+    "subType": "03"
+   }
+  },
+  "name": "copilot",
+  "displayName": "GitHub Copilot",
+  "icon": "<svg viewBox='0 0 24 24' fill='#1f2328'><path d='M12 2C6.9 2 4 5.2 4 10.5V15c0 3.6 3.1 6 8 6s8-2.4 8-6v-4.5C20 5.2 17.1 2 12 2zm-3.2 7.6c1.3 0 2.2 1 2.2 2.5v2c0 1.5-.9 2.5-2.2 2.5s-2.3-1-2.3-2.5v-2c0-1.5 1-2.5 2.3-2.5zm6.4 0c1.3 0 2.3 1 2.3 2.5v2c0 1.5-1 2.5-2.3 2.5s-2.2-1-2.2-2.5v-2c0-1.5.9-2.5 2.2-2.5z'/></svg>",
+  "color": "#1f2328",
+  "baseUrl": null,
+  "isDefault": false,
+  "isActive": true,
+  "projectId": null,
+  "models": [
+   {
+    "_id": {
+     "$binary": {
+      "base64": "Mw+Syek1EUW7Pu/fZtTBJA==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "auto",
+    "displayName": "Automatico (o Copilot escolhe)",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": true,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "u27T8RG2UkSltCPwaeMwSg==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-opus-5",
+    "displayName": "Claude Opus 5",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "aGENaTAac0S5wit4A2UtAg==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-sonnet-5",
+    "displayName": "Claude Sonnet 5",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "bvy9oHZmT0KA52C/5byhxQ==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-opus-4.8",
+    "displayName": "Claude Opus 4.8",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "uGHpjG9sBUKCxvR53ng6+A==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-opus-4.8-fast",
+    "displayName": "Claude Opus 4.8 (fast mode)",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "AjnCtMpSYkO2zamYxlbO0Q==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-sonnet-4.6",
+    "displayName": "Claude Sonnet 4.6",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "mXeIgHzqSUe9i19sqrNfng==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-opus-4.5",
+    "displayName": "Claude Opus 4.5",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "ZSTx9cg/U0KWnuzfku6Y5w==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-sonnet-4.5",
+    "displayName": "Claude Sonnet 4.5",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "O3QvHjBwNU+Qw5f6FNrxfg==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "claude-haiku-4.5",
+    "displayName": "Claude Haiku 4.5",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "8EfdQFsdMkW6Qmc25QvISQ==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "gpt-5.6-sol",
+    "displayName": "GPT-5.6 Sol",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "BW/BlwZ29UesZ0HSLXzt6A==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "gpt-5.6-terra",
+    "displayName": "GPT-5.6 Terra",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "cB5kG2byUUKQvIs5O3v6kw==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "gpt-5.6-luna",
+    "displayName": "GPT-5.6 Luna",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "+M8Xcu66PUedJbjd6I9YFw==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "gpt-5.5",
+    "displayName": "GPT-5.5",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "O/Lm5CFoQkuwrRatet+TTA==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "gpt-5.4",
+    "displayName": "GPT-5.4",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "Bj1/5xowvEG8tXYwz8VJaw==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "gpt-5.4-mini",
+    "displayName": "GPT-5.4 mini",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "zwOdFAR0OUml/H7gX8E51Q==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "gpt-5.3-codex",
+    "displayName": "GPT-5.3-Codex",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   },
+   {
+    "_id": {
+     "$binary": {
+      "base64": "sEJvpwwpl0qnZOiGii2JyA==",
+      "subType": "03"
+     }
+    },
+    "aiProviderId": {
+     "$binary": {
+      "base64": "DpqEVL2rikaFtodX0Ldt4w==",
+      "subType": "03"
+     }
+    },
+    "name": "gpt-5-mini",
+    "displayName": "GPT-5 mini",
+    "capabilities": [],
+    "maxTokens": null,
+    "isDefault": false,
+    "isEnabled": true,
+    "inputCostPer1MUsd": null,
+    "outputCostPer1MUsd": null
+   }
+  ]
+ },
+ {
+  "_id": {
+   "$binary": {
+    "base64": "6HsFzY8GGF6Cj79QytQXLg==",
+    "subType": "03"
+   }
+  },
+  "name": "kiro",
+  "displayName": "Kiro",
+  "description": "Kiro CLI V3 no Worker local ou remoto. Chave de automacao da CLI; API de inferencia nao homologada.",
+  "baseUrl": null,
+  "icon": "fa-solid fa-robot",
+  "color": "#9046ff",
+  "isDefault": false,
+  "isActive": true,
+  "models": [
+   {
+    "_id": {
+     "$binary": {
+      "base64": "fUcGU3f1RVy4/sfUdaGZeg==",
+      "subType": "03"
+     }
+    },
+    "name": "auto",
+    "displayName": "Auto (Kiro)",
+    "capabilities": [
+     "chat",
+     "reasoning",
+     "code"
+    ],
+    "maxTokens": {
+     "$numberInt": "1000000"
+    },
+    "isDefault": true,
+    "isEnabled": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,770 @@
+{
+  "files": 87,
+  "counts": {
+    "PoButtonGroup": 14,
+    "PoButton": 424,
+    "PoDialog": 10,
+    "PoInput": 145,
+    "PoCheckbox": 17,
+    "PoBadge": 20,
+    "PoTable": 42,
+    "PoBreadcrumb": 44,
+    "PoSelect": 57,
+    "PoActions": 22,
+    "PoTextarea": 28,
+    "PoDateRange": 1,
+    "PoTabs": 3
+  },
+  "inventory": [
+    {
+      "file": "src/frontend/src/components/auth/AuthChrome.tsx",
+      "components": {
+        "PoButtonGroup": 1,
+        "PoButton": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/components/cli/CliTerminal.tsx",
+      "components": {
+        "PoButton": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/feedback/Feedback.tsx",
+      "components": {
+        "PoButton": 3,
+        "PoDialog": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/layout/AppShell.tsx",
+      "components": {
+        "PoButton": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/components/layout/ChangeMyPasswordModal.tsx",
+      "components": {
+        "PoButton": 3,
+        "PoInput": 3,
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/layout/Header.tsx",
+      "components": {
+        "PoButton": 5,
+        "PoInput": 1,
+        "PoButtonGroup": 1,
+        "PoBadge": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/layout/Sidebar.tsx",
+      "components": {
+        "PoInput": 1,
+        "PoButton": 2,
+        "PoBadge": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/components/layout/TweaksPanel.tsx",
+      "components": {
+        "PoButton": 5
+      }
+    },
+    {
+      "file": "src/frontend/src/components/preflight/PreflightBootGate.tsx",
+      "components": {
+        "PoButton": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/preflight/ReadinessGate.tsx",
+      "components": {
+        "PoButton": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/settings/HarnessTokenCard.tsx",
+      "components": {
+        "PoButton": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/components/settings/LlmConfigSlider.tsx",
+      "components": {
+        "PoButton": 7,
+        "PoInput": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/settings/LlmProvidersModule.tsx",
+      "components": {
+        "PoTable": 1,
+        "PoButton": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/components/settings/McpCredentialsModule.tsx",
+      "components": {
+        "PoInput": 3,
+        "PoButton": 8,
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/tour/GuidedTour.tsx",
+      "components": {
+        "PoButton": 4
+      }
+    },
+    {
+      "file": "src/frontend/src/components/ui/Modal.tsx",
+      "components": {
+        "PoDialog": 1,
+        "PoButton": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/ui/SideDrawer.tsx",
+      "components": {
+        "PoDialog": 1,
+        "PoButton": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/widgets/BackButton.tsx",
+      "components": {
+        "PoButton": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/components/widgets/FolderPicker.tsx",
+      "components": {
+        "PoDialog": 1,
+        "PoButton": 8
+      }
+    },
+    {
+      "file": "src/frontend/src/components/widgets/Widgets.tsx",
+      "components": {
+        "PoBadge": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/AccessRequests/AccessRequestsQueuePage.tsx",
+      "components": {
+        "PoInput": 1,
+        "PoButton": 4
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Activities/ActivitiesPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 7,
+        "PoSelect": 1,
+        "PoInput": 1,
+        "PoTable": 1,
+        "PoBadge": 2,
+        "PoActions": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Activities/ActivityDetailPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 7
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Activities/ActivityLivePage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 5,
+        "PoTextarea": 1,
+        "PoBadge": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Activities/ActivityTimelinePanel.tsx",
+      "components": {
+        "PoButton": 5,
+        "PoInput": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Activities/CreateActivityModal.tsx",
+      "components": {
+        "PoDialog": 1,
+        "PoButton": 5,
+        "PoInput": 4,
+        "PoSelect": 2,
+        "PoTextarea": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Activities/GateTimelinePanel.tsx",
+      "components": {
+        "PoButton": 4,
+        "PoInput": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Activities/LaunchCliModal.tsx",
+      "components": {
+        "PoDialog": 1,
+        "PoButton": 8
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Activities/SyncPendingModal.tsx",
+      "components": {
+        "PoDialog": 1,
+        "PoButton": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Activities/WorkflowDetailsModal.tsx",
+      "components": {
+        "PoDialog": 1,
+        "PoButton": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Agents/AgentEditor.tsx",
+      "components": {
+        "PoButton": 18,
+        "PoInput": 12,
+        "PoSelect": 2,
+        "PoTextarea": 2,
+        "PoBreadcrumb": 1,
+        "PoTable": 2,
+        "PoCheckbox": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Agents/AgentsList.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 7,
+        "PoInput": 1,
+        "PoTable": 1,
+        "PoActions": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Area/AreaRequestAccess.tsx",
+      "components": {
+        "PoInput": 3,
+        "PoButton": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/AuditLogs/AuditLogsPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoInput": 1,
+        "PoButton": 6,
+        "PoSelect": 4,
+        "PoTable": 1,
+        "PoActions": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Configuracao/PersonalSettingsHubPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 8,
+        "PoInput": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Dashboard/Dashboard.tsx",
+      "components": {
+        "PoButtonGroup": 1,
+        "PoButton": 2,
+        "PoDateRange": 1,
+        "PoBreadcrumb": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Dashboard/ExecutionDetailDrawer.tsx",
+      "components": {
+        "PoButton": 1,
+        "PoTable": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Dashboard/LiveExecutionsTable.tsx",
+      "components": {
+        "PoTable": 1,
+        "PoButton": 4
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Dashboard/MongoEfficiencyPanel.tsx",
+      "components": {
+        "PoTable": 4,
+        "PoButton": 5
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/DbScripts/DbScriptEditor.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 11,
+        "PoInput": 12,
+        "PoTable": 2,
+        "PoSelect": 4,
+        "PoActions": 3,
+        "PoTextarea": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/DbScripts/DbScriptsList.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 7,
+        "PoInput": 1,
+        "PoSelect": 2,
+        "PoTable": 1,
+        "PoActions": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/DefinirSenha.tsx",
+      "components": {
+        "PoInput": 2,
+        "PoButton": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Executions/ExecutionChecklistPanel.tsx",
+      "components": {
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Executions/ExecutionDetail.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Executions/ExecutionGatePanel.tsx",
+      "components": {
+        "PoInput": 1,
+        "PoButton": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Executions/StepRunTimeline.tsx",
+      "components": {
+        "PoDialog": 1,
+        "PoButton": 7,
+        "PoSelect": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/GenericCrud.tsx",
+      "components": {
+        "PoBreadcrumb": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Handoff/HandoffPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButtonGroup": 2,
+        "PoButton": 5,
+        "PoSelect": 1,
+        "PoInput": 1,
+        "PoTable": 1,
+        "PoActions": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Help/HelpPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoTabs": 1,
+        "PoButton": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Knowledge/CuratedKnowledgePage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 5,
+        "PoInput": 4,
+        "PoSelect": 1,
+        "PoTable": 1,
+        "PoActions": 1,
+        "PoTextarea": 3,
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Knowledge/ExecutionMemoriesPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoInput": 1,
+        "PoSelect": 1,
+        "PoButton": 4,
+        "PoTable": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Knowledge/KnowledgeComparison.tsx",
+      "components": {
+        "PoButton": 2,
+        "PoTable": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Knowledge/KnowledgeQaPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 6,
+        "PoTextarea": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Knowledge/QueryDetailsModal.tsx",
+      "components": {
+        "PoButton": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Knowledge/RagDocumentsPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoSelect": 1,
+        "PoInput": 1,
+        "PoTable": 1,
+        "PoButton": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Knowledge/RagFoldersPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButtonGroup": 1,
+        "PoButton": 2,
+        "PoInput": 1,
+        "PoTable": 1,
+        "PoActions": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Knowledge/RagHealthPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 3,
+        "PoButtonGroup": 1,
+        "PoTable": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Knowledge/ScriptDetailsModal.tsx",
+      "components": {
+        "PoButton": 1,
+        "PoTable": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Llm/LlmProvidersPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButtonGroup": 1,
+        "PoButton": 12,
+        "PoInput": 2,
+        "PoTable": 3,
+        "PoActions": 2,
+        "PoBadge": 1,
+        "PoCheckbox": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Login.tsx",
+      "components": {
+        "PoInput": 2,
+        "PoButton": 5,
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Mcp/McpServersPage.tsx",
+      "components": {
+        "PoBreadcrumb": 2,
+        "PoButtonGroup": 1,
+        "PoButton": 13,
+        "PoSelect": 5,
+        "PoInput": 11,
+        "PoTable": 2,
+        "PoActions": 1,
+        "PoBadge": 1,
+        "PoTextarea": 3,
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Onboarding/OnboardingPage.tsx",
+      "components": {
+        "PoButton": 4
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Projects/ProjectsPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 6,
+        "PoSelect": 3,
+        "PoTable": 1,
+        "PoActions": 1,
+        "PoInput": 3,
+        "PoTextarea": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/PromptTemplates/PromptTemplatesPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 14,
+        "PoInput": 7,
+        "PoSelect": 1,
+        "PoButtonGroup": 1,
+        "PoDialog": 1,
+        "PoTextarea": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/RequestAccess.tsx",
+      "components": {
+        "PoInput": 2,
+        "PoButton": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Roles/RolesPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 6,
+        "PoSelect": 2,
+        "PoTable": 1,
+        "PoActions": 1,
+        "PoInput": 4,
+        "PoTextarea": 1,
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Settings/EstimationRuleSettings.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 2,
+        "PoInput": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Settings/HooksPanel.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButtonGroup": 2,
+        "PoButton": 3,
+        "PoTable": 1,
+        "PoActions": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Settings/ProductDatabasesSettings.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 10,
+        "PoInput": 5,
+        "PoCheckbox": 1,
+        "PoTable": 2,
+        "PoBadge": 2
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Settings/RoiSettings.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 3,
+        "PoInput": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Settings/SettingsPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoBadge": 3,
+        "PoButton": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Skills/SkillsPage.tsx",
+      "components": {
+        "PoBreadcrumb": 2,
+        "PoButton": 10,
+        "PoInput": 5,
+        "PoSelect": 3,
+        "PoTextarea": 2,
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/SpecAssistant/SpecAssistantPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoInput": 1,
+        "PoButton": 9,
+        "PoTextarea": 1,
+        "PoTabs": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/SprintPanel/SprintPanelPage.tsx",
+      "components": {
+        "PoButton": 7,
+        "PoSelect": 3,
+        "PoInput": 2,
+        "PoButtonGroup": 1,
+        "PoTable": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Squads/SquadsPage.tsx",
+      "components": {
+        "PoBreadcrumb": 2,
+        "PoButton": 6,
+        "PoSelect": 2,
+        "PoInput": 3,
+        "PoTextarea": 1,
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/SubProjects/SubProjectContentPage.tsx",
+      "components": {
+        "PoButton": 13,
+        "PoTextarea": 1,
+        "PoBreadcrumb": 1,
+        "PoActions": 2,
+        "PoInput": 4
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/SubProjects/SubProjectsPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 9,
+        "PoSelect": 4,
+        "PoTable": 1,
+        "PoActions": 1,
+        "PoInput": 4,
+        "PoTextarea": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Sync/CatalogSyncSection.tsx",
+      "components": {
+        "PoButton": 3,
+        "PoTable": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Sync/EnvironmentSyncSection.tsx",
+      "components": {
+        "PoButton": 4,
+        "PoTable": 1,
+        "PoBadge": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Sync/SyncEnvironmentPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButtonGroup": 1,
+        "PoButton": 4,
+        "PoBadge": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Technologies/TechnologiesPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 6,
+        "PoSelect": 1,
+        "PoTable": 1,
+        "PoActions": 1,
+        "PoInput": 4,
+        "PoTextarea": 1,
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Tools/ToolsPage.tsx",
+      "components": {
+        "PoButton": 12,
+        "PoBadge": 1,
+        "PoBreadcrumb": 1,
+        "PoSelect": 2,
+        "PoInput": 3,
+        "PoTable": 1,
+        "PoActions": 1,
+        "PoTextarea": 3
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Users/UserFormModal.tsx",
+      "components": {
+        "PoButton": 11,
+        "PoInput": 6
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Users/UsersPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 6,
+        "PoSelect": 3,
+        "PoInput": 1,
+        "PoTable": 1,
+        "PoActions": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Workflows/WorkflowBuilder.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 6,
+        "PoSelect": 8,
+        "PoInput": 7,
+        "PoCheckbox": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Workflows/WorkflowPreviewModal.tsx",
+      "components": {
+        "PoButton": 3,
+        "PoTabs": 1,
+        "PoInput": 1
+      }
+    },
+    {
+      "file": "src/frontend/src/pages/Workflows/WorkflowsPage.tsx",
+      "components": {
+        "PoBreadcrumb": 1,
+        "PoButton": 7,
+        "PoInput": 2,
+        "PoBadge": 1,
+        "PoTextarea": 1
+      }
+    }
+  ]
+}

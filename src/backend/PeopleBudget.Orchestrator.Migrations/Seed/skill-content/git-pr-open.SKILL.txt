@@ -1,0 +1,194 @@
+---
+name: git-pr-open
+description: "Coordenar a entrega da ISSUE por repositorio: validar escopo, branch e descricao completa, fazer commit e push e acionar a skill de PR do provedor. Use ao concluir a implementacao; as skills de descricao geram o conteudo e a skill do provedor publica o PR."
+---
+
+# Goal
+
+Coordenar a entrega com um PR por repositorio, na branch de destino registrada pela `git-branch-setup`. No workflow do orquestrador, o proprio ExpertDeveloper ou FrontendSpecialist executa esta entrega. Devops e uma delegacao opcional, nunca pre-requisito.
+
+## Responsabilidades
+
+- `git-branch-setup`: classificar a ISSUE pelo tracker e registrar a classificacao e a base por repositorio.
+- `backend-pr-description` / `frontend-pr-description`: preencher o template cadastrado com evidencias da alteracao.
+- `git-pr-open`: validar os dados, coordenar commit e push e encaminhar a descricao pronta para publicacao.
+- Skill do provedor (`pr-azure-devops`, `pr-github`, `pr-gitlab` ou `pr-bitbucket`): publicar o PR preservando a descricao recebida e devolver a URL real.
+
+## Entradas
+
+- **ISSUE**, repositorios impactados e tipo de cada repositorio (backend ou frontend).
+- **Preparacao da branch**, por repositorio: classificacao `hotfix` ou `normal`, motivo, `base_branch` e `base_sha` registrados pela `git-branch-setup`.
+- **docPaths**: documento tecnico e demais artefatos que identificam os arquivos permitidos.
+- **outputPath**: pasta da atividade, normalmente `data/{slug}/out/{ISSUE}/`.
+- Resumo da implementacao e evidencias de build, testes, migrations, configuracao e, para frontend, automacao e seletores.
+
+## Pre-condicoes
+
+1. Recuperar o registro da `git-branch-setup` se a preparacao nao vier na entrada. Usar `base_branch` como destino do PR e repassar a mesma classificacao as skills de descricao. Nao reclassificar a ISSUE nem trocar a base por `targetBranch`. Registro ausente ou inconsistente: devolver `bloqueado` com o que falta; resolver a preparacao antes da entrega.
+2. Resolver o contexto de cada repositorio no cadastro:
+   - **Azure DevOps:** chamar `devops_pr_context` (`repoKey`) para obter `repoName`, `azureOrganization`, `azureProject` e `prTemplateName`. `targetBranch` e a configuracao de desenvolvimento; nao substitui a base registrada, inclusive em hotfix.
+   - **Outros provedores:** usar os dados e o template resolvidos do cadastro por quem chamou, pelas ferramentas disponiveis do projeto. Nao exigir `devops_pr_context` nem campos Azure. Sem contexto cadastrado ou ferramenta para resolve-lo, devolver `bloqueado`; nao inventar URLs ou usar credenciais locais como alternativa.
+   - O link da ISSUE vem da skill do tracker configurado no projeto. Reaproveitar o link confirmado; nao exigir Jira em projetos com outro tracker.
+   - O checkout vem do RepositoryPath/SourceRepositoryPath resolvido pelo runtime a partir do cadastro do Portal. Worktree da mesma ISSUE pode ser reutilizado apos verificar que pertence ao mesmo git-common-dir.
+3. Confirmar que a branch atual e `{ISSUE}`, que a base existe e que ha documentacao de escopo. Divergencia bloqueia a entrega do repositorio.
+4. Confirmar build e testes exigidos pelo projeto aprovados para a alteracao atual antes do commit. Resultado ausente ou falho e pendencia; testes unitarios nao comprovam automacao de fluxo.
+   Quando o diff alterar repositorios de acesso a dados ou consultas MongoDB, exija mongo_review_check depois de preparar o index Git. O MongoDbSpecialist deve ter sido chamado pelo Backend nesta execucao e aprovado a revisao atual, quando houver acesso a dados alterado. Parecer ausente, bloqueado ou index alterado impede commit. Nao altere os arquivos staged depois da validacao; devolva ao Backend para nova revisao quando necessario.
+5. Todo repositorio precisa do template cadastrado completo: campo obrigatorio sem evidencia, placeholder pendente ou checkbox sem resposta bloqueia a publicacao. `N/A` nao substitui informacao desconhecida; nao aplicabilidade so vale quando prevista pelo template e confirmada.
+
+Tools de integracao sempre pelo gateway, com credenciais cadastradas no Portal. Nao usar `az`, `gh`, `glab`, REST manual com PAT ou credenciais e URLs de integracao lidas do ambiente. Ausencia de integracao nao autoriza cadastrar outra por conta propria.
+
+## Etapa 1 — Validacao de escopo de arquivos
+
+**Regra critica (HARD):** todo arquivo modificado / criado / deletado pelo agente de implementacao deve estar mencionado em pelo menos UM dos documentos em `docPaths`. Arquivos fora desse conjunto NAO podem entrar no PR.
+
+Por repositorio:
+
+```powershell
+$repoPath = $RepositoryPath # Resolvido do cadastro do Portal para esta execucao.
+Push-Location $repoPath
+
+# Lista de arquivos alterados na branch atual vs a branch de destino
+$targetBranch = $base_branch
+$changed = @(
+  git diff --name-only "origin/$targetBranch...HEAD"
+  git diff --name-only --cached
+  git diff --name-only
+  git ls-files --others --exclude-standard
+) | Sort-Object -Unique
+
+# Concatena conteudo dos docs em uma string unica
+$docContent = ""
+foreach ($doc in $docPaths) { $docContent += (Get-Content $doc -Raw) + "`n" }
+
+# Cada arquivo alterado deve aparecer pelo nome (basename ou path) em docContent
+$undocumented = @()
+foreach ($file in $changed) {
+  $basename = Split-Path -Leaf $file
+  if (-not ($docContent -match [regex]::Escape($file)) -and
+      -not ($docContent -match [regex]::Escape($basename))) {
+    $undocumented += $file
+  }
+}
+
+if ($undocumented.Count -gt 0) {
+  Write-Host "[ABORTADO] {repo}: arquivos fora do escopo da documentacao:"
+  $undocumented | ForEach-Object { Write-Host "  - $_" }
+  Pop-Location
+  exit 1
+}
+
+Pop-Location
+```
+
+Se algum arquivo nao estiver na documentacao, **abortar**. Sugerir ao usuario:
+- Adicionar o arquivo ao `tecnico.md` antes de prosseguir, OU
+- Reverter a alteracao (`git checkout -- {file}`), OU
+- Justificar excecao e pedir aprovacao humana (via `AskUserQuestion`).
+
+**Nao silenciar a falha. Nao usar `git restore` automatico.**
+
+## Etapa 2 — Gerar descricao do PR (a partir do template padrao OBRIGATORIO)
+
+A descricao deve partir do template cadastrado para o repositorio e ter todas as secoes e checkboxes preenchidos. Antes do commit, passar a skill de descricao a ISSUE e seu link, o template resolvido, a classificacao e `base_branch` registradas, o diff e as evidencias. A skill correspondente gera o conteudo:
+
+- Backend: invocar [`backend-pr-description`](../backend-pr-description/SKILL.md). Saida default: `data/{slug}/out/{ISSUE}/pr-description-backend.md` (ou `-<repo-curto>` para multi-repo).
+- Frontend: invocar [`frontend-pr-description`](../frontend-pr-description/SKILL.md). Saida default: `data/{slug}/out/{ISSUE}/pr-description-frontend.md`.
+- FULLSTACK: gerar uma descricao por repositorio, sem combinar templates.
+- Para varios repositorios do mesmo tipo, usar `pr-description-<tipo>-<repo-curto>.md`.
+
+Reaproveitar arquivo existente somente se corresponder ao repositorio, template, base e diff atuais. Conferir titulos, opcoes, uma resposta por grupo, link real, placeholders substituidos e HotFix coerente com a classificacao registrada. Copiar somente o corpo preenchivel, sem instrucoes de uso e exemplos. Pendencia da descricao bloqueia commit, push e publicacao deste repositorio; encaminhar o motivo a quem chamou.
+
+## Etapa 3 - Commit (por repositorio)
+
+Stage apenas os arquivos documentados e conferir o diff staged antes do commit. Alteracao fora do escopo ou arquivo alheio a atividade bloqueia o commit; nao limpar o trabalho do usuario.
+
+Usar o formato de commit e as regras de hooks vigentes no projeto ativo, com a ISSUE no titulo. Usar obrigatoriamente `git commit -n -m "..."`, conforme o bootstrap e os guardrails do projeto. Nao usar `--amend` em commits anteriores. Sem alteracao nova para commitar, reutilizar os commits da ISSUE ja validados.
+
+## Etapa 4 — Push (por repositorio)
+
+```powershell
+git push -u origin "${ISSUE}"
+```
+
+Se push falhar por nao-fast-forward ou rejeicao do remoto, **abortar** e perguntar ao usuario via `AskUserQuestion` se quer rebasear na branch de destino (preserva historico) ou cancelar. Nao force-push silencioso.
+
+## Etapa 5 - Publicar pelo provedor (por repositorio)
+
+Acionar somente a skill do provedor configurado, passando:
+
+- Identidade do repositorio resolvida do cadastro.
+- Branch de origem `{ISSUE}` e destino `base_branch`.
+- Titulo `{ISSUE}: <descricao curta>` e caminho do arquivo com a descricao completa e validada.
+- Contexto adicional exigido pelo provedor, quando confirmado (por exemplo, ids dos work items no Azure Boards).
+
+Os parametros da ferramenta, limites efetivamente informados pelo provedor e construcao da URL pertencem a skill do provedor. Esta skill nao duplica a chamada Azure nem define um limite fixo de caracteres.
+
+Nao resumir ou reescrever a descricao ao publicar. Nao cortar secoes nem transferir parte do template para comentarios para contornar limite.
+
+Repassar o resultado real: `aberto` com URL confirmada, ou `bloqueado` com motivo e, quando disponivel, link de abertura manual. Falha ou resposta inconclusiva nao autoriza repetir a criacao automaticamente. Preservar o arquivo completo para revisao; nao anunciar PR criado sem confirmacao.
+
+## Etapa 6 — Output final
+
+Apos sucesso em todos os repos, imprimir:
+
+```
+ENTREGA_COMPLETA={ISSUE}
+PRS:
+  - {repoKey1}: <url1>
+  - {repoKey2}: <url2>
+```
+
+Gravar tambem o resultado no caminho de artefato definido pelo workflow; sem caminho especificado, usar `{outputPath}/entrega.md`. Registrar inclusive entregas parciais e falhas, com:
+
+- Classificacao, branch de origem e caminho da descricao por repositorio
+- Status e motivo das pendencias dos repositorios bloqueados
+- Hash do commit em cada repo
+- URL do PR
+- Lista final de arquivos no PR (saida do `git diff --name-only origin/<branch de destino>...HEAD`)
+- Branch de destino de cada PR. Em hotfix, registrar a propagacao posterior conforme o fluxo do projeto, sem executar merges ou pipelines adicionais por conta propria.
+
+## Etapa 7 - Comentario no tracker e fechamento (OBRIGATORIO apos o PR)
+
+PR aberto nao encerra a entrega. Com a URL real de cada PR em maos:
+
+1. Comente na ISSUE pelo tracker do projeto (Jira: `jira_create_comment`, ou `jira_update_comment` no seu proprio comentario de entrega para nao duplicar). O comentario traz o resumo do que foi feito, as evidencias (build, testes, revisoes) e o link de cada PR aberto, um por linha. Criterio conferido pelo gate de entrega do harness: escrito depois da abertura do PR, cita a URL de cada PR e tem pelo menos 200 caracteres de resumo alem das URLs.
+2. Conclua a atividade no Portal. No harness: `ma-hooks track_activity end-activity --issue {ISSUE} --status completed` (ou `workflow_api_complete_execution`); o veredito final registra os links dos PRs. Pelo Portal (MAF), a execucao e concluida pelo fluxo ao fim do workflow, que comenta os PRs emitidos em `prs` na ISSUE quando ainda nao houver esse comentario.
+3. Executando como subagente do Backend ou do Frontend: devolva a quem chamou o bloco `PRS:` da Etapa 6 com as URLs reais. O comentario e o fechamento ficam com quem chamou, citando essas URLs.
+
+Tracker indisponivel: registre a pendencia no artefato da entrega e avise quem chamou; nao encerre a atividade como se o comentario existisse.
+
+## Non-Negotiable Rules
+
+- **HARD:** Nunca commitar arquivo nao mencionado em `docPaths`. Sem excecao automatica.
+- Respeitar as regras de hooks do projeto; nunca fazer force-push ou alterar commits ja publicados.
+- Nunca abrir PR sem o template cadastrado para o repositorio preenchido por completo e validado na Etapa 2.
+- Contexto de PR vem do cadastro; integracoes somente pelas tools do gateway e pela skill do provedor. Nunca ler credencial ou URL de variavel de ambiente.
+- Sempre registrar o resultado no artefato da entrega, inclusive se o provedor falhar.
+- Em FULLSTACK, abrir 1 PR por repositorio (nao tentar combinar). Cada um com sua descricao especifica.
+- Apos o PR, o comentario na ISSUE com resumo e links dos PRs e o fechamento da atividade no Portal sao obrigatorios (Etapa 7).
+- Em cancelamento, preservar o trabalho e desfazer apenas staging feito por esta entrega, sem atingir staging anterior do usuario.
+
+Ao realizar um commit autorizado neste projeto, use obrigatoriamente `git commit -n -m "..."` (`-n` equivale a `--no-verify`). Omitir `-n` aciona pre-commit/pretty-quick, pode repetir validacoes demoradas e alterar o diff. Execute build, testes e revisoes exigidos antes do commit; `-n` nao comprova nem dispensa essas validacoes. Preserve o commit_no_verify_enforcer e os demais controles do orquestrador; nao os desative para contornar esta regra.
+
+APLICABILIDADE DA REVISAO MONGODB: exija MongoDbSpecialist somente quando o diff da entrega alterar repositorios de acesso a dados, consultas, filtros, pipelines ou uso do driver MongoDB. Decida pelos arquivos e pelo conteudo do diff no repositorio alvo, independentemente do nome do agente (Harness, FrontendSpecialist ou outro). Frontend, testes, documentacao e backend sem acesso a dados alterado nao exigem chamada ao especialista nem consulta ao banco por ritual. Nesses casos, registre a evidencia de nao aplicabilidade no checklist. Quando houver acesso a dados alterado, prepare o index Git, obtenha o parecer e valide a revisao atual com mongo_review_check antes de git commit -n; preserve a linha de base anterior quando uma consulta for alterada.
+
+### Aprovacao humana do plan.md e escopo dos CAs
+Esta regra substitui a exigencia de conferir todos os CAs originais quando existe escopo parcial
+aprovado pelo humano. ExpertDeveloper: apos criar/ler o plan.md e definir os criterios no item 2,
+marque acceptance-plan com evidencia e consulte o retorno de checklist_check/checklist_get.
+Se acceptanceScope.approvedAt estiver vazio, PARE esta chamada e devolva um resumo do plano pronto
+para aprovacao humana. Nao implemente nem marque outros CAs, nao avalie o item 3 nem os seguintes.
+O runtime abre o gate apos o item 2, dentro da etapa. Este gate nao e o handoff para CodeReviewer.
+
+Somente o usuario humano escolhe os CAs no Portal e aprova o escopo. O gate registra o usuario,
+data, versao do plano e os IDs escolhidos. Se quatro de cinco CAs foram implementados e o humano
+aprovar esses quatro, somente eles entram na conferencia do diff do item 3 e nas revisoes seguintes.
+O quinto continua visivel e pendente, fora do escopo desta aprovacao. Nao o marque como sucesso,
+nao aplicavel ou entregue, e nao o retome automaticamente para tentar liberar a etapa.
+Se o humano incluir um CA ainda pendente na aprovacao, desenvolva-o e registre evidencia antes do diff.
+
+Na retomada, leia acceptanceScope.approvedCriterionIds e items.inApprovedScope em checklist_get e
+o plan.md sincronizado. Preserve o trabalho validado. Os gates de passagem entre agentes continuam
+obrigatorios. CodeReviewer e ProductOwnerFinal conferem o escopo que o humano aprovou, e preservam
+as pendencias excluidas nos resumos de entrega, PR e tracker. Nao declare toda a ISSUE atendida
+quando o humano aprovou somente parte dos CAs. Qualquer ampliacao de escopo exige nova decisao humana.

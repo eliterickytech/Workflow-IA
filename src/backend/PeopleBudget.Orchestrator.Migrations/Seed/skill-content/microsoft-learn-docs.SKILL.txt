@@ -1,0 +1,37 @@
+---
+name: microsoft-learn-docs
+description: "Consultar a documentacao oficial da Microsoft (Microsoft Learn: .NET, C#, ASP.NET Core, Azure, Azure DevOps, SQL, PowerShell) e exemplos de codigo oficiais pelas tools do servidor MCP microsoft-learn. Use antes de implementar, revisar ou recomendar algo que dependa de API, SDK, configuracao ou servico da Microsoft, para nao responder de memoria."
+---
+
+# Goal
+
+Basear codigo e recomendacoes em documentacao oficial e atual da Microsoft, pelas tools do servidor MCP `microsoft-learn` (`https://learn.microsoft.com/api/mcp`). O servidor e publico e nao pede credencial.
+
+## Onde estao as tools
+
+| Harness | Nome da tool |
+|---------|--------------|
+| Claude Code | `mcp__peoplebudget__microsoft-learn__<tool>` |
+| Execucao no servidor (MAF) | `<tool>` |
+| Outros (Codex, Copilot) | a tool `<tool>` do servidor `peoplebudget`, prefixo `microsoft-learn__` |
+
+## Operacoes
+
+| Preciso de | Tool | Parametros |
+|------------|------|------------|
+| Achar o assunto na documentacao (ate 10 trechos com titulo e link) | `microsoft_docs_search` | `query` |
+| Ler a pagina inteira em Markdown | `microsoft_docs_fetch` | `url` (dominio microsoft.com) |
+| Exemplo de codigo oficial | `microsoft_code_sample_search` | `query`, `language` opcional (`csharp`, `typescript`, `powershell`, `sql`...) |
+
+## Como usar
+
+1. Comece por `microsoft_docs_search` com termos especificos (produto + versao + recurso), ex.: `ASP.NET Core 9 minimal API output caching`.
+2. Trecho insuficiente ou procedimento passo a passo: `microsoft_docs_fetch` da URL que a busca trouxe.
+3. Para codigo: `microsoft_code_sample_search` com `language`, e adapte ao padrao do projeto (arquitetura, nomes, injecao de dependencia).
+
+## Regras
+
+- Respeite a versao do projeto: confira o `TargetFramework` e as versoes de pacote antes de seguir um exemplo.
+- Cite o link da pagina usada no documento tecnico ou no comentario de revisao.
+- Documentacao oficial vence lembranca: quando divergirem, siga a documentacao e diga que divergiu.
+- `microsoft_docs_fetch` nao le PDF, DOCX nem imagem: para arquivo use a skill `markitdown-converter`.

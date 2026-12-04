@@ -1,0 +1,88 @@
+{
+  "legacy": "SimulationManagement/script_calculo_duplicado_transferencia.txt",
+  "name": "Calculo duplicado por transferencia",
+  "description": "Detecta colaboradores com alocacoes duplicadas (mais registros de tipo colaborador no mesmo ciclo do que o limite informado, ex.: 15) nos ciclos de calculo das simulacoes informadas, cuja simulacao de calculo e ativa, do ciclo de contexto e com status 3, 4 ou 5, e mostra a simulacao principal do mesmo contexto em que foi feita a transferencia/emprestimo. Parametros: BudgetCycleIds (ciclos das simulacoes), BudgetCycleId (contexto), AllocationCountLimit. CSV: Matricula, Nome, GestorCalculo, SimulacaoCalculo, PermissaoCalculo, GestorTransferencia, SimulacaoTransferencia, PermissaoTransferencia.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "BudgetCycleIds", "type": "guid[]", "required": true, "label": "Ciclos de calculo das simulacoes de gestor" },
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo orcamentario de contexto" },
+    { "name": "AllocationCountLimit", "type": "int", "required": true, "label": "Duplicado quando a quantidade de alocacoes passar de (ex.: 15)" }
+  ],
+  "steps": [
+    {
+      "id": "calculo_duplicado",
+      "kind": "aggregate",
+      "collection": "BudgetAllocation",
+      "pipeline": [
+        { "$match": {
+            "BudgetCycleId": { "$in": { "$param": "BudgetCycleIds" } },
+            "Type": 1,
+            "Active": true
+        } },
+        { "$group": {
+            "_id": { "EmployeeId": "$EmployeeId", "BudgetCycleId": "$BudgetCycleId" },
+            "count": { "$sum": 1 },
+            "allocationIds": { "$push": "$_id" }
+        } },
+        { "$match": { "count": { "$gt": { "$param": "AllocationCountLimit" } } } },
+        { "$addFields": { "EmployeeId": "$_id.EmployeeId", "BudgetCycleId": "$_id.BudgetCycleId" } },
+        { "$project": { "_id": 0, "EmployeeId": 1, "BudgetCycleId": 1, "count": 1, "allocationIds": 1 } },
+        { "$lookup": { "from": "Employee", "localField": "EmployeeId", "foreignField": "_id", "as": "Employee" } },
+        { "$unwind": "$Employee" },
+        { "$lookup": { "from": "Person", "localField": "Employee.PersonId", "foreignField": "_id", "as": "Person" } },
+        { "$unwind": "$Person" },
+        { "$lookup": { "from": "BudgetCycle", "localField": "BudgetCycleId", "foreignField": "_id", "as": "BudgetCycle" } },
+        { "$unwind": "$BudgetCycle" },
+        { "$lookup": { "from": "SimulationManagement", "localField": "BudgetCycle.SimulationManagementId", "foreignField": "_id", "as": "SimulationManagement" } },
+        { "$unwind": "$SimulationManagement" },
+        { "$match": {
+            "SimulationManagement.Active": true,
+            "SimulationManagement.BudgetCycleId": { "$param": "BudgetCycleId" },
+            "SimulationManagement.Status": { "$in": [3, 4, 5] }
+        } },
+        { "$lookup": { "from": "PermissionDataAccess", "localField": "SimulationManagement.PermissionDataAccessId", "foreignField": "_id", "as": "PermissionDataAccess" } },
+        { "$unwind": "$PermissionDataAccess" },
+        { "$lookup": {
+            "from": "SimulationManagementCollaborator",
+            "let": { "empId": "$EmployeeId" },
+            "pipeline": [
+              { "$match": {
+                  "$expr": { "$eq": ["$EmployeeId", "$$empId"] },
+                  "Active": true,
+                  "TransferOrLoan": { "$ne": null }
+              } },
+              { "$lookup": { "from": "SimulationManagement", "localField": "SimulationManagementId", "foreignField": "_id", "as": "CollaboratorSimulationManagement" } },
+              { "$unwind": "$CollaboratorSimulationManagement" },
+              { "$match": {
+                  "CollaboratorSimulationManagement.Active": true,
+                  "CollaboratorSimulationManagement.BudgetCycleId": { "$param": "BudgetCycleId" },
+                  "CollaboratorSimulationManagement.ForApproval": true
+              } },
+              { "$lookup": { "from": "PermissionDataAccess", "localField": "CollaboratorSimulationManagement.PermissionDataAccessId", "foreignField": "_id", "as": "CollaboratorPermissionDataAccess" } },
+              { "$unwind": { "path": "$CollaboratorPermissionDataAccess", "preserveNullAndEmptyArrays": true } },
+              { "$project": {
+                  "_id": 0,
+                  "ManagerName": "$CollaboratorSimulationManagement.ManagerName",
+                  "Name": "$CollaboratorSimulationManagement.Name",
+                  "PermissionName": "$CollaboratorPermissionDataAccess.Name"
+              } }
+            ],
+            "as": "CollaboratorSimulation"
+        } },
+        { "$project": {
+            "Matricula": "$Employee.Registration",
+            "Nome": "$Person.Name",
+            "GestorCalculo": "$SimulationManagement.ManagerName",
+            "SimulacaoCalculo": "$SimulationManagement.Name",
+            "PermissaoCalculo": "$PermissionDataAccess.Name",
+            "GestorTransferencia": { "$first": "$CollaboratorSimulation.ManagerName" },
+            "SimulacaoTransferencia": { "$first": "$CollaboratorSimulation.Name" },
+            "PermissaoTransferencia": { "$first": "$CollaboratorSimulation.PermissionName" }
+        } },
+        { "$sort": { "Nome": 1, "Matricula": 1 } }
+      ],
+      "columns": ["Matricula", "Nome", "GestorCalculo", "SimulacaoCalculo", "PermissaoCalculo", "GestorTransferencia", "SimulacaoTransferencia", "PermissaoTransferencia"]
+    }
+  ]
+}

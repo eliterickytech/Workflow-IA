@@ -1,0 +1,38 @@
+{
+  "legacy": "DataFix/script excluir SimulationManagementVacationCurve com registros de empresas diferentes.js",
+  "name": "Excluir VacationCurve com empresas diferentes",
+  "description": "Remove da curva de ferias da simulacao os registros cujo centro de custo, item contabil e classe de valor sao de empregadores diferentes. Parametro: SimulationManagementId. Gera backup CSV dos registros antes de excluir.",
+  "capabilities": ["write"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationManagementId", "type": "guid", "required": true, "label": "Simulacao" }
+  ],
+  "steps": [
+    {
+      "id": "divergentes",
+      "kind": "aggregate",
+      "collection": "SimulationManagementVacationCurve",
+      "pipeline": [
+        { "$match": { "Active": true, "SimulationManagementId": { "$param": "SimulationManagementId" } } },
+        { "$lookup": { "from": "CostCenter", "localField": "CostCenterId", "foreignField": "_id", "as": "costCenter" } },
+        { "$unwind": "$costCenter" },
+        { "$lookup": { "from": "AccountingItem", "localField": "AccountingItemId", "foreignField": "_id", "as": "accountingItem" } },
+        { "$unwind": "$accountingItem" },
+        { "$lookup": { "from": "ValueClass", "localField": "ValueClassId", "foreignField": "_id", "as": "valueClass" } },
+        { "$unwind": "$valueClass" },
+        { "$match": { "$expr": { "$or": [
+            { "$ne": ["$costCenter.EmployerId", "$accountingItem.EmployerId"] },
+            { "$ne": ["$costCenter.EmployerId", "$valueClass.EmployerId"] },
+            { "$ne": ["$accountingItem.EmployerId", "$valueClass.EmployerId"] }
+        ] } } },
+        { "$unset": ["costCenter", "accountingItem", "valueClass"] }
+      ]
+    },
+    {
+      "id": "excluir",
+      "kind": "deleteMany",
+      "collection": "SimulationManagementVacationCurve",
+      "filter": { "_id": { "$in": { "$fromStep": "divergentes", "field": "_id" } } }
+    }
+  ]
+}

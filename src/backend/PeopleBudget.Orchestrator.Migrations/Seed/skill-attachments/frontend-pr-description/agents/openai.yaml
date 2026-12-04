@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend PR Description"
+  short_description: "Preenche descricao de PR frontend do projeto ativo"
+  default_prompt: "Gerar a descricao do PR frontend usando o template corporativo e contexto da ISSUE."

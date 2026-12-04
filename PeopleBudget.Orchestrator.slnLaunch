@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "Workflow",
+    "Projects": [
+      {
+        "Path": "src\\backend\\PeopleBudget.Orchestrator.API\\PeopleBudget.Orchestrator.API.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

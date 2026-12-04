@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PeopleBudget.Orchestrator.Application.Configuration.CliLauncherOptions · Workflow AI</title><meta name="description" content="Configuracao do launcher de CLIs (Claude / Codex / Gemini / Copilot).
+ Mapeia o nome curto da CLI para o EXECUTAVEL ABSOLUTO. Quando o path
+ esta configurado, o CliSessionManager spawna o executavel direto via
+ PTY, sem envolver em cmd.exe /c — evita problemas de quoting com
+ prompts cheios de caracteres especiais ([], (), +, etc).
+ Caso o path nao esteja configurado, o CliSessionManager cai no caminho
+ legado: cmd.exe /c &quot;claude --print \&quot;...\&quot;&quot;. Funciona, mas o quoting
+ pode quebrar com prompts complexos.
+ Exemplo de appsettings.Development.json:
+   &quot;Cli&quot;: {
+     &quot;Executables&quot;: {
+       &quot;claude&quot;:  &quot;C:\\Users\\you\\.local\\bin\\claude.exe&quot;,
+       &quot;codex&quot;:   &quot;C:\\Users\\you\\AppData\\Roaming\\npm\\codex.cmd&quot;
+     }
+   }"><link rel="stylesheet" href="../../../assets/guide.css"><script defer src="../../../assets/search-index.js"></script><script defer src="../../../assets/guide.js"></script></head>
+<body data-guide="tecnica" data-search-root="../../../"><a class="skip" href="#conteudo">Ir para o conteudo</a><header class="toolbar"><a class="brand" href="../../index.html"><span class="brand-icon" aria-hidden="true">W</span><span>Workflow AI<small>Documentacao tecnica</small></span></a><div class="toolbar-actions"><a href="../../../manual/index.html">Guia do usuario</a><a href="../../index.html">Documento tecnico</a><button type="button" data-theme aria-label="Alternar tema">Tema</button><button type="button" data-print>Imprimir</button></div></header>
+<div class="layout"><aside class="sidebar"><form role="search" class="search-form"><label for="doc-search">Buscar nos dois guias</label><input id="doc-search" type="search" placeholder="Modulo, classe, metodo..." autocomplete="off"><button type="submit">Buscar</button></form><div id="search-results" aria-live="polite" hidden></div><nav aria-label="Navegacao do guia"><a href="../../index.html">Inicio deste guia</a><h3>Guias</h3><a href="../../guia-skills-agentes-tools.html" >Skills, agentes e tools</a><h3>Processos</h3><a href="../../processo-liberacao-usuario.html">Liberacao de usuario e escopo</a><a href="../../processo-configuracao-pessoal.html">Configuracao pessoal, provedores e credenciais</a><a href="../../processo-sincronizacao.html">Sincronizacao do Ambiente e do Catalogo</a><a href="../../processo-pergunte-para-a-ia.html">Pergunte para IA e evidencia recuperada</a><a href="../../processo-analise-de-negocio.html">Analise de negocio da ISSUE</a><a href="../../processo-analise-tecnica.html">Analise tecnica, codigo e tarefas com aceite</a><a href="../../processo-rag.html">RAG: fontes, embeddings, BM25 e isolamento</a><a href="../../processo-execucao-de-atividade.html">Execucao da atividade: Harness e servidor</a><a href="../../processo-code-review.html">CodeReviewer fullstack e template central</a><a href="../../processo-mongo-review.html">Gate MongoDB e metrica de eficiencia</a><a href="../../processo-scripts-de-banco.html">Scripts de banco: placeholders, execucao em background e dry-run</a><a href="../../processo-gateway-mcp.html">Gateway MCP: ponte do harness, paridade com o Portal e banco de controle</a><a href="../../processo-diagnostico.html">Observabilidade, diagnostico e verificacao</a><h3>Projetos e classes</h3><a href="../../classes.html">Indice de todos os tipos</a><a href="../../projeto-api.html">API</a><a href="../../projeto-agentframework.html">AgentFramework</a><a href="../../projeto-analyzers.html">Analyzers</a><a href="../../projeto-application.html">Application</a><a href="../../projeto-domain.html">Domain</a><a href="../../projeto-hooks.html">Hooks</a><a href="../../projeto-infrastructure.html">Infrastructure</a><a href="../../projeto-migrations.html">Migrations</a><a href="../../projeto-rag.html">RAG</a><a href="../../projeto-rag-api.html">RAG.Api</a><a href="../../projeto-shared.html">Shared</a><a href="../../projeto-web.html">Web</a><a href="../../projeto-worker.html">Worker</a><a href="../../frontend.html">Frontend: componentes e hooks</a><a href="../../endpoints.html">Endpoints e contratos HTTP</a></nav></aside>
+<main id="conteudo" class="article"><nav class="breadcrumb" aria-label="Trilha"><a href="../../index.html">Documento tecnico</a><span aria-hidden="true">/</span><span>PeopleBudget.Orchestrator.Application.Configuration.CliLauncherOptions</span></nav><p class="eyebrow">Revisao 26/10/2026 · HTML local · fontes do checkout</p><h1>PeopleBudget.Orchestrator.Application.Configuration.CliLauncherOptions</h1><p class="lead">Configuracao do launcher de CLIs (Claude / Codex / Gemini / Copilot).
+ Mapeia o nome curto da CLI para o EXECUTAVEL ABSOLUTO. Quando o path
+ esta configurado, o CliSessionManager spawna o executavel direto via
+ PTY, sem envolver em cmd.exe /c — evita problemas de quoting com
+ prompts cheios de caracteres especiais ([], (), +, etc).
+ Caso o path nao esteja configurado, o CliSessionManager cai no caminho
+ legado: cmd.exe /c &quot;claude --print \&quot;...\&quot;&quot;. Funciona, mas o quoting
+ pode quebrar com prompts complexos.
+ Exemplo de appsettings.Development.json:
+   &quot;Cli&quot;: {
+     &quot;Executables&quot;: {
+       &quot;claude&quot;:  &quot;C:\\Users\\you\\.local\\bin\\claude.exe&quot;,
+       &quot;codex&quot;:   &quot;C:\\Users\\you\\AppData\\Roaming\\npm\\codex.cmd&quot;
+     }
+   }</p><details class="page-toc" open><summary>Nesta pagina · 9 secoes</summary><nav aria-label="Secoes desta pagina"><a href="#secao-1">O que e</a><a href="#secao-2">Para que serve</a><a href="#secao-3">Quem utiliza: chat, CLI e MAF</a><a href="#secao-4">Construcao e dependencias</a><a href="#secao-5">Contrato de dados e propriedades</a><a href="#secao-6">Metodos: entrada, retorno e funcionamento</a><a href="#secao-7">Persistencia e efeitos observaveis</a><a href="#secao-8">Consumidores e pontos de integracao</a><a href="#secao-9">Como validar esta responsabilidade</a></nav></details><section><h2 id="secao-1">O que e</h2><p>Configuracao do launcher de CLIs (Claude / Codex / Gemini / Copilot).
+ Mapeia o nome curto da CLI para o EXECUTAVEL ABSOLUTO. Quando o path
+ esta configurado, o CliSessionManager spawna o executavel direto via
+ PTY, sem envolver em cmd.exe /c — evita problemas de quoting com
+ prompts cheios de caracteres especiais ([], (), +, etc).
+ Caso o path nao esteja configurado, o CliSessionManager cai no caminho
+ legado: cmd.exe /c &quot;claude --print \&quot;...\&quot;&quot;. Funciona, mas o quoting
+ pode quebrar com prompts complexos.
+ Exemplo de appsettings.Development.json:
+   &quot;Cli&quot;: {
+     &quot;Executables&quot;: {
+       &quot;claude&quot;:  &quot;C:\\Users\\you\\.local\\bin\\claude.exe&quot;,
+       &quot;codex&quot;:   &quot;C:\\Users\\you\\AppData\\Roaming\\npm\\codex.cmd&quot;
+     }
+   }</p><div class="table-wrap"><table><thead><tr><th scope="col">Atributo</th><th scope="col">Valor</th></tr></thead><tbody><tr><td>Nome completo</td><td><code>PeopleBudget.Orchestrator.Application.Configuration.CliLauncherOptions</code></td></tr><tr><td>Projeto</td><td><a href="../../projeto-application.html">PeopleBudget.Orchestrator.Application</a></td></tr><tr><td>Declaracao</td><td>ClassDeclaration · public</td></tr><tr><td>Fonte</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Application/Configuration/CliLauncherOptions.cs:22</code></td></tr><tr><td>Extensao no arquivo</td><td>22 a 69</td></tr><tr><td>Heranca e contratos</td><td>Sem base explicita nesta declaracao.</td></tr><tr><td>Atributos C#</td><td><code>Nenhum atributo na declaracao.</code></td></tr></tbody></table></div></section><section><h2 id="secao-2">Para que serve</h2><p>Configuracao do launcher de CLIs (Claude / Codex / Gemini / Copilot).
+ Mapeia o nome curto da CLI para o EXECUTAVEL ABSOLUTO. Quando o path
+ esta configurado, o CliSessionManager spawna o executavel direto via
+ PTY, sem envolver em cmd.exe /c — evita problemas de quoting com
+ prompts cheios de caracteres especiais ([], (), +, etc).
+ Caso o path nao esteja configurado, o CliSessionManager cai no caminho
+ legado: cmd.exe /c &quot;claude --print \&quot;...\&quot;&quot;. Funciona, mas o quoting
+ pode quebrar com prompts complexos.
+ Exemplo de appsettings.Development.json:
+   &quot;Cli&quot;: {
+     &quot;Executables&quot;: {
+       &quot;claude&quot;:  &quot;C:\\Users\\you\\.local\\bin\\claude.exe&quot;,
+       &quot;codex&quot;:   &quot;C:\\Users\\you\\AppData\\Roaming\\npm\\codex.cmd&quot;
+     }
+   }</p></section><section><h2 id="secao-3">Quem utiliza: chat, CLI e MAF</h2><ul><li>Portal/chat: consumo indireto pelos hosts e casos de uso que referenciam o tipo.</li><li>CLI: consumo pela integracao da sessao ou pelo transporte configurado, conforme os consumidores reais.</li><li>MAF: consumo pelo grafo registrado e pelo fluxo que solicita esta responsabilidade.</li></ul></section><section><h2 id="secao-4">Construcao e dependencias</h2><p>Sem parametros de construtor primario nesta declaracao.</p><p>Nenhum registro generico direto AddScoped/AddSingleton/AddTransient deste nome foi localizado. Factories, registros por interface, scanning ou construcao manual devem ser conferidos nos consumidores; essa ausencia nao comprova que o tipo seja inutilizado.</p></section><section><h2 id="secao-5">Contrato de dados e propriedades</h2><div class="table-wrap"><table><thead><tr><th scope="col">Propriedade</th><th scope="col">Tipo e acesso</th><th scope="col">Documentacao / mapeamento</th><th scope="col">Fonte</th></tr></thead><tbody><tr><td><code>Executables</code></td><td><code>Dictionary&lt;string, string&gt;</code><br>public<br><code>{ get; set; }</code></td><td>Mapa cli-name -&gt; caminho absoluto do executavel. Case-insensitive.<br><code></code></td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Application/Configuration/CliLauncherOptions.cs:27</code></td></tr><tr><td><code>WorkingDirectory</code></td><td><code>string?</code><br>public<br><code>{ get; set; }</code></td><td>Working directory que a CLI deve enxergar como &quot;raiz&quot; quando
+   iniciada via /hubs/cli (Rodar no Portal). Tipicamente a raiz do repo
+   onde estao AGENTS.md/.ai/CLAUDE.md. Se vazio, o CliHub tenta detectar
+   auto (sobe diretorios procurando AGENTS.md + .ai) e cai no cwd do
+   processo da API como ultimo recurso.<br><code></code></td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Application/Configuration/CliLauncherOptions.cs:35</code></td></tr><tr><td><code>Effort</code></td><td><code>string</code><br>public<br><code>{ get; set; }</code></td><td>Esforco de raciocinio das CLIs que aceitam o argumento (RIC-257):  low ,
+    medium ,  high ,  xhigh  ou  max .
+Regula quantos blocos de raciocinio o modelo produz antes de agir — e e por isso que
+   mexe no custo. Nao pelo que o raciocinio escreve: medido na DRHORCAMENTO-9532, toda a saida
+   da execucao foi 0,37% do consumo. Pelo PEDAGIO: cada bloco e uma ida ao modelo, e cada ida
+   relê a janela inteira, que ali estava em 313 mil tokens em media. Foram 116 blocos de
+   raciocinio para 52 acoes, e os 116 pagaram o pedagio.
+Vazio nao passa o argumento e deixa a ferramenta usar o proprio padrao — o
+   comportamento anterior a esta configuracao. Hoje o valor default e  medium , escolha
+   do operador em 08/09/2026.
+ So a CLI claude aceita.  Para codex, gemini e copilot o argumento nao existe e
+   e omitido; nao ha equivalente a emular.<br><code></code></td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Application/Configuration/CliLauncherOptions.cs:54</code></td></tr><tr><td><code>MaxTurnsPerStep</code></td><td><code>int</code><br>public<br><code>{ get; set; }</code></td><td>Teto de voltas de UMA invocacao de CLI (RIC-271). Ao passar dele o orquestrador encerra o
+   processo e o step falha com o motivo, sem nova tentativa.
+E o limite que faltava: o custo segue voltas vezes janela acumulada, e as voltas
+   acontecem dentro do step — 103 do ExpertDeveloper na DRHORCAMENTO-9532, que sozinhas
+   reenviaram 33,7 dos 54 milhoes de tokens da execucao. Os tetos em dolar e em token so sao
+   conferidos ENTRE steps, e nenhuma das quatro CLIs tem teto de voltas proprio.
+Vale para claude e gemini, que emitem eventos validados; codex e copilot seguem sem
+   teto de voltas, protegidos so pelos tetos entre steps. Zero desliga.<br><code></code></td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Application/Configuration/CliLauncherOptions.cs:68</code></td></tr></tbody></table></div></section><section><h2 id="secao-6">Metodos: entrada, retorno e funcionamento</h2><p>As assinaturas e operacoes abaixo foram extraidas da declaracao atual. Chamadas e condicoes descrevem a estrutura implementada; nao sao uma prova de execucao de todos os ramos.</p><p>Nenhum metodo explicito nesta declaracao. Esse caso e comum em DTOs, records, enums e estruturas cujas operacoes sao herdadas.</p></section><section><h2 id="secao-7">Persistencia e efeitos observaveis</h2><p>Nao ha nome literal de GetCollection encontrado diretamente nesta declaracao. Persistencia pode ocorrer em uma dependencia; consulte os repositorios e stores usados pelos metodos.</p></section><section><h2 id="secao-8">Consumidores e pontos de integracao</h2><p>Os itens abaixo sao arquivos que mencionam sintaticamente o identificador <code>CliLauncherOptions</code>. Eles ajudam a localizar consumidores, mas nomes homonimos e referencias a contratos precisam ser resolvidos na fonte; esta lista nao e um grafo de chamadas de runtime.</p><div class="table-wrap"><table><thead><tr><th scope="col">Tipo no arquivo</th><th scope="col">Projeto</th><th scope="col">Referencia</th></tr></thead><tbody><tr><td><a href="../../classes/agentframework/chatclientrouter.html"><code>ChatClientRouter</code></a></td><td>AgentFramework</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.AgentFramework/Runtime/Execution/Routing/ChatClientRouter.cs:26</code></td></tr><tr><td><a href="../../classes/api/clihub.html"><code>CliHub</code></a></td><td>API</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.API/Realtime/CliHub.cs:29</code></td></tr><tr><td><a href="../../classes/infrastructure/cliexecutableresolver.html"><code>CliExecutableResolver</code></a></td><td>Infrastructure</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Infrastructure/Cli/CliExecutableResolver.cs:12</code></td></tr><tr><td><a href="../../classes/infrastructure/clisessionmanager.html"><code>CliSessionManager</code></a></td><td>Infrastructure</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Infrastructure/Cli/CliSessionManager.cs:30</code></td></tr></tbody></table></div></section><section><h2 id="secao-9">Como validar esta responsabilidade</h2><ul><li>Conferir o contrato de entrada e os consumidores relacionados antes de alterar a classe.</li><li>Exercitar as condicoes e falhas relevantes dos metodos no caso de uso real; compilacao nao prova o comportamento de todos os ramos.</li><li>Verificar efeitos nas dependencias e na saida esperada pelo chamador, incluindo cancelamento e autorizacao quando presentes.</li></ul><p><code class="source">src/backend/PeopleBudget.Orchestrator.Application/Configuration/CliLauncherOptions.cs:22</code></p></section><footer><p>Conteudo vinculado ao codigo deste checkout. Instrucoes do projeto, permissoes e estado real da operacao continuam sendo verificados no sistema.</p><p><a href="../../../manual/index.html">Guia passo a passo</a> · <a href="../../index.html">Documentacao tecnica</a> · Revisao 26/10/2026</p></footer></main></div><dialog id="image-dialog"><button type="button" data-close-image aria-label="Fechar imagem">Fechar</button><img alt=""><p></p></dialog></body></html>

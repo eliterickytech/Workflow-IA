@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Application: interfaces · Workflow AI</title><meta name="description" content="Navegacao atualizada a partir do codigo do checkout."><link rel="stylesheet" href="../assets/guide.css"><script defer src="../assets/search-index.js"></script><script defer src="../assets/guide.js"></script></head>
+<body data-guide="tecnica" data-search-root="../"><a class="skip" href="#conteudo">Ir para o conteudo</a><header class="toolbar"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">W</span><span>Workflow AI<small>Documentacao tecnica</small></span></a><div class="toolbar-actions"><a href="../manual/index.html">Guia do usuario</a><a href="index.html">Documento tecnico</a><button type="button" data-theme aria-label="Alternar tema">Tema</button><button type="button" data-print>Imprimir</button></div></header>
+<div class="layout"><aside class="sidebar"><form role="search" class="search-form"><label for="doc-search">Buscar nos dois guias</label><input id="doc-search" type="search" placeholder="Modulo, classe, metodo..." autocomplete="off"><button type="submit">Buscar</button></form><div id="search-results" aria-live="polite" hidden></div><nav aria-label="Navegacao do guia"><a href="index.html">Inicio deste guia</a><h3>Guias</h3><a href="guia-skills-agentes-tools.html" >Skills, agentes e tools</a><h3>Processos</h3><a href="processo-liberacao-usuario.html">Liberacao de usuario e escopo</a><a href="processo-configuracao-pessoal.html">Configuracao pessoal, provedores e credenciais</a><a href="processo-sincronizacao.html">Sincronizacao do Ambiente e do Catalogo</a><a href="processo-pergunte-para-a-ia.html">Pergunte para IA e evidencia recuperada</a><a href="processo-analise-de-negocio.html">Analise de negocio da ISSUE</a><a href="processo-analise-tecnica.html">Analise tecnica, codigo e tarefas com aceite</a><a href="processo-rag.html">RAG: fontes, embeddings, BM25 e isolamento</a><a href="processo-execucao-de-atividade.html">Execucao da atividade: Harness e servidor</a><a href="processo-code-review.html">CodeReviewer fullstack e template central</a><a href="processo-mongo-review.html">Gate MongoDB e metrica de eficiencia</a><a href="processo-scripts-de-banco.html">Scripts de banco: placeholders, execucao em background e dry-run</a><a href="processo-gateway-mcp.html">Gateway MCP: ponte do harness, paridade com o Portal e banco de controle</a><a href="processo-diagnostico.html">Observabilidade, diagnostico e verificacao</a><h3>Projetos e classes</h3><a href="classes.html">Indice de todos os tipos</a><a href="projeto-api.html">API</a><a href="projeto-agentframework.html">AgentFramework</a><a href="projeto-analyzers.html">Analyzers</a><a href="projeto-application.html">Application</a><a href="projeto-domain.html">Domain</a><a href="projeto-hooks.html">Hooks</a><a href="projeto-infrastructure.html">Infrastructure</a><a href="projeto-migrations.html">Migrations</a><a href="projeto-rag.html">RAG</a><a href="projeto-rag-api.html">RAG.Api</a><a href="projeto-shared.html">Shared</a><a href="projeto-web.html">Web</a><a href="projeto-worker.html">Worker</a><a href="frontend.html">Frontend: componentes e hooks</a><a href="endpoints.html">Endpoints e contratos HTTP</a></nav></aside>
+<main id="conteudo" class="article"><nav class="breadcrumb" aria-label="Trilha"><a href="index.html">Documento tecnico</a><span aria-hidden="true">/</span><span>Application: interfaces</span></nav><p class="eyebrow">Revisao 30/10/2026 · HTML local · fontes do checkout</p><h1>Application: interfaces</h1><p class="lead">Navegacao atualizada a partir do codigo do checkout.</p><section><h2 id="secao-1">Referencia atual</h2><p><a href="projeto-application.html">Abrir o projeto Application completo</a> · <a href="classes.html">Abrir todas as classes</a></p><div class="table-wrap"><table><thead><tr><th scope="col">Tipo</th><th scope="col">Responsabilidade</th><th scope="col">Fonte</th></tr></thead><tbody><tr><td><a href="classes/application/icurrentuserservice.html"><code>ICurrentUserService</code></a></td><td>Contexto do usuario autenticado, centralizado. Substitui os helpers
+  GetProjectId() / TryGetProjectId()  reimplementados por controller.
+ Fonte: claims do JWT (identidade + projeto ativo + perfil) e memberships do
+ usuario (projetos acessiveis). Registrado como Scoped (por request).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/ICurrentUserService.cs</td></tr><tr><td><a href="classes/application/iactivityexecutionsync.html"><code>IActivityExecutionSync</code></a></td><td>Reflete o estado de uma execucao na denormalizacao  Activity.LastExecution* ,
+ carregando e persistindo a atividade. Para quem so tem a execucao em maos;
+ quem ja carregou o agregado usa  ActivityExecutionProjection.Apply  direto.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Activities/IActivityExecutionSync.cs</td></tr><tr><td><a href="classes/application/iactivityimpactsync.html"><code>IActivityImpactSync</code></a></td><td>Grava no cadastro da atividade os subprojetos que o AGENTE ARQUITETO declarou impactados
+ (RIC-227).
+ Quem decide o impacto e o Arquiteto, durante o fluxo: ele classifica a atividade em
+ backend, frontend ou fullstack e escolhe os repositorios. A atividade normalmente nasce
+ sem essa informacao, e ate aqui a decisao dele morria no texto da etapa — nao voltava
+ para o cadastro nem alcancava as etapas seguintes.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Activities/IActivityImpactSync.cs</td></tr><tr><td><a href="classes/application/iagentresolver.html"><code>IAgentResolver</code></a></td><td>Resolve um identificador logico de agente (vindo do hook Python no formato
+ snake_case com tier suffix, ex.: &quot;expert_developer_basic&quot;) para o
+ System.Guid do agente cadastrado na collection `agents`
+ (FK) + o nome canonico (PascalCase, ex.: &quot;ExpertDeveloper&quot;).
+ Resolucao tolerante:
+   1. Guid valido         -&gt; lookup por _id
+   2. Match exato por name -&gt; Guid + name canonico
+   3. Strip de tier suffix (_basic|_middle|_sdd_simple) + snake_to_pascal
+      -&gt; match case-insensitive por name
+ Quando nao resolve, retorna (null, input) — preserva o que o operador
+ passou para nao perder rastreabilidade.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Agents/IAgentResolver.cs</td></tr><tr><td><a href="classes/application/iapprovalservice.html"><code>IApprovalService</code></a></td><td>Servico unico de aprovacao (plan.md sec.12): ponto de convergencia dos gates STEP-level e
+ TOOL-level e dos adapters de CLI. RequestAsync aplica a policy e, quando escala
+ para humano, bloqueia ate a decisao ou o deadline. Fail-closed: timeout/erro sempre viram Deny.
+ As demais operacoes servem o controller HTTP local e a UI (decidir, listar pendentes, consultar).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Approval/IApprovalService.cs</td></tr><tr><td><a href="classes/application/iapprovalpolicy.html"><code>IApprovalPolicy</code></a></td><td>Policy deterministica: espelha as allow/deny lists das CLIs de forma centralizada. Retorna
+ EApprovalPolicyOutcome.Allow/EApprovalPolicyOutcome.Deny quando ha
+ regra, ou EApprovalPolicyOutcome.Ask para escalar ao gate humano.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Approval/IApprovalService.cs</td></tr><tr><td><a href="classes/application/iapprovalstore.html"><code>IApprovalStore</code></a></td><td>Persistencia das solicitacoes/decisoes (colecao  approval_requests ). A coordenacao do
+ waiter (rendezvous em memoria) fica no IApprovalWaiterRegistry; aqui so persiste,
+ para que uma pendente sobreviva a restart e possa ser re-hidratada na UI.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Approval/IApprovalService.cs</td></tr><tr><td><a href="classes/application/iapprovalwaiterregistry.html"><code>IApprovalWaiterRegistry</code></a></td><td>Rendezvous em memoria (process-global) entre quem AGUARDA (IApprovalService.RequestAsync)
+ e quem DECIDE (controller/UI via IApprovalService.SubmitDecisionAsync). O timeout do
+ waiter e atomico com a conclusao humana: quem vencer primeiro define a decisao (fail-closed).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Approval/IApprovalService.cs</td></tr><tr><td><a href="classes/application/iauditcontextresolver.html"><code>IAuditContextResolver</code></a></td><td>Completa o contexto HTTP de um evento de auditoria com o que exige leitura de banco: o
+ nome legivel do alvo (agente, usuario, projeto, workflow, atividade, execucao) e a ISSUE
+ de origem (chave + titulo) a partir da execucao ou da atividade citada pela chamada.
+Roda em toda chamada auditada, inclusive nos hook-events, que sao muito frequentes:
+ a implementacao usa cache em memoria de vida curta por entidade e nunca lanca — sem
+ resolucao, devolve o contexto como recebeu.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Audit/IAuditContextResolver.cs</td></tr><tr><td><a href="classes/application/iauditlogservice.html"><code>IAuditLogService</code></a></td><td>Servico para gravar entradas estruturadas no audit log.
+ Implementacao em Infrastructure deve capturar IP/User-Agent via
+ IHttpContextAccessor automaticamente.
+ Os handlers devem chamar RecordAsync APOS o efeito (commit/update),
+ para nao logar acoes que falharam antes de persistir.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Audit/IAuditLogService.cs</td></tr><tr><td><a href="classes/application/iauditrequestcontext.html"><code>IAuditRequestContext</code></a></td><td>Contexto de auditoria por requisicao HTTP (scoped). O middleware de captura
+ preenche request/response/status/erro e a elegibilidade; o
+  IAuditLogService  anexa esse payload ao evento de dominio gravado
+ durante a requisicao e marca que houve evento (para evitar duplicacao com o
+ evento http fallback). Em contextos sem HTTP (ex.: execucoes CLI de fundo),
+ os campos ficam vazios e sao ignorados.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Audit/IAuditRequestContext.cs</td></tr><tr><td><a href="classes/application/iaccountlockoutservice.html"><code>IAccountLockoutService</code></a></td><td>Servico de account lockout baseado em consultas ao audit log.
+ Politica: N falhas em janela X minutos -&gt; bloqueio por Y minutos.
+ Politica em 2 niveis (curto e longo) — configuravel via LockoutOptions.
+ Sem cache: cada CheckAsync executa 1 query indexada em audit_logs.
+ Refinamento futuro: cache em memoria com invalidacao por evento.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Auth/IAccountLockoutService.cs</td></tr><tr><td><a href="classes/application/igoogletokenvalidator.html"><code>IGoogleTokenValidator</code></a></td><td>Contrato IGoogleTokenValidator declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Auth. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Auth/IGoogleTokenValidator.cs</td></tr><tr><td><a href="classes/application/ijwttokenservice.html"><code>IJwtTokenService</code></a></td><td>Contrato IJwtTokenService declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Auth. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Auth/IJwtTokenService.cs</td></tr><tr><td><a href="classes/application/ipasswordhasher.html"><code>IPasswordHasher</code></a></td><td>Contrato IPasswordHasher declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Auth. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Auth/IPasswordHasher.cs</td></tr><tr><td><a href="classes/application/ipasswordpolicy.html"><code>IPasswordPolicy</code></a></td><td>Politica de senha configuravel. Aplicada em ChangePassword,
+ AdminResetPassword e CreateUser.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Auth/IPasswordPolicy.cs</td></tr><tr><td><a href="classes/application/isessiontokenissuer.html"><code>ISessionTokenIssuer</code></a></td><td>Emite a identidade da sessao que o processo filho (CLI e, por heranca, o  ma-hooks )
+ recebe no ambiente — nunca em arquivo (RIC-260).
+Substitui  ~/.peoplebudget/sessions/{userId}.env , que gravava Bearer JWT em
+ texto claro. A premissa da RIC-136 que autorizava o arquivo (&quot;a aplicacao roda na maquina
+ do proprio usuario, a protecao e a permissao do arquivo&quot;) vale no desktop de uma pessoa e
+ e falsa em VPS multiusuario, que e o destino do produto.
+O token e emitido  por spawn , com vida curta, e nao e o mesmo que o navegador
+ usa: cada processo recebe uma credencial propria, escopada ao par usuario/projeto daquela
+ execucao. Vazar o ambiente de um processo nao entrega a sessao do Portal.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Auth/ISessionTokenIssuer.cs</td></tr><tr><td><a href="classes/application/bootstraprendercontext.html"><code>BootstrapRenderContext</code></a></td><td>Catalogo de UM projeto que entra no PROJECT.md: o projeto, os workflows, os agentes
+ e os servidores MCP que ele enxerga (proprios + compartilhados), ja filtrados por ativo.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Bootstrap/IBootstrapDocumentRenderer.cs</td></tr><tr><td><a href="classes/application/bootstraprenderstamp.html"><code>BootstrapRenderStamp</code></a></td><td>Carimbo da renderizacao: versao, data e autor. Sao os marcadores VOLATEIS — mudam a
+ cada versao sem que o catalogo tenha mudado — e por isso ficam fora da comparacao que decide
+ se ha versao nova (ver  BootstrapDocument.CoreHash ).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Bootstrap/IBootstrapDocumentRenderer.cs</td></tr><tr><td><a href="classes/application/ibootstrapdocumentrenderer.html"><code>IBootstrapDocumentRenderer</code></a></td><td>Resolve os marcadores do modelo de bootstrap. Funcao PURA: recebe o texto, o catalogo e o
+ carimbo e devolve o arquivo final — sem banco, sem disco — para ser testavel e para o
+ servico decidir a versao ANTES de gravar (o numero entra no proprio texto).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Bootstrap/IBootstrapDocumentRenderer.cs</td></tr><tr><td><a href="classes/application/ibootstrapdocumentservice.html"><code>IBootstrapDocumentService</code></a></td><td>Ciclo de vida dos arquivos de bootstrap por projeto (RIC-280): o  AGENTS.md  generico da
+ raiz e o  .ai/&lt;slug&gt;/PROJECT.md  do projeto. Renderizar a partir do catalogo,
+ versionar no banco, avisar no sino quem esta com algum arquivo local defasado e apagar o aviso
+ quando a pessoa sincroniza. NENHUM metodo escreve em disco.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Bootstrap/IBootstrapDocumentService.cs</td></tr><tr><td><a href="classes/application/ibootstraplocalfile.html"><code>IBootstrapLocalFile</code></a></td><td>Leitura do arquivo de bootstrap materializado na raiz do repositorio que a API enxerga
+ (RIC-280). So LE: quem escreve e a Sincronizacao do Ambiente, por acao do usuario.
+Porta separada porque a Application nao conhece disco nem a raiz do repositorio
+ ( IRepoRootResolver  vive na Infrastructure). O servico de bootstrap so precisa
+ responder &quot;o hash do arquivo local e o mesmo do banco?&quot;.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Bootstrap/IBootstrapLocalFile.cs</td></tr><tr><td><a href="classes/application/iprojectcapabilityprofileresolver.html"><code>IProjectCapabilityProfileResolver</code></a></td><td>Perfil de capacidades do PROJETO (RIC-281):  project:&lt;slug&gt; ,  tracker:&lt;provedor&gt;
+ e  repository:&lt;provedor&gt;  declarados no cadastro do projeto. E contra este perfil que
+ o  Requires  de uma skill decide se ela cabe no projeto — o mesmo criterio para o sync,
+ para os harnesses e para o prompt do agente.
+Difere do perfil do usuario (IUserCapabilityProfileResolver) por nao
+ carregar  harness: , que e da pessoa, nao do produto. Falha de resolucao degrada para
+ UserCapabilityProfile.Empty (so itens universais), nunca derruba o chamador.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Capabilities/IProjectCapabilityProfileResolver.cs</td></tr><tr><td><a href="classes/application/iusercapabilityprofileresolver.html"><code>IUserCapabilityProfileResolver</code></a></td><td>Resolve o perfil de capacidades do usuario em um projeto (RIC-201) a
+ partir do BANCO: tracker e repositorio configurados em Configuracao pessoal,
+ projeto ativo e harnesses de CLI liberados. Usado pelo sincronizador e, na
+ RIC-202, pelo runtime — sempre uma unica resolucao por execucao.
+ Falha de resolucao NAO deve derrubar o chamador: a implementacao degrada para
+ UserCapabilityProfile.Empty (apenas itens universais).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Capabilities/IUserCapabilityProfileResolver.cs</td></tr><tr><td><a href="classes/application/icatalogreader.html"><code>ICatalogReader</code></a></td><td>Reader read-only para as collections de catalogo (`execution_statuses`)
+ seedadas via migration. Application define o contrato; Infrastructure
+ implementa direto via IMongoDatabase (sem aggregate).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Catalogs/ICatalogReader.cs</td></tr><tr><td><a href="classes/application/iactivityworkspacecleaner.html"><code>IActivityWorkspaceCleaner</code></a></td><td>RIC-179: remocao das raizes projetadas (.ai/ e data/) do CWD de um subprojeto,
+ apos os 3 gates da Activity liberarem a limpeza. E o unico residuo do antigo
+ IActivityProjector - a projecao em si virou run OnActivity do motor.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/CatalogSync/IActivityWorkspaceCleaner.cs</td></tr><tr><td><a href="classes/application/icatalogsyncservice.html"><code>ICatalogSyncService</code></a></td><td>Sincronizador de catalogos .ai/ &lt;-&gt; DB (RIC-63/RIC-176/RIC-179). Status barato
+ (cacheado) para a abertura do portal e execucao three-way por escopo
+ (usuario, projeto), com direcao opcionalmente restrita e run OnActivity
+ opcional (projecao por atividade no CWD do subprojeto).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/CatalogSync/ICatalogSyncService.cs</td></tr><tr><td><a href="classes/application/icliconversationstore.html"><code>ICliConversationStore</code></a></td><td>Memoria das conversas de CLI de uma EXECUCAO (RIC-66). Guarda, por tag de sessao e
+ ferramenta, o id da conversa aberta e quais blocos do prompt aquela conversa ja recebeu.
+Sem isto cada step e um spawn one-shot: o prompt inteiro — conhecimento recuperado,
+ indice do repositorio, texto da issue — e re-renderizado e recobrado a cada passo, embora
+ nada disso mude dentro de uma mesma execucao. Com a conversa viva, o step seguinte manda
+ so o que e novo e a ferramenta recupera o resto do proprio historico.
+A sessao e estado LOCAL e volatil da ferramenta: expira, o store dela pode ser limpo
+ e a maquina pode ser outra. Por isso Forget existe — retomada que falha nao
+ pode matar o step, so voltar ao prompt completo.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliConversationStore.cs</td></tr><tr><td><a href="classes/application/icliexecutablepathstore.html"><code>ICliExecutablePathStore</code></a></td><td>Cache em memoria dos caminhos de ferramentas resolvidos POR USUARIO, consultado de forma
+ sincrona pelo launcher de CLI ( CliSessionManager ) antes do PATH. E escrito pela
+ descoberta pos-login (write-through) e hidratado no startup a partir da collection
+  users  — necessario porque o  CliSessionManager  e singleton e nao pode injetar
+ o repositorio (scoped). Chave = userId; valor = mapa ferramenta -&gt; caminho absoluto (RIC-156).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliExecutablePathStore.cs</td></tr><tr><td><a href="classes/application/icliexecutableresolver.html"><code>ICliExecutableResolver</code></a></td><td>RESOLVEDOR UNICO de executaveis de CLI do orquestrador (RIC-135/RIC-156/RIC-174). Todo
+ componente que precisa saber &quot;onde esta o binario desta ferramenta&quot; — launcher de PTY,
+ probe de prontidao, smoke test, descoberta de caminhos — passa por aqui. Nao existe outra
+ varredura de PATH no sistema.
+ Precedencia , do mais especifico para o mais generico:
+    caminho cadastrado para o usuario da sessao (ECliExecutableSource.User);
+    override de maquina em  Cli:Executables  (ECliExecutableSource.Configured);
+    varredura do PATH aumentado (ECliExecutableSource.Path).
+Em todas as origens o candidato passa pela lista fechada de binarios do
+ CliToolCatalog: para as 4 CLIs de LLM so  claude.exe ,  copilot.cmd ,
+  codex.cmd ,  gemini.exe  e  gemini.cmd  sao aceitos. Um homonimo instalado
+ por outro produto (ex.: o  copilot.bat  da extensao do VS Code) nunca e escolhido,
+ independentemente da ordem do PATH.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliExecutableResolver.cs</td></tr><tr><td><a href="classes/application/iclimodelcatalogwarmup.html"><code>ICliModelCatalogWarmUp</code></a></td><td>Aquece o ICliModelValidationCache com os pares (CLI, modelo) que a
+ execucao de fato usa. Roda no start do worker, UMA vez, fora do caminho de qualquer
+ disparo.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliModelCatalogWarmUp.cs</td></tr><tr><td><a href="classes/application/iclimodelprobe.html"><code>ICliModelProbe</code></a></td><td>Responde &quot;esta CLI aceita este modelo?&quot; — a pergunta que o catalogo do banco NAO
+ responde. Em 11/08 e 19/08 de 2026 oito execucoes morreram com
+  Model &quot;gpt-5-mini&quot; from --model flag is not available  tendo esse mesmo modelo
+ cadastrado e marcado como padrao em  llm_providers : quem decide o que vale e a
+ ferramenta, nao o cadastro.
+Abstracao IRMA de ICliReadinessProbe, nao um metodo dela, porque as
+ duas perguntas tem naturezas diferentes: prontidao e por CLI, barata e consultada a cada
+ carga da tela de providers; validade de modelo e por par (CLI, modelo), CARA — gasta um
+ turno da ferramenta — e por isso vive atras de cache (ICliModelValidationCache)
+ e e sondada uma unica vez por processo.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliModelProbe.cs</td></tr><tr><td><a href="classes/application/iclimodelvalidationcache.html"><code>ICliModelValidationCache</code></a></td><td>Memoria de processo dos vereditos de ICliModelProbe, chaveada por
+ (cliTool, modelo). SINGLETON de proposito: a sondagem custa um turno da CLI e os
+ consumidores vivem em escopos por execucao — cache por escopo sondaria de novo a cada
+ disparo.
+ Trade-off aceito:  com o worker de pe, mudanca no catalogo de modelos NAO e
+ repercutida — o par novo simplesmente nao esta no cache (o preflight le
+ TryGet, nao acha, e deixa passar) e um par corrigido continua com o
+ veredito antigo ate reiniciar o worker.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliModelValidationCache.cs</td></tr><tr><td><a href="classes/application/iclipathdiscoveryservice.html"><code>ICliPathDiscoveryService</code></a></td><td>Descobre o caminho absoluto lancavel de cada ferramenta de CLI/runtime nesta maquina,
+ executando  where &lt;binario&gt;  e filtrando o candidato lancavel (no Windows, ignora
+ o script homonimo sem extensao e o  .ps1 , preferindo  .exe &gt; .cmd &gt; .bat ). A lista
+ de ferramentas vem do catalogo  prerequisites . Nao persiste nada (RIC-156).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliPathDiscoveryService.cs</td></tr><tr><td><a href="classes/application/iclireadinessprobe.html"><code>ICliReadinessProbe</code></a></td><td>Verifica se uma CLI esta instalada e autenticada na maquina onde o backend
+ roda. NAO existe um comando unico: cada CLI expoe (ou nao) status de forma
+ diferente — claude e codex tem subcomando; copilot e gemini exigem
+ heuristica de env/arquivo de credencial.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliReadinessProbe.cs</td></tr><tr><td><a href="classes/application/iclisessionmanager.html"><code>ICliSessionManager</code></a></td><td>Gerenciador de sessoes de CLI piloto-pelo-Portal. O Hub SignalR publica
+ eventos OnOutput/OnExit e roteia mensagens de input dos clientes para o
+ stdin do processo correspondente.
+ Backing atual: PTY real (Porta.Pty / ConPTY no Windows, forkpty em Unix).
+ Os CLIs enxergam um terminal de verdade — preservam cores, prompts
+ interativos e nao caem em modo &quot;no TTY&quot;.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliSessionManager.cs</td></tr><tr><td><a href="classes/application/iclisessionuserresolver.html"><code>ICliSessionUserResolver</code></a></td><td>Descobre de QUEM e a sessao que a CLI prestes a ser spawnada deve usar (RIC-136).
+ Existe porque o processo filho — CLI do provider e, dentro dela, o  ma-hooks  —
+ precisa agir com a identidade do dono da execucao, e nao adivinhar. O backend sabe
+ essa resposta; o hook, sozinho, nao saberia.
+ Deliberadamente ambiente (nao parametro):  ICliSessionManager.Start  e
+  RunToCompletionAsync  tem varios chamadores — MAF, refinador de spec, Q&amp;A de
+ conhecimento — e nenhum deles tem relacao com identidade. Passar o usuario por
+ parametro contaminaria toda essa cadeia.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliSessionUserResolver.cs</td></tr><tr><td><a href="classes/application/iclitoolresolver.html"><code>ICliToolResolver</code></a></td><td>Resolve o nome da tool CLI (claude/codex/gemini/copilot) a partir do Id do
+ provider cadastrado. O  Id e o contrato  entre as camadas (API, SignalR,
+ frontend); o nome da tool e detalhe interno do runtime CLI. Evita que texto
+ de provider atravesse fronteira e quebre por divergencia de nome
+ (ex.: provider &quot;anthropic&quot; x tool &quot;claude&quot;).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ICliToolResolver.cs</td></tr><tr><td><a href="classes/application/illmproviderclistatusservice.html"><code>ILlmProviderCliStatusService</code></a></td><td>Status das CLIs dos provedores LLM para a tela &quot;Provedores LLM&quot; (Configuracao
+ Pessoal). Diferente da prontidao ao vivo ( ILlmProviderReadinessService ,
+ que sonda a cada chamada e alimenta o gate de execucao/preflight), este servico
+ CARREGA do banco ( users.projects[].llmProviders[] ) e so sonda a CLI na
+ 1a vez (snapshot vazio) ou quando o usuario re-testa/reautentica no slider —
+ eliminando o probe a cada abertura da tela.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ILlmProviderCliStatusService.cs</td></tr><tr><td><a href="classes/application/illmproviderreadinessservice.html"><code>ILlmProviderReadinessService</code></a></td><td>Prontidao de providers para o usuario atual — dois metodos independentes:
+ API Key (token cifrado do usuario) e Sessao CLI (instalada + autenticada no
+ host). Fonte unica da regra: usado tanto pela UI (habilitar so o que da pra
+ usar) quanto pela barreira de preflight no disparo.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/ILlmProviderReadinessService.cs</td></tr><tr><td><a href="classes/application/iuserclipathservice.html"><code>IUserCliPathService</code></a></td><td>Leitura e escrita dos caminhos de ferramentas de UM usuario, roteando cada chave para a
+ sua residencia: CLIs de LLM em  projects[].llmProviders[].resolvedPath , ferramentas
+ de ambiente em  resolvedToolPaths . Concentra tambem a VALIDACAO do binario
+ (CliToolCatalog) e a atualizacao do cache lido pelo resolvedor, para que
+ nenhum handler precise repetir essas tres coisas.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/IUserCliPathService.cs</td></tr><tr><td><a href="classes/application/iuserllmgrants.html"><code>IUserLlmGrants</code></a></td><td>Fonte unica das LLMs LIBERADAS a um usuario. A concessao vive em
+  users.projects[].llmProviders[]  e e escrita pelo admin na tela de Usuarios
+ (RIC-149) ou pelo proprio usuario em Configuracao pessoal — NUNCA por um probe ou por uma
+ varredura de maquina.
+Existe porque a regra estava replicada e furada: a tela de Provedores criava o
+ vinculo sozinha ao sondar, e a descoberta de caminhos sondava as 4 CLIs para qualquer
+ usuario. Quem precisa saber &quot;quais LLMs esta pessoa pode usar&quot; pergunta aqui.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Cli/IUserLlmGrants.cs</td></tr><tr><td><a href="classes/application/iorchestratordatabasereadservice.html"><code>IOrchestratorDatabaseReadService</code></a></td><td>Contrato IOrchestratorDatabaseReadService declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Data. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Data/IOrchestratorDatabaseReadService.cs</td></tr><tr><td><a href="classes/application/iproductdatabaseenvironments.html"><code>IProductDatabaseEnvironments</code></a></td><td>Acesso ao banco do produto de um ambiente do projeto, com a credencial cadastrada pelo admin.
+ A credencial e decifrada so aqui dentro, no ponto de uso, e nunca sai.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Data/IProductDatabaseEnvironments.cs</td></tr><tr><td><a href="classes/application/productdatabasesession.html"><code>ProductDatabaseSession</code></a></td><td>Leitura aberta num ambiente.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Data/IProductDatabaseEnvironments.cs</td></tr><tr><td><a href="classes/application/productdatabaseconnectiontest.html"><code>ProductDatabaseConnectionTest</code></a></td><td>Resultado do teste de conexao de um ambiente.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Data/IProductDatabaseEnvironments.cs</td></tr><tr><td><a href="classes/application/iproductdatabasereadservice.html"><code>IProductDatabaseReadService</code></a></td><td>Leitura read-only da base do PRODUTO (tenant do HR PeopleBudget), separada da
+ leitura do banco do orquestrador (IOrchestratorDatabaseReadService).
+ Sao servicos distintos de proposito: escopos diferentes, listas de permissao
+ diferentes e riscos diferentes. O cluster Atlas de desenvolvimento hospeda 27
+ databases de tenants — sem uma lista fechada, uma tool de banco no chat leria
+ dado de outro cliente.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Data/IProductDatabaseReadService.cs</td></tr><tr><td><a href="classes/application/idbscriptservice.html"><code>IDbScriptService</code></a></td><td>Cadastro e execucao de scripts de banco. Usado pelo Portal e pelas tools
+  db_script_* ; as regras (acesso, ambiente, dry-run antes de gravar) moram aqui.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/DbScripts/IDbScriptService.cs</td></tr><tr><td><a href="classes/application/idbscriptrunqueue.html"><code>IDbScriptRunQueue</code></a></td><td>Fila das execucoes: o servico enfileira, o runner em background consome.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/DbScripts/IDbScriptService.cs</td></tr><tr><td><a href="classes/application/idbscriptexecutor.html"><code>IDbScriptExecutor</code></a></td><td>Executa uma execucao ja gravada em fila. Chamado pelo runner em background.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/DbScripts/IDbScriptService.cs</td></tr><tr><td><a href="classes/application/idbscriptrunnotifier.html"><code>IDbScriptRunNotifier</code></a></td><td>Publica o andamento da execucao em tempo real (SignalR na API; no-op fora dela).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/DbScripts/IDbScriptService.cs</td></tr><tr><td><a href="classes/application/idbscriptstore.html"><code>IDbScriptStore</code></a></td><td>Persistencia de scripts, versoes e execucoes ( db_scripts ,
+  db_script_versions ,  db_script_runs ).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/DbScripts/IDbScriptStore.cs</td></tr><tr><td><a href="classes/application/iaccountemailservice.html"><code>IAccountEmailService</code></a></td><td>E-mails do ciclo de conta (ativacao / primeiro acesso). Renderiza o
+ template e delega o envio ao IEmailSender. Implementado na Infra.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Email/IAccountEmailService.cs</td></tr><tr><td><a href="classes/application/iemailqueue.html"><code>IEmailQueue</code></a></td><td>Fila de saida de e-mails. O produtor (renderizacao, na request) enfileira
+ a mensagem ja pronta; um consumidor em background entrega via IEmailSender
+ com retry. Desacopla a request do transporte: a resposta nao espera o SMTP e uma
+ falha do provedor nao derruba a requisicao. Implementada na Infra.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Email/IEmailQueue.cs</td></tr><tr><td><a href="classes/application/iemailsender.html"><code>IEmailSender</code></a></td><td>Envio de e-mail transacional (SMTP). Implementado na Infra.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Email/IEmailSender.cs</td></tr><tr><td><a href="classes/application/ienvironmentsyncservice.html"><code>IEnvironmentSyncService</code></a></td><td>Sincronizacao do Ambiente (RIC-197): projeta o conhecimento do banco
+ para os arquivos do disco, por usuario+projeto, gerando APENAS o que o usuario
+ tem liberado. Direcao unica banco -&gt; disco; diffs por contentHash.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/EnvironmentSync/IEnvironmentSyncService.cs</td></tr><tr><td><a href="classes/application/idomaineventdispatcher.html"><code>IDomainEventDispatcher</code></a></td><td>Publica os eventos acumulados num aggregate e limpa a lista.
+Ate a RIC-257 os eventos eram adicionados por  AddDomainEvent  e nunca
+ lidos por ninguem: entravam na colecao do AggregateRoot{TId} e eram
+ descartados no fim do request. Esta porta e o consumidor que faltava.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Events/IDomainEventDispatcher.cs</td></tr><tr><td><a href="classes/application/iactivitycontextresolver.html"><code>IActivityContextResolver</code></a></td><td>Contrato IActivityContextResolver declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Execution. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/IActivityContextResolver.cs</td></tr><tr><td><a href="classes/application/iagentworkspaceenvelope.html"><code>IAgentWorkspaceEnvelope</code></a></td><td>Monta, na raiz do workspace da execucao, o ENVELOPE que o agente enxerga no disco:
+ apenas as skills atribuidas a ele.
+Existe por causa da Frente 7 (RIC-227). O cwd de um passo deixou de cair no
+ repositorio do orquestrador — la o agente encontrava, junto das skills legitimas, o
+ AGENTS.md e as skills  workflow-* , e concluia que conduzir o fluxo inteiro fazia
+ parte do papel. Mas o workspace neutro nasce vazio, e um Product Owner sem
+  jira-connector  nao consegue ler a issue na fonte. O envelope resolve os dois
+ lados: o agente encontra o que precisa e nao encontra o manual de como ser o
+ orquestrador.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/IAgentWorkspaceEnvelope.cs</td></tr><tr><td><a href="classes/application/igitbranchworkspacematerializer.html"><code>IGitBranchWorkspaceMaterializer</code></a></td><td>Contrato IGitBranchWorkspaceMaterializer declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Execution. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/IGitBranchWorkspaceMaterializer.cs</td></tr><tr><td><a href="classes/application/illmkeyresolver.html"><code>ILlmKeyResolver</code></a></td><td>Contrato ILlmKeyResolver declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Execution. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/ILlmKeyResolver.cs</td></tr><tr><td><a href="classes/application/irefinementreadinessprobe.html"><code>IRefinementReadinessProbe</code></a></td><td>Responde se o refinamento tecnico da atividade ja existe e se e bom o bastante para o
+ step seguinte apenas validar, em vez de produzir tudo de novo (RIC-233).
+A pergunta e respondida em CODIGO, antes de a CLI ser invocada: a nota de aderencia
+ ja esta gravada no step anterior e a existencia do pacote e leitura de disco. Delegar isso
+ ao agente custaria uma volta de loop — e uma volta custa mais do que carregar a secao
+ inteira do prompt em todas as voltas, porque o prompt vai cacheado e a volta nao.
+Motivo de existir: na execucao de 09/08/2026 o SystemsArchitect gastou 57 voltas e
+ 5,18 milhoes de tokens reescrevendo um refinamento que o proprio prompt informava estar
+ publicado com 100% de entendimento e zero pendencias.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/IRefinementReadinessProbe.cs</td></tr><tr><td><a href="classes/application/irepositorybuildrunner.html"><code>IRepositoryBuildRunner</code></a></td><td>Contrato IRepositoryBuildRunner declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Execution. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/IRepositoryBuildRunner.cs</td></tr><tr><td><a href="classes/application/irepositorycontextprovider.html"><code>IRepositoryContextProvider</code></a></td><td>Contrato IRepositoryContextProvider declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Execution. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/IRepositoryContextProvider.cs</td></tr><tr><td><a href="classes/application/irepositoryimplementationrunner.html"><code>IRepositoryImplementationRunner</code></a></td><td>Contrato IRepositoryImplementationRunner declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Execution. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/IRepositoryImplementationRunner.cs</td></tr><tr><td><a href="classes/application/irepositorytestrunner.html"><code>IRepositoryTestRunner</code></a></td><td>Contrato IRepositoryTestRunner declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Execution. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/IRepositoryTestRunner.cs</td></tr><tr><td><a href="classes/application/istepworkspaceresolver.html"><code>IStepWorkspaceResolver</code></a></td><td>Ajusta o workspace da EXECUCAO para o repositorio do RAMO que o step atende (RIC-234).
+Uma execucao tem um ExecutionWorkspaceInfo so, com um
+  RepositoryPath . Numa atividade fullstack o fan-out abre dois ramos e ambos herdavam
+ esse mesmo caminho — resolvido para o PRIMEIRO subprojeto da lista.
+Medido em 09/08/2026: o prompt do  FrontendSpecialist  trouxe
+  RepositoryPath  do `hr-peoplebudget-management`,  REPOSITORY INDEX  com 24
+ arquivos `.cs` e zero `.ts`/`.html`, e  RELEVANT KNOWLEDGE  sobre `Startup.cs` e
+ `MediatorModule` — para o agente que ia editar `jobs.component.html`. Ele gastou 29 comandos
+ apontando para fora do diretorio onde o orquestrador o colocou.
+Corrigir aqui conserta tres coisas de uma vez: o caminho, o indice do repositorio e a
+ busca do RAG derivam todos do  RepositoryPath .</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/IStepWorkspaceResolver.cs</td></tr><tr><td><a href="classes/application/iworkspaceresolver.html"><code>IWorkspaceResolver</code></a></td><td>Contrato IWorkspaceResolver declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Execution. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Execution/IWorkspaceResolver.cs</td></tr><tr><td><a href="classes/application/icallerjiratrackercredentials.html"><code>ICallerJiraTrackerCredentials</code></a></td><td>Credencial PESSOAL de Jira do usuario logado (RIC-196): a mesma
+ fonte do teste de conexao e dos refinamentos (users.projects[].settings.
+ tracker, PAT cifrado). Null quando nao ha usuario na chamada ou o usuario
+ nao cadastrou tracker Jira — o consumidor cai no fallback (registro MCP
+ jira -&gt; config -&gt; env). Opcional por design: hosts sem usuario (pb-mcp
+ standalone) simplesmente nao registram a implementacao.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/ICallerJiraTrackerCredentials.cs</td></tr><tr><td><a href="classes/application/iconnectiontester.html"><code>IConnectionTester</code></a></td><td>Faz um handshake leve e autenticado com o tracker/repositorio para
+ validar as credenciais informadas no wizard (RIC-17). Best-effort: nunca
+ lanca por credencial invalida — retorna TestConnectionResult.Ok=false.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IConnectionTester.cs</td></tr><tr><td><a href="classes/application/edeliverytrackeroutcome.html"><code>EDeliveryTrackerOutcome</code></a></td><td>Desfecho do comentario de entrega no tracker.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IDeliveryTrackerPublisher.cs</td></tr><tr><td><a href="classes/application/deliverytrackerpublication.html"><code>DeliveryTrackerPublication</code></a></td><td>Resultado do comentario de entrega.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IDeliveryTrackerPublisher.cs</td></tr><tr><td><a href="classes/application/ideliverytrackerpublisher.html"><code>IDeliveryTrackerPublisher</code></a></td><td>Comentario de entrega na ISSUE ao fim do workflow conduzido pelo Portal (MAF): resumo e o link de
+ cada PR que os implementadores emitiram no campo estruturado  prs . Deterministico e
+ idempotente: nao comenta quando a ISSUE ja cita todos os PRs e, em reexecucao, atualiza o proprio
+ comentario em vez de criar outro. A credencial e a do dono da execucao, lida do banco.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IDeliveryTrackerPublisher.cs</td></tr><tr><td><a href="classes/application/iintegrationcredentialprovider.html"><code>IIntegrationCredentialProvider</code></a></td><td>PONTO UNICO de resolucao de credencial de integracao (Jira, Azure DevOps, GitHub, ...).
+Regra que este contrato existe para tornar impossivel de burlar: credencial de
+ integracao e SEMPRE do usuario e SEMPRE vem do banco ( users.projects[].settings ).
+ Nao ha credencial compartilhada por catalogo, nao ha leitura de  appsettings  e nao ha
+ leitura de variavel de ambiente da maquina. Quem precisa de credencial pergunta aqui.
+Antes disto, cada consumidor resolvia por conta propria — e com precedencias
+ diferentes: o servico de Jira do MCP caia na chave compartilhada do registro
+  mcp_servers  quando nao achava a pessoal, enquanto a fabrica de cliente do Spec
+ Assistant so olhava a pessoal. A mesma pergunta tinha duas respostas dependendo de quem
+ perguntava, e uma delas usava a credencial de outra pessoa.
+A credencial resolvida e usada no proprio orquestrador (tools nativas e gateway MCP) e
+ nunca vai para um processo filho como variavel de ambiente.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IIntegrationCredentialProvider.cs</td></tr><tr><td><a href="classes/application/ijiraissuereader.html"><code>IJiraIssueReader</code></a></td><td>Contrato IJiraIssueReader declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Integrations. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IJiraIssueReader.cs</td></tr><tr><td><a href="classes/application/ijiraissueservice.html"><code>IJiraIssueService</code></a></td><td>Integracao com o Jira Server/DC (REST v2). GetIssueAsync alimenta o
+ autopreenchimento de Nova Atividade no Portal; as demais operacoes sao expostas pelo MCP
+ proprio de Jira (RIC-190) e substituem o acesso REST que as skills faziam com
+  JIRA_HOST / JIRA_API_TOKEN  do ambiente. A credencial e sempre a do usuario no
+ banco.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IJiraIssueService.cs</td></tr><tr><td><a href="classes/application/ijiraissuewriter.html"><code>IJiraIssueWriter</code></a></td><td>Escrita no Jira com o tracker configurado do usuario (mesma credencial do
+ IJiraIssueReader). Publicacao do Spec Assistant: descricao SEMPRE via PUT
+ (nunca appenda); documentos do refinamento tecnico viram COMENTARIOS
+ (limite de 32.767 chars da descricao), atualizados in-place por id.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IJiraIssueWriter.cs</td></tr><tr><td><a href="classes/application/ijirasprintreader.html"><code>IJiraSprintReader</code></a></td><td>Le o board do Jira do usuario para alimentar o Painel Jira. Leitura ao vivo:
+ nao ha espelho no Mongo, entao a credencial e o estado do Jira sao parte do
+ contrato de erro.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IJiraSprintReader.cs</td></tr><tr><td><a href="classes/application/pullrequestsummary.html"><code>PullRequestSummary</code></a></td><td>Pull Request encontrado no provedor.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IPullRequestLookup.cs</td></tr><tr><td><a href="classes/application/pullrequestlookuprequest.html"><code>PullRequestLookupRequest</code></a></td><td>Pergunta ao provedor: PRs de uma branch de origem num repositorio.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IPullRequestLookup.cs</td></tr><tr><td><a href="classes/application/pullrequestlookupresult.html"><code>PullRequestLookupResult</code></a></td><td>Resposta do provedor: os PRs, ou o motivo de nao conseguir consultar.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IPullRequestLookup.cs</td></tr><tr><td><a href="classes/application/ipullrequestlookup.html"><code>IPullRequestLookup</code></a></td><td>Consulta de Pull Requests por branch de origem no provedor de repositorio, usada pelo gate de
+ entrega do harness (o hook nao le PAT: pergunta a API, que usa a credencial do usuario).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/IPullRequestLookup.cs</td></tr><tr><td><a href="classes/application/isprintpanelsettingsprovider.html"><code>ISprintPanelSettingsProvider</code></a></td><td>Le a configuracao do painel para um projeto.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Integrations/ISprintPanelSettingsProvider.cs</td></tr><tr><td><a href="classes/application/iconfigprojector.html"><code>IConfigProjector</code></a></td><td>Projeta o  .ai/&lt;slug&gt;/config.json  MINIMO a partir do banco (RIC-148): so o
+ que roda antes da API (ma-hooks/bootstrap) —  projects.path  (dos subprojetos)
+ e  workflows.{path,catalog}  (dos workflows). Integrations, azureDevOps,
+ prTemplates e trigger ficam DB-only (nao projetados). Direcao one-way DB -&gt; arquivo:
+ o arquivo e apenas um cache do bootstrap.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Materialization/IConfigProjector.cs</td></tr><tr><td><a href="classes/application/iharnesstokenfile.html"><code>IHarnessTokenFile</code></a></td><td>Grava e apaga o token do harness na secao  Authentication  do
+  .ai/&lt;slug&gt;/config.json  do projeto, neste repositorio (RIC-277).
+Escrito na hora em que a pessoa gera ou revoga, sem esperar a Sincronizacao do
+ Ambiente: com o bypass de desenvolvimento ligado, a sincronizacao roda como o usuario
+ ficticio e nao saberia de quem e o token.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Materialization/IHarnessTokenFile.cs</td></tr><tr><td><a href="classes/application/imcpclient.html"><code>IMCPClient</code></a></td><td>Contrato IMCPClient declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Mcp. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Mcp/IMCPClient.cs</td></tr><tr><td><a href="classes/application/imcpcontextcollector.html"><code>IMcpContextCollector</code></a></td><td>Estagio de coleta de contexto MCP do prompt (RIC-61 I4): anuncia as tools
+ MCP das skills do agente e auto-invoca as read-only para injetar contexto
+ ANTES da execucao do agente. Extraido do PromptBuilder — e um estagio de
+ contexto, nao um canal de tools (tools de agente vivem no AgentMcpToolCatalog).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Mcp/IMcpContextCollector.cs</td></tr><tr><td><a href="classes/application/mcpcredential.html"><code>McpCredential</code></a></td><td>Credencial pronta para um servidor MCP.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Mcp/IMcpCredentialResolver.cs</td></tr><tr><td><a href="classes/application/mcpcredentialresolution.html"><code>McpCredentialResolution</code></a></td><td>Resultado da resolucao: a credencial, ou o motivo de nao haver uma.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Mcp/IMcpCredentialResolver.cs</td></tr><tr><td><a href="classes/application/imcpcredentialresolver.html"><code>IMcpCredentialResolver</code></a></td><td>Ponto unico que decide qual credencial um servidor MCP recebe. A fonte e sempre o banco: o token
+ que o usuario cadastrou para o MCP em Configuracao pessoal &gt; MCPs ou, sem ele, a credencial da
+ integracao declarada como fallback no catalogo (ex.: o PAT do repositorio para o
+  azure-devops ). Variavel de ambiente da maquina nunca entra.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Mcp/IMcpCredentialResolver.cs</td></tr><tr><td><a href="classes/application/imcpgatewayservice.html"><code>IMcpGatewayService</code></a></td><td>Gateway MCP (RIC-190 fase 2): agrega os servidores ATIVOS do catalogo
+ mcp_servers num unico endpoint MCP da API. As tools sao anunciadas como
+  {servidor}__{tool}  e a invocacao roteia pelo pipeline padrao
+ (IMCPClient), preservando politica, credencial por usuario e
+ telemetria. Consumidores externos (VS Code, Claude Code, Codex) precisam de
+ UMA entrada estatica de configuracao apontando para o endpoint.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Mcp/IMcpGatewayService.cs</td></tr><tr><td><a href="classes/application/imcptooldiscovery.html"><code>IMcpToolDiscovery</code></a></td><td>Handshake de discovery com um servidor MCP (`tools/list`). Usado na ativacao
+ pelo Portal para reconciliar o cadastro de tools com o que o servidor anuncia.
+ Implementacao na Infrastructure (via MCPClientFactory); falha de comunicacao
+ retorna lista vazia, nunca excecao — a ativacao nao pode ser bloqueada.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Mcp/IMcpToolDiscovery.cs</td></tr><tr><td><a href="classes/application/imcptransportclient.html"><code>IMcpTransportClient</code></a></td><td>Contrato de transporte MCP (stdio, streamable HTTP). Cada implementacao fala
+ JSON-RPC com um servidor; a chave de API efetiva chega resolvida pelo chamador
+ (credencial do usuario ou a compartilhada do servidor) — o cliente de
+ transporte nao le  McpServer.ApiKey  diretamente.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Mcp/IMcpTransportClient.cs</td></tr><tr><td><a href="classes/application/inativemcptoolhost.html"><code>INativeMcpToolHost</code></a></td><td>Tools do proprio orquestrador atendidas DENTRO da API (RIC-205), sem processo filho.
+ O gateway  /mcp  e o unico endpoint, e para o servidor proprio ele resolve em
+ processo — some do caminho critico o executavel publicado a mao, que e gitignored e
+ apodrece em silencio (a RIC-180 custou dias por causa disso). Servidores MCP de
+ terceiros seguem pelo pool/transporte normal.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Mcp/INativeMcpToolHost.cs</td></tr><tr><td><a href="classes/application/imongoreviewservice.html"><code>IMongoReviewService</code></a></td><td>Contrato IMongoReviewService declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.MongoReview. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/MongoReview/IMongoReviewService.cs</td></tr><tr><td><a href="classes/application/imongoreviewrevision.html"><code>IMongoReviewRevision</code></a></td><td>Contrato IMongoReviewRevision declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.MongoReview. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/MongoReview/IMongoReviewService.cs</td></tr><tr><td><a href="classes/application/imongospecialistrunner.html"><code>IMongoSpecialistRunner</code></a></td><td>Contrato IMongoSpecialistRunner declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.MongoReview. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/MongoReview/IMongoReviewService.cs</td></tr><tr><td><a href="classes/application/imongoreviewstore.html"><code>IMongoReviewStore</code></a></td><td>Contrato IMongoReviewStore declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.MongoReview. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/MongoReview/IMongoReviewStore.cs</td></tr><tr><td><a href="classes/application/inotificationservice.html"><code>INotificationService</code></a></td><td>Cria notificacoes para um usuario (RIC-96): persiste na collection `notifications`
+ e faz push em tempo real ao destinatario. Chamado internamente pelos gatilhos do
+ orquestrador (ex.: fim de atividade), nao por acao direta do usuario.
+Desde a RIC-280 tambem concentra a notificacao DEDUPLICADA por origem
+ ( SourceKey ): uma ativa por (usuario, origem), atualizada em vez de recriada, e
+ apagada quando a condicao se resolve. Antes essa logica estava copiada em dois lugares
+ (saude do sistema e pre-requisitos); aqui ela vira uma porta so.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Notifications/INotificationService.cs</td></tr><tr><td><a href="classes/application/isystemhealthnotifier.html"><code>ISystemHealthNotifier</code></a></td><td>Concilia notificacoes de SAUDE DO SISTEMA no sino: recomputa sinais globais
+ (drift de catalogo, saude do indice/RAG) e mantem, para cada usuario ativo, no
+ maximo UMA notificacao ativa por origem — cria quando surge o problema, atualiza
+ a contagem enquanto persiste e desativa quando e resolvido. Centraliza no sino
+ avisos que antes viviam em banners soltos.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Notifications/ISystemHealthNotifier.cs</td></tr><tr><td><a href="classes/application/iclismoketester.html"><code>ICliSmokeTester</code></a></td><td>Confirma que uma CLI esta FUNCIONAL rodando um prompt trivial (smoke test).
+ Usado para os providers cujo status nao e verificavel por subcomando
+ (copilot/gemini): resolve o tri-state &quot;nao verificavel&quot; em true/false.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Preflight/ICliSmokeTester.cs</td></tr><tr><td><a href="classes/application/iinstallerservice.html"><code>IInstallerService</code></a></td><td>Instala um pre-requisito de forma USER-SCOPED (sem admin) a partir do comando do
+ catalogo `prerequisites`, resolve os placeholders de path, cria o diretorio de
+ destino e persiste o PATH do usuario. Nao eleva privilegio.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Preflight/IInstallerService.cs</td></tr><tr><td><a href="classes/application/ipreflightservice.html"><code>IPreflightService</code></a></td><td>Preflight do desktop em duas fases: Fase 0 (base runtime, agnostica de usuario)
+ e Fase 1 (por-usuario, apos login). Data-driven pelo catalogo `prerequisites`.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Preflight/IPreflightService.cs</td></tr><tr><td><a href="classes/application/ishellcommandrunner.html"><code>IShellCommandRunner</code></a></td><td>Executa comandos de shell do preflight (deteccao/instalacao) no host.
+ Abstraido para manter os servicos de preflight testaveis sem tocar em processos
+ reais.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Preflight/IShellCommandRunner.cs</td></tr><tr><td><a href="classes/application/iusertoolpaths.html"><code>IUserToolPaths</code></a></td><td>Diretorios de ferramentas instaladas per-user (Node portatil, .NET SDK local,
+ prefixo npm do usuario) e composicao do PATH aumentado. Fonte unica usada pelo
+  ShellCommandRunner  (para o npm enxergar o node recem-instalado na mesma
+ sessao) e pelo  CliSessionManager.BuildEnvironment  (execucao dos agentes).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Preflight/IUserToolPaths.cs</td></tr><tr><td><a href="classes/application/iraganswergenerator.html"><code>IRagAnswerGenerator</code></a></td><td>Gera uma resposta em linguagem natural a partir de uma pergunta + contexto
+ recuperado da base de conhecimento. Implementacao padrao usa o CLI do provider
+ (claude --print, estrategia CLI-only / sem API key). Instrucao: responder SO
+ com base no contexto e citar as fontes; se o contexto for insuficiente, dizer
+ que nao encontrou (nao alucinar).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IAnswerGenerator.cs</td></tr><tr><td><a href="classes/application/idatabasequestionanswerer.html"><code>IDatabaseQuestionAnswerer</code></a></td><td>Responde perguntas de negocio sobre a base do produto (modo `Base de dados` do
+ Pergunte para IA).
+ Duas rotas, com garantias diferentes (RIC-229):
+ Rota de dado  (EDatabaseAnswerKind.Query): a LLM NAO
+ executa a consulta e NAO produz o numero. Ela traduz a pergunta em uma intencao; o
+ backend valida, executa e formata. O motivo e estrutural —  IPromptCompletion
+ e geracao one-shot e o canal CLI nao recebe configuracao de MCP, entao a LLM desta
+ tela nao tem como chamar ferramenta. Fazer o numero nascer no codigo resolve isso
+ e, de quebra, torna &quot;nunca inventar numero&quot; impossivel de violar em vez de ser so
+ uma instrucao no prompt.
+ Rota de script  (EDatabaseAnswerKind.Script e
+ EDatabaseAnswerKind.Extraction): a saida e TEXTO — um script
+ `mongosh` para o usuario rodar no Studio 3T. Nao ha numero a proteger, entao a
+ garantia muda de lugar: o script e VALIDADO antes de sair (a query roda com teto de
+ 10 registros e 2 minutos) e sai com dry-run obrigatorio. O modulo entrega; quem
+ executa e o usuario.
+ O que NAO muda entre as rotas: o modulo nunca escreve. Validar uma escrita e
+ executar apenas o seletor, o que continua sendo leitura — por isso
+  IProductDatabaseReadService  segue sem nenhum metodo de escrita.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IDatabaseQuestionAnswerer.cs</td></tr><tr><td><a href="classes/application/idocumentindexer.html"><code>IDocumentIndexer</code></a></td><td>Contrato IDocumentIndexer declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Rag. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IDocumentIndexer.cs</td></tr><tr><td><a href="classes/application/iexecutionmemoryreader.html"><code>IExecutionMemoryReader</code></a></td><td>Leitura das memorias de execucao ( rag_execution_memories ) para a tela do Portal.
+ Quem escreve e o  MemoryDistiller , ao fim de cada execucao do MAF; a curadoria
+ (aprovar, descartar, restaurar) passa pelo IRagMemoryCurator.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IExecutionMemoryReader.cs</td></tr><tr><td><a href="classes/application/iragmemorycurator.html"><code>IRagMemoryCurator</code></a></td><td>Human curation of distilled memories (RIC-48): approve promotes the document as
+ human-validated knowledge; discard soft-deletes it so retrieval ignores it.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IKnowledgeMemoryCurator.cs</td></tr><tr><td><a href="classes/application/ipromptcompletion.html"><code>IPromptCompletion</code></a></td><td>Executa um prompt one-shot na LLM DEFAULT do usuario, roteando pelo canal
+ (ELlmChannel): chave de API (IChatClient) quando cadastrada, senao a
+ CLI do proprio provider default (nao mais &quot;claude&quot; fixo). Fonte unica usada pelos
+ fluxos de &quot;Pergunte para a IA&quot; e do Refinamento de ISSUE.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IPromptCompletion.cs</td></tr><tr><td><a href="classes/application/iragdiagnostics.html"><code>IRagDiagnostics</code></a></td><td>Contrato IRagDiagnostics declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Rag. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagDiagnostics.cs</td></tr><tr><td><a href="classes/application/iragdocumentindexer.html"><code>IRagDocumentIndexer</code></a></td><td>Contrato IRagDocumentIndexer declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Rag. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagDocumentIndexer.cs</td></tr><tr><td><a href="classes/application/iragembeddinggenerator.html"><code>IRagEmbeddingGenerator</code></a></td><td>Generates dense embedding vectors for RAG indexing and retrieval, abstracting the
+ concrete embedding provider away from indexers, distillers and retrieval services.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagEmbeddingGenerator.cs</td></tr><tr><td><a href="classes/application/iragevaluator.html"><code>IRagEvaluator</code></a></td><td>Golden-set evaluation of the RAG retrieval quality (RIC-47): runs every active
+ question of rag_eval_questions through the retrieval pipeline, computes hit@k and
+ MRR against the expected sources and persists the run in rag_eval_runs.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagEvaluator.cs</td></tr><tr><td><a href="classes/application/iragindexingqueue.html"><code>IRagIndexingQueue</code></a></td><td>Fila de indexacao RAG por evento (RIC-148). O produtor enfileira quando os artefatos
+ sao sincronizados (Synced); um consumidor em background indexa e fecha o gate RagDone,
+ liberando a limpeza — sem bloquear o agente. Mesmo padrao Channel do IEmailQueue.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagIndexingQueue.cs</td></tr><tr><td><a href="classes/application/iragindexreader.html"><code>IRagIndexReader</code></a></td><td>Leitura das telas de administracao do conhecimento (RAG).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagIndexReader.cs</td></tr><tr><td><a href="classes/application/iragmemorybackfill.html"><code>IRagMemoryBackfill</code></a></td><td>Backfill of execution memories (RIC-48): scans terminal workflow executions that
+ have no corresponding document in rag_execution_memories and distills each one.
+ Idempotent: executions already distilled are skipped.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagMemoryBackfill.cs</td></tr><tr><td><a href="classes/application/iragmemorydistiller.html"><code>IRagMemoryDistiller</code></a></td><td>Contrato IRagMemoryDistiller declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Rag. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagMemoryDistiller.cs</td></tr><tr><td><a href="classes/application/ragprojectscope.html"><code>RagProjectScope</code></a></td><td>Estrutura tipada RagProjectScope, utilizada para transportar os campos declarados entre os consumidores desta fonte. Propriedades e parametros posicionais compoem seu contrato; nao e um processo executado isoladamente.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagProjectScopeResolver.cs</td></tr><tr><td><a href="classes/application/iragprojectscoperesolver.html"><code>IRagProjectScopeResolver</code></a></td><td>Contrato IRagProjectScopeResolver declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Rag. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagProjectScopeResolver.cs</td></tr><tr><td><a href="classes/application/iragqueryclassifier.html"><code>IRagQueryClassifier</code></a></td><td>Contrato IRagQueryClassifier declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Rag. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagQueryClassifier.cs</td></tr><tr><td><a href="classes/application/iragquerylogger.html"><code>IRagQueryLogger</code></a></td><td>Log de consultas ao conhecimento (rag_query_logs) — alimenta os KPIs de
+ &quot;Uso do Indice&quot; e &quot;HitAte das Buscas&quot; na Saude do Indice. Fire-and-forget:
+ NUNCA lanca nem atrasa a busca (best effort).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagQueryLogger.cs</td></tr><tr><td><a href="classes/application/iragreranker.html"><code>IRagReranker</code></a></td><td>Reorders a candidate pool by relevance to the query, in a single model call.
+The hybrid search is tuned for recall: it brings the right document into the pool but
+ does not reliably put it first, because lexical and vector scores measure similarity, not
+ whether the passage answers the question. The reranker reads the query and the candidates
+ together and decides the order — which is the judgement the scores cannot make.
+ Listwise on purpose.  Scoring each candidate on its own would cost one call per
+ document; for a pool of thirty that is thirty sequential round trips on every search. One
+ call that sees the whole list also lets the model compare candidates against each other,
+ which is what ranking actually is.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagReranker.cs</td></tr><tr><td><a href="classes/application/iragretriever.html"><code>IRagRetriever</code></a></td><td>Contrato IRagRetriever declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Rag. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagRetriever.cs</td></tr><tr><td><a href="classes/application/iragsourceprovider.html"><code>IRagSourceProvider</code></a></td><td>Fornece as PASTAS DE CONHECIMENTO (relativas a raiz do repo) que o modo agentico do
+ &quot;Pergunte para a IA&quot; deve ler no disco quando o contexto recuperado nao basta. A lista
+ vem da registry unica ( rag_folder_sources  no Mongo), filtrada pelo slug do projeto
+ ATIVO do usuario — assim incluir/excluir pasta continua sendo feito em um so lugar (o banco).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagSourceProvider.cs</td></tr><tr><td><a href="classes/application/iragtextsearch.html"><code>IRagTextSearch</code></a></td><td>Busca por PALAVRA-CHAVE (texto/regex) sobre as colecoes da base de conhecimento
+ (rag_documents, rag_execution_memories, rag_solution_patterns, ...), SEM
+ depender de embeddings/OpenAI. Usada pela feature &quot;Pergunte para IA&quot; (RIC-20)
+ para funcionar em ambientes sem API key. Complementar ao
+ IRagRetriever (vetorial/hibrido).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagTextSearch.cs</td></tr><tr><td><a href="classes/application/iragusercontext.html"><code>IRagUserContext</code></a></td><td>Identidade da conexao de embeddings usada na operacao atual.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagUserContext.cs</td></tr><tr><td><a href="classes/application/iragvectorsearch.html"><code>IRagVectorSearch</code></a></td><td>Contrato IRagVectorSearch declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Rag. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IRagVectorSearch.cs</td></tr><tr><td><a href="classes/application/iscriptvalidationservice.html"><code>IScriptValidationService</code></a></td><td>Confere a query proposta ANTES de o script chegar ao usuario (RIC-229).
+ A diferenca entre pedir um script a este modulo e pedir a uma LLM avulsa e
+ exatamente esta: aqui alguem roda a query primeiro. Um script que nunca foi
+ executado e uma hipotese bem formatada.
+ Leitura  executa a query real, com teto de 10 registros e de tempo. O
+ teto e da CONFERENCIA, nao da entrega: o script entregue nao carrega esse limite,
+ porque extrair tudo e o proposito.
+ Escrita  executa SOMENTE o seletor, como contagem mais amostra. Nao ha
+ dry-run nativo de  updateMany  no MongoDB, e rodar o update para &quot;testar&quot;
+ seria escrever. O que o seletor responde — quantos documentos isso pega — e
+ justamente onde update quebra, e o unico numero capaz de revelar um filtro errado
+ antes de ele ser aplicado.
+ Consequencia de desenho: a validacao usa apenas
+  IProductDatabaseReadService , que nao tem metodo de escrita. A garantia de que
+ o modulo nao grava continua estrutural, e nao uma promessa no prompt.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/IScriptValidationService.cs</td></tr><tr><td><a href="classes/application/ispecpublisher.html"><code>ISpecPublisher</code></a></td><td>Publica um refinamento no tracker do projeto (Jira): converte o artefato
+ para JIRA WIKI MARKUP, ATUALIZA a descricao (nunca adiciona), preenche o
+ rodape do template ({usuario}/{porcentagem}/{pendencias}/{versao}) e
+ versiona (semver: publish comum = minor++; publish com certeza 100 =
+ major++ e minor/patch zerados).
+ Regras de gate: certeza &lt; 50 nao publica; 50-99 exige consentimento.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/ISpecPublisher.cs</td></tr><tr><td><a href="classes/application/ispecrefiner.html"><code>ISpecRefiner</code></a></td><td>Conduz a entrevista iterativa de refinamento (modo &quot;negocio&quot; ou &quot;tecnico&quot;):
+ contexto RAG + templates editaveis em .ai/_shared/templates/spec-assistant/ + CLI.
+ Gatilho &quot;/ISSUE CHAVE-123&quot; em qualquer mensagem da PO importa descricao +
+ comentarios do Jira (tracker configurado do usuario) como contexto.
+ A resposta vem nas secoes [MENSAGEM]/[ARTEFATO]/[CERTEZA]/[PRONTO].</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Rag/ISpecRefiner.cs</td></tr><tr><td><a href="classes/application/igatenotifier.html"><code>IGateNotifier</code></a></td><td>Notifica clientes em tempo real sobre mudancas em ExecutionGateDto.
+ Implementacao SignalR via Hub OrchestratorHub (broadcast pra todos os
+ clientes autenticados).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Realtime/IGateNotifier.cs</td></tr><tr><td><a href="classes/application/inotificationnotifier.html"><code>INotificationNotifier</code></a></td><td>Publica notificacoes para o destinatario conectado em tempo real (implementacao
+ concreta usa SignalR na camada API, direcionada ao usuario via Clients.User).
+ Implementacao default e no-op ( NullNotificationNotifier ) para hosts sem
+ tempo real (CLI/Workers).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Realtime/INotificationNotifier.cs</td></tr><tr><td><a href="classes/application/irealtimenotifier.html"><code>IRealtimeNotifier</code></a></td><td>Publica mudancas de execucao para clientes conectados em tempo real
+ (implementacao concreta usa SignalR na camada API). Implementacao default
+ e no-op ( NullRealtimeNotifier ) para hosts sem tempo real (CLI/Workers).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Realtime/IRealtimeNotifier.cs</td></tr><tr><td><a href="classes/application/isecretprotector.html"><code>ISecretProtector</code></a></td><td>Cifra/decifra segredos (PATs de tracker/repositorio) em repouso. A
+ implementacao usa ASP.NET Core Data Protection (chave gerenciada localmente).
+ REGRA (HARD): o texto cifrado NUNCA e retornado ao cliente; o valor em claro
+ so existe em transito (PUT do wizard) e no ponto de uso (publicacao no tracker
+ / operacoes git via CLI). A publicacao da RIC-16 consome este mesmo protector
+ para decifrar o PAT no momento de chamar o tracker.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Security/ISecretProtector.cs</td></tr><tr><td><a href="classes/application/iworkflowexecutor.html"><code>IWorkflowExecutor</code></a></td><td>Contrato IWorkflowExecutor declarado no namespace PeopleBudget.Orchestrator.Application.Interfaces.Workflow. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Interfaces/Workflow/IWorkflowExecutor.cs</td></tr></tbody></table></div></section><footer><p>Conteudo vinculado ao codigo deste checkout. Instrucoes do projeto, permissoes e estado real da operacao continuam sendo verificados no sistema.</p><p><a href="../manual/index.html">Guia passo a passo</a> · <a href="index.html">Documentacao tecnica</a> · Revisao 30/10/2026</p></footer></main></div><dialog id="image-dialog"><button type="button" data-close-image aria-label="Fechar imagem">Fechar</button><img alt=""><p></p></dialog></body></html>

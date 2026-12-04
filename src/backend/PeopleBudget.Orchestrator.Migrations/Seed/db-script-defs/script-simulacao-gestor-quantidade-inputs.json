@@ -1,0 +1,74 @@
+{
+  "legacy": "SimulationManagement/script simulacao gestor quantidade inputs.js",
+  "name": "Simulacao gestor quantidade de inputs",
+  "description": "Quantidade de inputs de cada simulacao de gestor principal e ativa do planejamento, filtrada pelos nomes de simulacao informados: cargos, curvas de ferias e turnover, colaboradores, horas extras e acoes salariais. Mostra simulacoes vazias ou muito carregadas. CSV: Name, JobCount, VacationCurveCount, TurnoverCurveCount, CollaboratorCount, OvertimeCount, SalaryActionCount.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationPlaninngId", "type": "guid", "required": true, "label": "Simulacao de planejamento" },
+    { "name": "Names", "type": "string[]", "required": true, "label": "Nomes das simulacoes de gestor" }
+  ],
+  "steps": [
+    {
+      "id": "quantidade_inputs",
+      "kind": "aggregate",
+      "collection": "SimulationManagement",
+      "pipeline": [
+        { "$match": {
+            "Name": { "$in": { "$param": "Names" } },
+            "ForApproval": true,
+            "Active": true,
+            "SimulationPlaninngId": { "$param": "SimulationPlaninngId" }
+        } },
+        { "$lookup": {
+            "from": "SimulationManagementSalaryAction",
+            "let": { "simId": "$_id" },
+            "pipeline": [ { "$match": { "$expr": { "$eq": ["$SimulationManagementId", "$$simId"] } } }, { "$count": "total" } ],
+            "as": "salaryActionStats"
+        } },
+        { "$lookup": {
+            "from": "SimulationManagementJob",
+            "let": { "simId": "$_id" },
+            "pipeline": [ { "$match": { "$expr": { "$eq": ["$SimulationManagementId", "$$simId"] } } }, { "$count": "total" } ],
+            "as": "jobStats"
+        } },
+        { "$lookup": {
+            "from": "SimulationManagementVacationCurve",
+            "let": { "simId": "$_id" },
+            "pipeline": [ { "$match": { "$expr": { "$eq": ["$SimulationManagementId", "$$simId"] } } }, { "$count": "total" } ],
+            "as": "vacationCurveStats"
+        } },
+        { "$lookup": {
+            "from": "SimulationManagementTurnoverCurve",
+            "let": { "simId": "$_id" },
+            "pipeline": [ { "$match": { "$expr": { "$eq": ["$SimulationManagementId", "$$simId"] } } }, { "$count": "total" } ],
+            "as": "turnoverCurveStats"
+        } },
+        { "$lookup": {
+            "from": "SimulationManagementCollaborator",
+            "let": { "simId": "$_id" },
+            "pipeline": [ { "$match": { "$expr": { "$eq": ["$SimulationManagementId", "$$simId"] } } }, { "$count": "total" } ],
+            "as": "collaboratorStats"
+        } },
+        { "$lookup": {
+            "from": "SimulationManagementOvertime",
+            "let": { "simId": "$_id" },
+            "pipeline": [ { "$match": { "$expr": { "$eq": ["$SimulationManagementId", "$$simId"] } } }, { "$count": "total" } ],
+            "as": "overtimeStats"
+        } },
+        { "$project": {
+            "_id": 0,
+            "Name": 1,
+            "JobCount": { "$ifNull": [ { "$arrayElemAt": ["$jobStats.total", 0] }, 0 ] },
+            "VacationCurveCount": { "$ifNull": [ { "$arrayElemAt": ["$vacationCurveStats.total", 0] }, 0 ] },
+            "TurnoverCurveCount": { "$ifNull": [ { "$arrayElemAt": ["$turnoverCurveStats.total", 0] }, 0 ] },
+            "CollaboratorCount": { "$ifNull": [ { "$arrayElemAt": ["$collaboratorStats.total", 0] }, 0 ] },
+            "OvertimeCount": { "$ifNull": [ { "$arrayElemAt": ["$overtimeStats.total", 0] }, 0 ] },
+            "SalaryActionCount": { "$ifNull": [ { "$arrayElemAt": ["$salaryActionStats.total", 0] }, 0 ] }
+        } },
+        { "$sort": { "Name": 1 } }
+      ],
+      "columns": ["Name", "JobCount", "VacationCurveCount", "TurnoverCurveCount", "CollaboratorCount", "OvertimeCount", "SalaryActionCount"]
+    }
+  ]
+}

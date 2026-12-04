@@ -1,0 +1,129 @@
+# CI do orquestrador (hr-workflow-ai).
+#
+# Objetivo unico: nenhum PR entra em develop sem que a solucao compile e os testes
+# passem. Nao ha deploy — o sistema roda na maquina do dev — e e justamente por isso
+# que este pipeline existe: sem ambiente central, um erro so aparece quando quebra a
+# maquina de alguem, e o custo e pago de novo por cada pessoa.
+#
+# Escrito do zero em 01/09/2026. O pipeline anterior apontava para uma .sln de 11
+# projetos que nao e a usada, e trazia o comentario "os *.UnitTests nao entram na
+# .sln" — falso: os 9 projetos de teste estao na solucao da raiz. Ele nunca foi
+# registrado no Azure DevOps, entao nunca executou e apodreceu em silencio.
+
+trigger:
+  branches:
+    include:
+      - develop
+      - main
+
+pr:
+  branches:
+    include:
+      - develop
+      - main
+
+# windows-latest segue obrigatorio, mas por outro motivo (RIC-275): os utilitarios de
+# src/scripts-utils sao win-x64 e sobem os servicos via cmd, e desde a RIC-275 estao na
+# solution. Os dois motivos antigos deixaram de existir: o Desktop WPF saiu da solution
+# (sera descontinuado) e o ma-hooks deixou de ser Native AOT na RIC-261.
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  solution: 'PeopleBudget.Orchestrator.sln'
+  buildConfiguration: 'Release'
+  NUGET_PACKAGES: '$(Pipeline.Workspace)/.nuget/packages'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+  DOTNET_NOLOGO: 'true'
+
+steps:
+  - task: UseDotNet@2
+    displayName: 'SDK .NET 9'
+    inputs:
+      packageType: 'sdk'
+      version: '9.x'
+
+  # O restore e o passo mais lento e o mais repetitivo: a chave e o hash dos
+  # .csproj, entao o cache so invalida quando uma dependencia muda de verdade.
+  - task: Cache@2
+    displayName: 'Cache de pacotes NuGet'
+    inputs:
+      key: 'nuget | "$(Agent.OS)" | **/*.csproj'
+      restoreKeys: |
+        nuget | "$(Agent.OS)"
+      path: '$(NUGET_PACKAGES)'
+
+  - script: dotnet restore $(solution)
+    displayName: 'Restore'
+
+  - script: dotnet build $(solution) --configuration $(buildConfiguration) --no-restore
+    displayName: 'Build da solucao'
+
+  # A .sln inclui os 9 projetos de teste, entao um comando cobre todos — inclusive
+  # os IntegrationTests, que sobem um mongod efemero via Mongo2Go.
+  # --no-build reaproveita o passo anterior: o que roda aqui e exatamente o binario
+  # que foi compilado, nao uma recompilacao com outras condicoes.
+  - script: >
+      dotnet test $(solution)
+      --configuration $(buildConfiguration)
+      --no-build
+      --settings coverlet.runsettings
+      --collect:"XPlat Code Coverage"
+      --logger trx
+      --results-directory $(Agent.TempDirectory)/testresults
+    displayName: 'Testes + cobertura'
+
+  # Portal (src/frontend): ate a RIC-276 nao tinha runner de teste nenhum, e o CI so via o
+  # backend. O painel e por onde se enxerga custo e andamento; quebrar a tela de login ou a
+  # lista de execucoes passava sem aviso. npm ci usa o package-lock, entao a arvore e a mesma
+  # da maquina de quem abriu o PR.
+  - task: NodeTool@0
+    displayName: 'Node 24'
+    inputs:
+      versionSpec: '24.x'
+
+  - script: npm ci
+    displayName: 'Portal: dependencias'
+    workingDirectory: src/frontend
+
+  - script: npm run lint
+    displayName: 'Portal: lint'
+    workingDirectory: src/frontend
+
+  - script: npm test
+    displayName: 'Portal: testes'
+    workingDirectory: src/frontend
+
+  - script: npm run build
+    displayName: 'Portal: build (tsc + vite)'
+    workingDirectory: src/frontend
+
+  - task: PublishTestResults@2
+    displayName: 'Publicar resultado dos testes'
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: 'VSTest'
+      testResultsFiles: '$(Agent.TempDirectory)/testresults/**/*.trx'
+      mergeTestResults: true
+      failTaskOnFailedTests: true
+
+  - task: PublishCodeCoverageResults@2
+    displayName: 'Publicar cobertura'
+    condition: succeededOrFailed()
+    inputs:
+      summaryFileLocation: '$(Agent.TempDirectory)/testresults/**/coverage.cobertura.xml'
+
+# Cobertura: o coverlet.runsettings documenta a meta de 90 por cento sobre a
+# superficie testavel. O gate NAO esta ligado aqui de proposito — ligar um limite
+# antes de conhecer a linha de base garante pipeline vermelho no primeiro dia, e
+# pipeline que nasce vermelho e pipeline que o time aprende a ignorar.
+#
+# Depois da primeira execucao verde, leia a cobertura publicada e ligue o gate com
+# o numero real como piso, subindo dele em diante:
+#   - script: dotnet test ... /p:Threshold=<piso> /p:ThresholdType=line
+#
+# Registrar no Azure DevOps (o pipeline so existe depois disto):
+#   Pipelines -> New pipeline -> Azure Repos Git -> hr-workflow-ai
+#     -> Existing Azure Pipelines YAML file -> /azure-pipelines.yml
+#   Repos -> Branches -> develop -> Branch policies -> Build validation
+#     -> este pipeline, como OBRIGATORIO

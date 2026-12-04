@@ -1,0 +1,129 @@
+{
+  "legacy": "SimulationManagement/script_alocacoes_nao_encontradas_gestor.txt",
+  "name": "Alocacoes nao encontradas nas simulacoes de gestor",
+  "description": "Roteiro em 3 passos para achar colaboradores do planejamento que nao foram calculados em nenhuma simulacao de gestor: (1) _id das simulacoes de gestor ativas, principais e calculadas (status 3 a 6) do planejamento; (2) _id dos BudgetCycle dessas simulacoes; (3) colaboradores (Type 1) com alocacao ativa no ciclo do planejamento no ano/mes informados e sem alocacao ativa em nenhum desses ciclos. Parametros: SimulationPlaninngId, BudgetCycleId (ciclo do planejamento), Year, Month. CSV do passo 3: EmployeeRegistration, CostCenterCode, CostCenterName, CostCenterGroupName.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationPlaninngId", "type": "guid", "required": true, "label": "Simulacao de planejamento" },
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo de calculo do planejamento" },
+    { "name": "Year", "type": "int", "required": true, "label": "Ano da alocacao (ex.: 2026)" },
+    { "name": "Month", "type": "int", "required": true, "label": "Mes da alocacao (ex.: 12)" }
+  ],
+  "steps": [
+    {
+      "id": "simulacoes_calculadas",
+      "kind": "aggregate",
+      "collection": "SimulationManagement",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "SimulationPlaninngId": { "$param": "SimulationPlaninngId" },
+            "Status": { "$in": [3, 4, 5, 6] },
+            "ForApproval": true
+        } },
+        { "$project": { "_id": 1 } }
+      ],
+      "columns": ["_id"]
+    },
+    {
+      "id": "ciclos_simulacoes",
+      "kind": "aggregate",
+      "collection": "SimulationManagement",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "SimulationPlaninngId": { "$param": "SimulationPlaninngId" },
+            "Status": { "$in": [3, 4, 5, 6] },
+            "ForApproval": true
+        } },
+        { "$lookup": { "from": "BudgetCycle", "localField": "_id", "foreignField": "SimulationManagementId", "as": "BudgetCycle" } },
+        { "$unwind": "$BudgetCycle" },
+        { "$replaceWith": { "_id": "$BudgetCycle._id" } }
+      ],
+      "columns": ["_id"]
+    },
+    {
+      "id": "colaboradores_nao_calculados",
+      "kind": "aggregate",
+      "collection": "BudgetAllocation",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "BudgetCycleId": { "$param": "BudgetCycleId" },
+            "Year": { "$param": "Year" },
+            "Month": { "$param": "Month" },
+            "Type": 1
+        } },
+        { "$lookup": {
+            "from": "SimulationManagement",
+            "pipeline": [
+              { "$match": {
+                  "Active": true,
+                  "SimulationPlaninngId": { "$param": "SimulationPlaninngId" },
+                  "Status": { "$in": [3, 4, 5, 6] },
+                  "ForApproval": true
+              } },
+              { "$lookup": { "from": "BudgetCycle", "localField": "_id", "foreignField": "SimulationManagementId", "as": "BudgetCycle" } },
+              { "$unwind": "$BudgetCycle" },
+              { "$group": { "_id": null, "ids": { "$push": "$BudgetCycle._id" } } }
+            ],
+            "as": "CalculatedCycles"
+        } },
+        { "$set": { "CalculatedCycleIds": { "$ifNull": [{ "$arrayElemAt": ["$CalculatedCycles.ids", 0] }, []] } } },
+        { "$lookup": {
+            "from": "BudgetAllocation",
+            "let": { "empId": "$EmployeeId", "cycles": "$CalculatedCycleIds" },
+            "pipeline": [
+              { "$match": { "$expr": { "$and": [
+                  { "$eq": ["$Active", true] },
+                  { "$eq": ["$EmployeeId", "$$empId"] },
+                  { "$in": ["$BudgetCycleId", "$$cycles"] }
+              ] } } },
+              { "$limit": 1 },
+              { "$project": { "_id": 1 } }
+            ],
+            "as": "matchedInSecondCycle"
+        } },
+        { "$match": { "matchedInSecondCycle": { "$eq": [] } } },
+        { "$lookup": { "from": "Employee", "localField": "EmployeeId", "foreignField": "_id", "as": "Employee" } },
+        { "$unwind": "$Employee" },
+        { "$lookup": { "from": "CostCenter", "localField": "CostCenterEmployeeId", "foreignField": "_id", "as": "CostCenter" } },
+        { "$unwind": { "path": "$CostCenter", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": {
+            "from": "CostCenterGroupCostCenter",
+            "let": { "ccId": "$CostCenterEmployeeId" },
+            "pipeline": [
+              { "$match": { "$expr": { "$and": [
+                  { "$eq": ["$Active", true] },
+                  { "$eq": ["$CostCenterId", "$$ccId"] }
+              ] } } }
+            ],
+            "as": "CostCenterGroupLink"
+        } },
+        { "$unwind": { "path": "$CostCenterGroupLink", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": {
+            "from": "CostCenterGroup",
+            "let": { "ccGroupId": "$CostCenterGroupLink.CostCenterGroupId" },
+            "pipeline": [
+              { "$match": { "$expr": { "$and": [
+                  { "$eq": ["$Active", true] },
+                  { "$eq": ["$_id", "$$ccGroupId"] }
+              ] } } }
+            ],
+            "as": "CostCenterGroup"
+        } },
+        { "$unwind": { "path": "$CostCenterGroup", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "_id": 0,
+            "EmployeeRegistration": "$Employee.Registration",
+            "CostCenterCode": "$CostCenter.Code",
+            "CostCenterName": "$CostCenter.Name",
+            "CostCenterGroupName": "$CostCenterGroup.Name"
+        } },
+        { "$sort": { "EmployeeRegistration": 1 } }
+      ],
+      "columns": ["EmployeeRegistration", "CostCenterCode", "CostCenterName", "CostCenterGroupName"]
+    }
+  ]
+}

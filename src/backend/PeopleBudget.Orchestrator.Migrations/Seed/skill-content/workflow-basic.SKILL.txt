@@ -1,0 +1,879 @@
+---
+name: workflow-basic
+description: "Workflow basic de 5 etapas para conduzir uma ISSUE do refinamento ate a aprovacao final. Cada agente especialista executa seu papel em sequencia: Product Owner, Requirements Analyst, Systems Architect, Implementador (Frontend ou Backend conforme decisao do Architect) e Product Owner Final."
+---
+
+# Goal
+
+Orquestrar o workflow basic invocando os agentes especialistas em sequencia. Cada agente cumpre sua funcao isolada; o roteamento entre Frontend Specialist e Expert Developer e decidido pelo Systems Architect com base no escopo da ISSUE.
+
+## Bootstrap
+
+Antes de iniciar qualquer step:
+
+1. Resolver caminhos por convencao (`{slug}` = projeto ativo, env PEOPLEBUDGET_PROJECT_SLUG). Os repos vem dos caminhos cadastrados no Portal (CONTEXTO DA SESSAO); o catalogo de workflows (title/use_when/phases) vem da API (`GET /api/workflows`, RIC-110), nao do arquivo:
+   - agentes: `.ai/_shared/agents/`
+   - instrucoes: `.ai/_shared/instructions/`
+   - guardrails: `.ai/_shared/guardrails/`
+   - artefatos de saida: `data/{slug}/out`
+   - instrucoes de stack do subprojeto: `.ai/{slug}/stack/<stackdir>/`
+2. Definir pasta de saida: `data/{slug}/out/{ISSUE}/`
+3. Criar pasta de saida se nao existir.
+4. Criar subpasta `{output_path}/handoffs/` (usada pelo contrato de Passagem de Bastao).
+
+## Coleta Inicial
+
+Esta etapa pressupoe que o gate `AGENTS.md §5.0` ja coletou a ISSUE e o objetivo. Se nao houver ISSUE em contexto, perguntar usando `AskUserQuestion`:
+
+1. **ISSUE**: codigo da issue no tracker do projeto (ex.: `{ISSUE}`)
+
+Historia eh opcional — se nao fornecida, o agente Product Owner busca via skill de tracker configurada no agente (ex.: `jira-connector`).
+Contexto (backend/frontend/fullstack) eh determinado pelo Systems Architect no Step 3.
+
+Se ISSUE faltar, nao prosseguir.
+
+## Agentes Envolvidos
+
+Agentes em `.ai/_shared/agents/`:
+
+| Agente | Arquivo |
+|---|---|
+| `product_owner_basic` | `./.ai/_shared/agents/basic/product-owner.agent.md` |
+| `requirements_analyst_basic` | `./.ai/_shared/agents/basic/requirements-analyst.agent.md` |
+| `systems_architect_basic` | `./.ai/_shared/agents/basic/systems-architect.agent.md` |
+| `frontend_specialist_basic` | `./.ai/_shared/agents/basic/frontend-specialist.agent.md` |
+| `expert_developer_basic` | `./.ai/_shared/agents/basic/expert-developer.agent.md` |
+| `product_owner_final_basic` | `./.ai/_shared/agents/basic/product-owner-final.agent.md` |
+
+Antes de invocar cada agente:
+
+1. Ler o `agent.md` do papel.
+2. Ler o `instructions.md` do papel (`.ai/_shared/instructions/`).
+3. Ler o `guardrails.md` do papel (`.ai/_shared/guardrails/`).
+4. Carregar `global.guardrails.md`.
+
+## Workflow Steps
+
+### Regra global — Especificacao SDD + Gates HITL dinamicos
+
+**Especificacao OBRIGATORIA em SDD.** Toda especificacao de negocio e tecnica deste workflow
+vive nos 4 arquivos SDD em `{output_path}/`: `spec.md`, `plan.md`, `tasks.md`, `progress.md`
+(templates em `.ai/_shared/templates/sdd/`). Os documentos numerados legados (`00-*`, `02-*`,
+`03-*`, `04-*`, `06-*`) NAO sao mais produzidos. `tasks.md` DECLARA as tarefas (sem checkbox);
+o `progress.md` e a FONTE UNICA de andamento/conclusao. Cada agente ainda gera seu documento
+de resultado em `{output_path}/results/` a partir do template correspondente em
+`.ai/_shared/templates/agents/result/` — e ele o objeto do gate HITL.
+
+**Gates HITL dinamicos (POR STEP, na base).** TODO gate deste workflow segue o procedimento
+unico de [`hitl-documentation-gate.md`](../../templates/condition/hitl-documentation-gate.md):
+antes de cada gate, consultar o flag `requiresApproval` do step na base via
+`ma-hooks workflow_gates --workflow basic` (leitura fresca — o usuario liga/desliga
+no builder do portal a qualquer momento). Flag desligado = gate pulado (registrar no chat);
+flag ligado = apresentar o documento de resultado e perguntar `Continuar`/`Ajustar`/`Cancelar`
+(equivalem a `Aprovar`/`Ajustar`/`Cancelar` nos blocos de gate abaixo). Falha na consulta =
+FAIL-SAFE: gate ligado.
+
+> **Convencao de tracking (regra geral, valida para todos os Steps):** **TODA** invocacao de subagente deve ser cercada por `ma-hooks track_activity start-step` (antes do `runSubagent`) e `end-step` (apos coletar output e gerar handoff). Convencao de `step-order`:
+>
+> | Step | `step-order` | `agent-id` |
+> |---|---|---|
+> | Step 1 — PO | `1` | `product_owner_basic` |
+> | Step 2 — Requirements Analyst | `2` | `requirements_analyst_basic` |
+> | Step 3 — Systems Architect | `3` | `systems_architect_basic` |
+> | Step 4 BACKEND-only | `4` | `expert_developer_basic` |
+> | Step 4 FRONTEND-only | `4` | `frontend_specialist_basic` |
+> | Step 4a (FULLSTACK backend) | `4.1` | `expert_developer_basic` |
+> | Step 4b (FULLSTACK frontend) | `4.2` | `frontend_specialist_basic` |
+> | Pre-Step 5 — Entrega | `4.5` | `systems_architect_basic` |
+> | Step 5 — PO Final | `5` | `product_owner_final_basic` |
+>
+> Em caso de `Ajustar` num Gate: chamar `ma-hooks track_activity retry --step-order <N>` antes de re-invocar o agente. O `--output-summary` no `end-step` deve ter 1-2 linhas descrevendo o que foi efetivamente produzido (nao reescrever o output completo).
+
+### Step 1 — Product Owner
+
+Acao:
+
+1. **Tracking start-step:**
+
+   ```
+   "${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+          --issue {ISSUE} --agent-id product_owner_basic --step-order 1
+   ```
+
+2. Invocar `runSubagent` com o agente `product_owner_basic`.
+3. Passar no prompt:
+   - ISSUE
+   - Instrucao para criar o `spec.md` (template `.ai/_shared/templates/sdd/spec-template.md`) consolidando contexto de negocio, requisitos iniciais e criterios de aceite, e iniciar o `progress.md` (template `.ai/_shared/templates/sdd/progress-template.md`)
+   - Instrucao para gerar o documento de resultado `results/product-owner.business-context.md` (template `.ai/_shared/templates/agents/result/product-owner.business-context.md`)
+   - Instrucao para salvar em `{output_path}/`
+   - Referencias: `.ai/{slug}/stack/business-rules`, instrucoes de stack dos subprojetos do projeto ativo, `data/{slug}/out/`
+4. Coletar output.
+5. **Gerar handoff** em `{output_path}/handoffs/step-1-to-step-2.md` conforme contrato da secao **Passagem de Bastao**. Step 1 nao recebe handoff (eh o primeiro), apenas produz.
+6. **Tracking end-step:**
+
+   ```
+   "${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+          --issue {ISSUE} --agent-id product_owner_basic --step-order 1 \
+          --output-summary "Step 1 (PO): contexto + brief + {N} criterios de aceite produzidos. Handoff step-1-to-step-2.md gerado." \
+          --tokens <subagent_tokens> --model claude-opus-4-8
+   ```
+
+Gate 1 (HITL de documentacao — template compartilhado):
+
+Executar o procedimento unico de [`hitl-documentation-gate.md`](../../templates/condition/hitl-documentation-gate.md) com:
+
+- `WORKFLOW=basic`, `STEP=1`, `AGENT_ID=product_owner_basic`
+- `RESULT_DOC={output_path}/results/product-owner.business-context.md`
+- `NEXT_AGENT=requirements_analyst_basic`
+
+Resumo do tratamento (o template e a fonte canonica): `Continuar` avanca para o Step 2;
+`Ajustar` re-invoca o Product Owner com o feedback; `Cancelar` encerra o workflow.
+
+### Step 2 — Requirements Analyst
+
+> 🔁 **Tracking (convencao):** cercar com `start-step` + `end-step`, `--agent-id requirements_analyst_basic --step-order 2`. Ver bloco "Convencao de tracking" no topo de "Workflow Steps" para o template completo.
+
+Acao:
+
+1. Invocar `runSubagent` com o agente `requirements_analyst_basic`.
+2. Passar no prompt:
+   - ISSUE
+   - **Handoff de entrada**: caminho `{output_path}/handoffs/step-1-to-step-2.md` — instrucao explicita de LER o documento completo e CITAR (no inicio do output) ao menos **1 decisao** e **1 restricao** dele antes de produzir qualquer artefato proprio
+   - Instrucao para ENRIQUECER o `spec.md` (secao de requisitos funcionais/nao-funcionais em BDD) e criar cenarios `features/*.feature` (Gherkin); gerar o resultado `results/requirements-analyst.bdd-requirements.md` (template em `.ai/_shared/templates/agents/result/`)
+   - Instrucao para salvar em `{output_path}/`
+3. Coletar output. **Validar** que ele cita decisao + restricao do handoff de entrada. Se nao citar, re-invocar com mensagem explicita: "Voce nao citou handoff de entrada — leia e cite antes de produzir."
+4. **Gerar handoff** em `{output_path}/handoffs/step-2-to-step-3.md` conforme contrato.
+
+Gate 2:
+
+1. Apresentar resumo ao usuario.
+2. Perguntar com `AskUserQuestion`:
+   - header: "Gate 2 - Requirements Analyst"
+   - question: "Voce aprova a especificacao BDD e cenarios Gherkin?"
+   - options: ["Aprovar", "Ajustar", "Cancelar"]
+3. Tratamento identico ao Gate 1.
+
+### Step 3 — Systems Architect
+
+> 🔁 **Tracking (convencao):** cercar com `start-step` + `end-step`, `--agent-id systems_architect_basic --step-order 3`. `--output-summary` deve incluir o `IMPACTO` declarado.
+
+Acao:
+
+1. Invocar `runSubagent` com o agente `systems_architect_basic`.
+2. Passar no prompt:
+   - ISSUE
+   - **Handoff de entrada**: caminho `{output_path}/handoffs/step-2-to-step-3.md` — instrucao de LER e CITAR ao menos **1 decisao** + **1 restricao** antes de produzir
+   - Instrucao para criar `plan.md` e `tasks.md` (templates `.ai/_shared/templates/sdd/`; tasks DECLARA as T## SEM checkbox — o andamento vive exclusivamente no `progress.md`) e, se aplicavel, `diagrams/*.mmd`; gerar o resultado `results/systems-architect.technical-refinement.md`
+   - **Instrucao obrigatoria de roteamento**: identificar e declarar explicitamente no output:
+     - `IMPACTO: FRONTEND` — alteracao restrita ao(s) repo(s) frontend do projeto ativo
+     - `IMPACTO: BACKEND` — alteracao restrita aos repos backend do projeto ativo (bibliotecas, API, workers, migrations — ver caminhos cadastrados no Portal (CONTEXTO DA SESSAO))
+     - `IMPACTO: FULLSTACK` — ambos
+   - Instrucao para salvar em `{output_path}/`
+3. Coletar output, especialmente a decisao de IMPACTO. **Validar** citacao do handoff de entrada — re-invocar se faltar.
+4. **Gerar handoff** em `{output_path}/handoffs/step-3-to-step-4.md` conforme contrato. O bloco "Restricoes e premissas" DEVE incluir a decisao de IMPACTO como restricao formal para o Step 4.
+
+Gate 3:
+
+1. Apresentar resumo + decisao de IMPACTO ao usuario.
+2. Perguntar com `AskUserQuestion`:
+   - header: "Gate 3 - Systems Architect"
+   - question: "Voce aprova a arquitetura e a decisao de impacto ({IMPACTO})?"
+   - options: ["Aprovar", "Ajustar", "Cancelar"]
+3. Tratamento identico ao Gate 1.
+
+### Step 4 — Implementacao (roteamento por IMPACTO)
+
+> 🔁 **Tracking (convencao):**
+> - FRONTEND-only ou BACKEND-only: 1 par `start-step`/`end-step` com `--step-order 4` e `--agent-id` correspondente.
+> - FULLSTACK: 2 pares — primeiro com `--step-order 4.1 --agent-id expert_developer_basic`, depois com `--step-order 4.2 --agent-id frontend_specialist_basic`.
+> - `--output-summary` deve indicar arquivos tocados + status de build/test.
+
+Roteamento estritamente baseado na decisao do Step 3:
+
+- `IMPACTO: FRONTEND` → invocar **somente** `frontend_specialist_basic`.
+- `IMPACTO: BACKEND` → invocar **somente** `expert_developer_basic`.
+- `IMPACTO: FULLSTACK` → invocar `expert_developer_basic` primeiro, Gate 4a, depois `frontend_specialist_basic`, Gate 4b. Entre os dois, gerar handoff intermediario `step-4a-to-step-4b.md`.
+
+Handoff de entrada para o primeiro agente invocado:
+
+- Sempre: `{output_path}/handoffs/step-3-to-step-4.md`.
+- No caso FULLSTACK, o `frontend_specialist_basic` recebe **dois** handoffs de entrada: `step-3-to-step-4.md` (arquitetura) + `step-4a-to-step-4b.md` (o que o backend ja entregou).
+
+Acao (para cada agente invocado):
+
+1. Invocar `runSubagent` com o agente escolhido.
+2. Passar no prompt:
+   - ISSUE
+   - **Handoff(s) de entrada**: caminhos exatos conforme regra acima — instrucao de LER cada um e CITAR ao menos **1 decisao** + **1 restricao** combinadas antes de produzir
+   - Instrucao para implementar conforme a arquitetura aprovada
+   - Instrucao para atualizar o `progress.md` (status por T## com evidencia — fonte unica de conclusao) e gerar o resultado `results/expert-developer.implementation-report.md` (Expert Developer) ou `results/frontend-specialist.implementation-report.md` (Frontend Specialist)
+   - Instrucao para salvar codigo no repo irmao apropriado (ver caminhos cadastrados no Portal (CONTEXTO DA SESSAO))
+   - Instrucao para rodar build/test localmente antes de finalizar
+3. Coletar output. **Validar** citacao dos handoffs de entrada — re-invocar se faltar.
+4. **Gerar handoff** apos cada gate aprovado:
+   - Apos Gate 4 (FRONTEND-only ou BACKEND-only) → `step-4-to-step-5.md`.
+   - Apos Gate 4a (FULLSTACK, backend concluido) → `step-4a-to-step-4b.md`.
+   - Apos Gate 4b (FULLSTACK, frontend concluido) → `step-4b-to-step-5.md`.
+
+Gate 4 (por agente invocado):
+
+1. Apresentar resumo da implementacao.
+2. Perguntar com `AskUserQuestion`:
+   - header: "Gate 4 - Implementacao ({Frontend|Backend})"
+   - question: "Voce aprova a implementacao realizada?"
+   - options: ["Aprovar", "Ajustar", "Cancelar"]
+3. Tratamento identico ao Gate 1.
+
+### Pre-Step 5 — Entrega (Commit + Push + PR)
+
+> 🔁 **Tracking (convencao):** cercar a invocacao da skill `git-pr-open` com `start-step` + `end-step`, `--agent-id systems_architect_basic --step-order 4.5`. `--output-summary` deve listar URLs curtas dos PRs abertos.
+
+Apos Gate 4 aprovado, executar a entrega tecnica em cada repositorio impactado via skill [`git-pr-open`](../git-pr-open/SKILL.md).
+
+#### Pre-Step 5.1 — Validacao de escopo de arquivos (HARD)
+
+Para cada repo em PROJECTS, comparar `git diff --name-only origin/<branch de destino>...HEAD` (branch de destino = `master` para Manutencao, branch de desenvolvimento para o resto) contra os documentos de refinamento:
+- `data/{slug}/out/{ISSUE}/spec.md`
+- `data/{slug}/out/{ISSUE}/plan.md`
+- `data/{slug}/out/{ISSUE}/tasks.md`
+- `data/{slug}/out/{ISSUE}/progress.md`
+
+Se algum arquivo alterado nao for citado, **PARAR** e perguntar via `AskUserQuestion`:
+- options: `["Atualizar refinamento e reiniciar Step 4", "Reverter arquivo fora do escopo", "Aprovar excecao (justificar)"]`
+
+#### Pre-Step 5.2 — Gerar descricao do PR
+
+Para cada repo, gerar a descricao com a skill correspondente:
+
+| PROJECTS contem... | Skill | Template |
+|---|---|---|
+| repo frontend do projeto ativo | [`frontend-pr-description`](../frontend-pr-description/SKILL.md) | API `GET /api/devops/pr-context/{repoKey}` -> `prTemplateName` |
+| repos backend do projeto ativo | [`backend-pr-description`](../backend-pr-description/SKILL.md) | API `GET /api/devops/pr-context/{repoKey}` -> `prTemplateName` |
+
+#### Pre-Step 5.3 — Commit + Push + Abrir PR
+
+Invocar [`git-pr-open`](../git-pr-open/SKILL.md) com:
+
+```text
+ISSUE: {ISSUE}
+projects: {lista PROJECTS}
+docPaths: data/{slug}/out/{ISSUE}/*.md
+impacto: {BACKEND|FRONTEND|FULLSTACK}
+```
+
+A skill executa `git commit -n` dos arquivos documentados, push em `{ISSUE}`, e abre PR para a branch de destino da ISSUE via `az repos pr create`. Grava `data/{slug}/out/{ISSUE}/entrega.md` com hash + URL de cada PR.
+
+#### Gate Entrega
+
+Apresentar resumo (PRs abertos + commits + arquivos) e perguntar via `AskUserQuestion`:
+- options: ["Prosseguir para Step 5", "Ajustar PR", "Cancelar"]
+
+### Step 5 — Product Owner Final
+
+> 🔁 **Tracking (convencao):** cercar com `start-step` + `end-step`, `--agent-id product_owner_final_basic --step-order 5`. `--output-summary` deve incluir parecer (ENTREGUE/AJUSTAR) + razão de % de CAs atendidos.
+
+Acao:
+
+1. Invocar `runSubagent` com o agente `product_owner_final_basic`.
+2. Passar no prompt:
+   - ISSUE
+   - **Handoff de entrada**: caminho conforme cenario:
+     - FRONTEND ou BACKEND: `{output_path}/handoffs/step-4-to-step-5.md`
+     - FULLSTACK: `{output_path}/handoffs/step-4b-to-step-5.md`
+   - **Cadeia completa de handoffs anteriores** disponivel em `{output_path}/handoffs/` — instrucao de ler todos para confronto contra criterios de aceite originais (Step 1)
+   - Instrucao de CITAR ao menos **1 decisao** + **1 restricao** do handoff de entrada antes de emitir parecer
+   - Instrucao para validar criterios de aceite contra o que foi implementado
+   - Instrucao para emitir parecer: `ENTREGUE` ou `AJUSTAR`
+   - Instrucao para validar a entrega contra os criterios de aceite do `spec.md` e criar `results/product-owner-final.executive-report.md` + `results/product-owner-final.final-checklist.md` (templates em `.ai/_shared/templates/agents/result/`)
+   - **Instrucao obrigatoria de publicacao no tracker** (ver detalhamento na secao **Publicacao da Ata Final no Tracker** abaixo): redigir e publicar como comentario na issue um resumo executivo no formato de "ata final do projeto", usando a skill de tracker configurada no agente (ex.: `jira-connector`)
+3. Coletar output. **Validar** citacao do handoff de entrada — re-invocar se faltar.
+
+#### Publicacao da Ata Final no Tracker
+
+Apos finalizar o `results/product-owner-final.executive-report.md`, o `product_owner_final_basic` DEVE publicar, via skill de tracker configurada no agente (ex.: `jira-connector`), um comentario na issue contendo a **ata final do projeto**, seguindo este formato:
+
+```markdown
+# Ata Final — {ISSUE}
+
+## Status da Atividade
+**{ENTREGUE | AJUSTAR}** — emitido pelo Product Owner Final em {timestamp}.
+
+## Resumo Executivo
+3-6 linhas em prosa explicando o que foi entregue na pratica, em linguagem
+acessivel a stakeholders nao-tecnicos. Cobrir:
+- Objetivo de negocio atendido
+- Solucao implementada
+- Repositorios impactados (lista por nome amigavel)
+
+## Criterios de Aceite
+
+| # | Criterio | Status | Evidencia |
+|---|---|---|---|
+| CA-01 | {descricao curta do criterio} | ATENDIDO / PARCIAL / NAO ATENDIDO | {arquivo/teste/screenshot} |
+| CA-02 | ... | ... | ... |
+
+## Implementacao Realizada
+
+### Backend (se aplicavel)
+- Componentes/arquivos alterados ou criados (lista curta)
+- Endpoints novos, se houver
+
+### Frontend (se aplicavel)
+- Componentes/telas alterados ou criados
+- Rotas/labels novas, se houver
+
+## Branches e Pull Requests
+
+| Repositorio | Branch | PR |
+|---|---|---|
+| {repo} | {branch_name ou "criado manualmente pelo dev"} | {link da PR ou "pendente"} |
+
+> No workflow-basic as branches sao criadas manualmente pelo dev (nao ha
+> automacao). Listar o que foi reportado pelos agentes de implementacao
+> nos handoffs, ou "n/a" se nao houve branch (alteracao apenas de
+> documentacao, por exemplo).
+
+## Tempo e Esforco
+
+- Tempo total decorrido: {duracao wall-clock}
+- Iteracoes (ajustes solicitados): {N total}
+- Agentes invocados: {N total incluindo re-invocacoes}
+
+## Documentos de Referencia
+
+- Relatorio de Finalizacao: `data/{slug}/out/{ISSUE}/workflow-finalization-report.md` (no repo do orquestrador)
+- Licoes Aprendidas: `data/{slug}/out/{ISSUE}-lessons-learned.md`
+- Aprovacao Final: `data/{slug}/out/{ISSUE}/results/product-owner-final.executive-report.md`
+
+## Observacoes Finais
+
+{Pontos relevantes que stakeholders devem saber, riscos remanescentes,
+melhorias futuras sugeridas, agradecimentos. Vazio se nao houver.}
+
+---
+_Gerado automaticamente pelo workflow-basic. Workflow ID: basic. Step 5 — Product Owner Final._
+```
+
+Regras criticas para a publicacao:
+
+- Sempre publicar mesmo se o parecer for `AJUSTAR` — a ata documenta o que **foi tentado** e por que nao foi aceito.
+- Linguagem acessivel: este comentario eh lido por stakeholders de negocio, nao so devs.
+- Nao incluir codigo, stack traces ou paths internos do orquestrador no corpo do comentario — esses ficam nos artefatos referenciados.
+- Se a issue ja tiver uma ata anterior (caso de Reabrir step + nova execucao), publicar nova ata mantendo a anterior — nao apagar historico.
+- Em caso de falha da skill de tracker (ex.: Cloudflare 403, token invalido), salvar o conteudo da ata em `{output_path}/ata-final-tracker.md` e reportar ao usuario para publicar manualmente.
+
+Gate Final:
+
+1. Apresentar parecer final ao usuario.
+2. Perguntar com `AskUserQuestion`:
+   - header: "Gate Final - Conclusao"
+   - question: "Workflow concluido com parecer {PARECER}. Deseja finalizar ou reabrir algum step?"
+   - options: ["Finalizar", "Reabrir step"]
+3. Tratamento:
+   - `Finalizar`: gerar **OBRIGATORIAMENTE** os dois artefatos descritos abaixo (Relatorio de Finalizacao + Licoes Aprendidas) antes de encerrar com sucesso.
+   - `Reabrir step`: perguntar qual step reabrir (1-5) e voltar mantendo contexto acumulado.
+
+#### Artefatos obrigatorios ao Finalizar
+
+1. **Relatorio de Finalizacao** — salvar em `{output_path}/workflow-finalization-report.md` (ver template na secao **Relatorio de Finalizacao** abaixo).
+2. **Licoes Aprendidas** — salvar em `data/{slug}/out/{ISSUE}-lessons-learned.md` usando o template oficial em [`.ai/_shared/templates/lessons-learned.md`](../../templates/lessons-learned.md). Preencher com:
+   - Resumo executivo da implementacao
+   - Criterios de aceite com status `IMPLEMENTADO` / `PARCIAL` / `NAO IMPLEMENTADO` e evidencia de cada
+   - O que funcionou bem (decisoes que devem ser repetidas em issues futuras)
+   - O que nao funcionou ou exigiu ajuste (decisoes a evitar)
+   - Padroes reutilizaveis identificados durante a implementacao
+
+Nao chamar "Finalizar" sem que os dois arquivos existam em disco.
+
+## Passagem de Bastao (Handoff)
+
+Contrato formal de transferencia de contexto entre steps. Cada handoff eh um documento **escrito pela skill orquestradora** (nao pelo subagente) ao final de cada step aprovado, e lido pelo subagente do step seguinte como insumo obrigatorio.
+
+### Persistencia
+
+- Pasta: `{output_path}/handoffs/` (criada no Bootstrap se nao existir)
+- Nomenclatura: `step-{N}-to-step-{N+1}.md`
+- Caso FULLSTACK no Step 4: tambem gerar `step-4a-to-step-4b.md`
+- Pasta `handoffs/` faz parte do `{output_path}` e eh referenciada pelo Relatorio de Finalizacao
+
+### Estrutura obrigatoria do handoff
+
+Cada arquivo segue exatamente esta estrutura (6 blocos fixos):
+
+```markdown
+# Handoff — Step {N} ({Agente origem}) → Step {N+1} ({Agente destino})
+
+## Resumo executivo
+3-5 linhas em prosa. O que o agente origem produziu, em linguagem natural, sem jargao.
+
+## Decisoes tomadas
+- {decisao 1} — justificativa: {por que}
+- {decisao 2} — justificativa: {por que}
+- ...
+
+## Artefatos produzidos
+
+| Arquivo | Caminho completo | Proposito |
+|---|---|---|
+| ... | ... | ... |
+
+## Restricoes e premissas para o proximo agente
+- {restricao 1} — por que ela importa para o step seguinte
+- {premissa 1} — em que condicao ela pode ser revisada
+- ...
+
+## Pontos em aberto
+- {ambiguidade 1} — quem deve decidir e quando
+- {dependencia externa 1} — status atual
+- ... (pode ser vazio; se vazio, escrever "Nenhum")
+
+## O que o proximo agente DEVE entregar
+Instrucao-ancora derivada do step seguinte, escrita pela skill orquestradora. Lista de objetivos concretos, nao abstratos.
+```
+
+### Quando gerar
+
+- **Apos cada Gate aprovado** (Aprovar), ANTES de invocar o proximo agente.
+- Caso o gate retorne `Ajustar`, **nao** regenerar handoff — a re-invocacao do mesmo agente nao muda o contrato com o proximo step.
+- Caso o gate retorne `Cancelar`, gerar handoff parcial marcado `STATUS: CANCELADO em Step {N}` para preservar contexto se o usuario decidir retomar depois.
+
+### Citacao obrigatoria pelo agente destino
+
+Todo subagente que recebe handoff(s) de entrada DEVE, no inicio do proprio output, incluir um bloco:
+
+```markdown
+## Handoff recebido — confirmacao
+
+Decisao citada do handoff `step-{N-1}-to-step-{N}.md`: "{trecho exato}"
+Restricao citada do handoff `step-{N-1}-to-step-{N}.md`: "{trecho exato}"
+```
+
+Se o agente nao incluir esse bloco, a skill orquestradora re-invoca com a mensagem:
+
+> "Output rejeitado: voce nao confirmou leitura do handoff de entrada. Inclua o bloco 'Handoff recebido — confirmacao' citando 1 decisao e 1 restricao do(s) arquivo(s) {caminho(s)} antes de produzir qualquer outro conteudo."
+
+Maximo de 3 re-invocacoes consecutivas por falha de citacao. Apos isso, parar e perguntar ao usuario.
+
+### Uso do handoff pelo Step 5
+
+O `product_owner_final_basic` recebe **um** handoff de entrada (do ultimo agente de implementacao) mas tem acesso completo a pasta `{output_path}/handoffs/`. Deve usar a cadeia inteira ao confrontar criterios de aceite originais (definidos no handoff Step 1) contra o que foi efetivamente entregue.
+
+### Alimentacao do Relatorio de Finalizacao
+
+Os blocos `Decisoes tomadas` e `Pontos em aberto` de todos os handoffs sao **insumo direto** para o Relatorio de Finalizacao e para as Licoes Aprendidas. A skill nao precisa re-extrair informacao do output bruto dos agentes — ja esta destilada nos handoffs.
+
+## Visibilidade de Progresso
+
+Usar `manage_todo_list` para manter visibilidade ao usuario:
+
+```
+1. Step 1: Product Owner
+2. Gate 1: Aprovacao HI
+3. Step 2: Requirements Analyst
+4. Gate 2: Aprovacao HI
+5. Step 3: Systems Architect
+6. Gate 3: Aprovacao HI
+7. Step 4: Implementacao ({Frontend|Backend|Fullstack})
+8. Gate 4: Aprovacao HI (por agente invocado)
+9. Step 5: Product Owner Final
+10. Gate Final: Conclusao
+```
+
+## Tratamento de Falhas
+
+- Se subagente falhar: reportar ao usuario, perguntar se quer re-tentar ou cancelar.
+- Se usuario cancelar: registrar ponto de parada no log de execucao.
+- Se usuario pedir reabrir step: voltar ao step mantendo contexto dos anteriores.
+- Se gate retornar `Ajustar` 3 vezes consecutivas no mesmo step: perguntar se quer cancelar o workflow.
+
+## Relatorio de Finalizacao
+
+Gerado **obrigatoriamente** no Gate Final quando o usuario escolhe `Finalizar`. Tambem gerado em caso de cancelamento, com status apropriado.
+
+Caminho: `{output_path}/workflow-finalization-report.md`.
+
+### Coleta de metricas durante a execucao
+
+Para preencher o relatorio, manter ao longo de todos os steps:
+
+- **Timestamp de inicio** — capturado no Bootstrap.
+- **Timestamp de inicio e fim de cada step** — capturado ao invocar/concluir cada subagente.
+- **Contador de ajustes por step** — incrementar a cada `Ajustar` no respectivo gate.
+- **Contador de agentes invocados** — total de chamadas a `runSubagent` no workflow.
+- **Lista de artefatos gerados** — caminho completo de cada arquivo produzido.
+
+### Calculo de % de finalizacao
+
+- Numerador: criterios de aceite marcados como `ATENDIDO` pelo Product Owner Final no Step 5.
+- Denominador: total de criterios de aceite definidos pelo Product Owner no Step 1.
+- Se Step 5 nao executou (workflow cancelado antes), reportar `% nao aplicavel` e listar criterios pendentes.
+
+### Calculo de esforco
+
+Esforco expresso como **3 dimensoes objetivas** (sem tracking externo):
+
+1. **Iteracoes**: soma dos contadores de `Ajustar` em todos os gates. Cada iteracao representa uma re-invocacao do agente apos feedback.
+2. **Agentes invocados**: total de chamadas a `runSubagent` (incluindo re-invocacoes por `Ajustar`).
+3. **Tempo ativo por step**: duracao real entre inicio e fim de cada subagente, somada.
+
+### Template do relatorio
+
+```markdown
+# Relatorio de Finalizacao - {ISSUE}
+
+## Metadata
+- ISSUE: {ISSUE}
+- Titulo: {titulo da issue}
+- Workflow: basic
+- IMPACTO: {FRONTEND|BACKEND|FULLSTACK}
+- Inicio: {timestamp inicio}
+- Fim: {timestamp fim}
+- Tempo decorrido total: {duration wall-clock}
+- Status: CONCLUIDO / CANCELADO em Step {N}
+- Parecer Final do PO: {ENTREGUE | AJUSTAR | N/A}
+
+## O Que Foi Feito
+
+Sintese narrativa do que a atividade entregou, em 3-6 linhas. Cobrir:
+- Objetivo da issue
+- Solucao implementada (resumo)
+- Componentes/repositorios impactados
+- Artefatos principais produzidos
+
+## Porcentagem de Finalizacao
+
+- **Conclusao geral: {X}%**
+- Criterios de aceite atendidos: {N atendidos} de {N total}
+- Detalhamento por criterio:
+  - CA-01: {descricao curta} — ATENDIDO / PARCIAL / NAO ATENDIDO
+  - CA-02: ...
+  - ...
+
+## Tempo Decorrido
+
+| Step | Inicio | Fim | Duracao |
+|---|---|---|---|
+| 1 - Product Owner | {ts} | {ts} | {dur} |
+| 2 - Requirements Analyst | {ts} | {ts} | {dur} |
+| 3 - Systems Architect | {ts} | {ts} | {dur} |
+| 4 - Implementacao ({agente}) | {ts} | {ts} | {dur} |
+| 5 - Product Owner Final | {ts} | {ts} | {dur} |
+| **Total wall-clock** | {ts inicio} | {ts fim} | **{dur total}** |
+
+## Esforco
+
+- **Iteracoes (ajustes solicitados)**: {N total}
+  - Step 1: {N}
+  - Step 2: {N}
+  - Step 3: {N}
+  - Step 4: {N}
+  - Step 5: {N}
+- **Agentes invocados (incluindo re-invocacoes)**: {N total}
+- **Tempo ativo somado (sem ociosidade humana entre gates)**: {dur}
+
+## Steps Executados
+
+### Step 1 - Product Owner
+- Status: APROVADO / AJUSTADO (Nx) / NAO EXECUTADO
+- Artefatos: [lista com caminho completo]
+- Resumo: {linha sobre o entregavel}
+
+### Step 2 - Requirements Analyst
+- Status: ...
+- Artefatos: ...
+- Resumo: ...
+
+### Step 3 - Systems Architect
+- Status: ...
+- IMPACTO declarado: {FRONTEND|BACKEND|FULLSTACK}
+- Artefatos: ...
+- Resumo: ...
+
+### Step 4 - Implementacao
+- Agente(s) invocado(s): ...
+- Status: ...
+- Artefatos de codigo: [lista dos arquivos `.cs` / `.ts` / `.html` alterados ou criados]
+- Resumo: ...
+
+### Step 5 - Product Owner Final
+- Status: ...
+- Parecer: ENTREGUE / AJUSTAR
+- Artefatos: ...
+
+## Documentos Relacionados
+
+- Licoes Aprendidas: `data/{slug}/out/{ISSUE}-lessons-learned.md`
+- Refinamento Tecnico: `data/{slug}/out/{ISSUE}/` (se aplicavel)
+- Pasta de saida do workflow: `{output_path}/`
+
+## Parecer Final
+{texto integral do parecer do PO Final ou motivo do cancelamento}
+```
+
+## Licoes Aprendidas
+
+Gerado **obrigatoriamente** junto com o Relatorio de Finalizacao quando `Finalizar`.
+
+Caminho: `data/{slug}/out/{ISSUE}-lessons-learned.md`.
+
+Template oficial: [`.ai/_shared/templates/lessons-learned.md`](../../templates/lessons-learned.md). Seguir a estrutura do template e preencher com base nos outputs reais dos steps:
+
+- **Metadata**: titulo da issue, complexidade observada (baixa/media/alta), duracao total, % de implementacao
+- **Resumo da Implementacao**: o que foi alterado em cada repositorio
+- **Criterios de Aceite**: status de cada CA com evidencia (teste, screenshot, arquivo)
+- **O Que Funcionou Bem**: decisoes a repetir em issues futuras (ex.: padroes reutilizados, ferramentas que aceleraram)
+- **O Que Nao Funcionou**: decisoes a evitar, retrabalho identificado, suposicoes erradas
+- **Padroes Reutilizaveis**: identificacao de codigo, componentes ou abordagens que podem virar referencia para outras issues
+
+Se o campo `Sprint` do template nao estiver disponivel, omitir a linha (Sprint foi removido do gate de coleta em §5.0).
+
+
+
+## Tracking de Atividades (obrigatorio, {ApiBaseUrl})
+
+Toda execucao deste workflow eh rastreada pela API .NET do Orchestrator
+(`PeopleBudget.Orchestrator.API`), acessada pela base URL **`{ApiBaseUrl}`** —
+emitida pelo hook `ensure_tracking_api` (ultima linha do STDOUT:
+`TRACKING_BASE_URL=...`) ou definida via env `PEOPLEBUDGET_BASE_URL`.
+
+### Bootstrap (antes do Step 1)
+
+**Antes** de invocar qualquer agente, executar **obrigatoriamente** o hook:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" ensure_tracking_api
+```
+
+Comportamento:
+- Resolve o ambiente via env `PEOPLEBUDGET_ENV` (local / hml / prod) e a base URL `{ApiBaseUrl}` via env `PEOPLEBUDGET_BASE_URL` (quando definida).
+- Em `local`: faz health check em `{ApiBaseUrl}`. Se nao responder, sobe a API via `dotnet run` em background e aguarda ate `startup_timeout_seconds`.
+- Em `hml` / `prod`: faz health check na `{ApiBaseUrl}` do ambiente. Se falhar, exit 1.
+
+Se exit != 0, **NAO iniciar o workflow** — tracking eh obrigatorio.
+
+A ultima linha do STDOUT contem `TRACKING_BASE_URL=...` que o orquestrador deve usar nas chamadas subsequentes.
+
+
+### Sessao do usuario (apos garantir API rodando)
+
+A API de tracking exige Bearer JWT. Desde a RIC-136 o hook **nao autentica**: quem autentica e o
+Portal, que grava a sessao do usuario logado em ``~/.peoplebudget/sessions/{userId}.env``. Para
+conferir antes de comecar:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" auth_status
+```
+
+Comportamento:
+- Exit 0: ha sessao valida — mostra usuario, validade e o arquivo lido.
+- Exit 1: nao ha sessao. **NAO prosseguir**; faca login no Portal e repita.
+- A sessao usada e a informada pelo orquestrador em ``PEOPLEBUDGET_SESSION_USER`` (spawn pelo
+  Portal) ou, em terminal aberto a mao, a apontada por ``sessions/current``. Nunca "a mais recente".
+
+``auth_login`` continua aceito como alias e imprime o mesmo diagnostico.
+
+Nao existem mais ``PEOPLEBUDGET_USER`` / ``PEOPLEBUDGET_PASS``: senha de conta em variavel de
+ambiente saiu junto com o login automatico. Token expirado exige **novo login no Portal**.
+
+Os hooks ``ma-hooks track_activity`` carregam automaticamente o token da sessao para todas as
+chamadas a API.
+
+### Identidade das acoes
+
+Toda acao de tracking sai com a identidade do usuario logado no Portal — nao ha usuario padrao
+nem credencial compartilhada. Detalhes de operacao local em
+`src/backend/README-operacao-local.md`.
+
+### Registro de eventos via `ma-hooks track_activity`
+
+Para cada momento-chave do workflow, executar:
+
+**Imediatamente apos Bootstrap e antes do Step 1:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-activity \
+       --issue {ISSUE} \
+       --workflow <basic|sdd-simple> \
+       --projects <lista CSV se ja conhecida, senao vazio>
+```
+
+STDOUT retorna `TRACKING_EXECUTION_ID={id}` — guardar para uso nas chamadas seguintes (o hook persiste tambem em `data/{slug}/out/{ISSUE}/tracking.json`).
+
+**Antes de invocar cada agente:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+       --issue {ISSUE} \
+       --agent-id <id_do_agente> \
+       --step-order <N>
+```
+
+**Apos coletar output do agente:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+       --issue {ISSUE} \
+       --agent-id <id_do_agente> \
+       --step-order <N> \
+       --output-summary "<3-5 linhas do que o agente entregou>"
+```
+
+**A cada `Ajustar` num Gate (loop de retentativa):**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity retry \
+       --issue {ISSUE} \
+       --agent-id <id_do_agente> \
+       --step-order <N> \
+       --reason "<motivo do Ajustar dado pelo usuario>"
+```
+
+**No Gate Final ao escolher Finalizar:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-activity \
+       --issue {ISSUE} \
+       --status completed \
+       --final-verdict "ENTREGUE|AJUSTAR"
+```
+
+**Em caso de Cancelar / falha:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-activity \
+       --issue {ISSUE} \
+       --status failed \
+       --final-verdict "motivo do cancelamento ou falha"
+```
+
+### O que fica rastreado
+
+- **Inicio + fim de cada atividade** com duracao total
+- **Cada step** com agente responsavel, timestamp inicio/fim, duracao, output summary
+- **Contagem de retentativas** por agente (loop de Ajustar) e total da atividade
+- **Status final** (completed / failed / cancelled) + parecer
+
+Espelho local sempre persistido em `data/{slug}/out/{ISSUE}/tracking.json`, mesmo se a API ficar offline durante a execucao.
+
+## Hooks de Qualidade (obrigatorios em cada Step)
+
+Para garantir que cada agente cumpriu sua tarefa antes da passagem de bastao, **3 hooks de validacao** sao executados nos pontos abaixo:
+
+### 1. `step_completion` — apos cada agente concluir o output
+
+Disparado **antes de gerar o handoff** ao fim de cada Step:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" step_completion \
+       --agent-id <id_do_agente> \
+       --issue {ISSUE} \
+       --output-dir data/{slug}/out/{ISSUE} \
+       --workflow basic
+```
+
+Valida:
+- Artefatos declarados no catalogo de agentes da API (Agent.outputs[], filtrados pela variante do workflow) existem e tem conteudo minimo (>= 300 chars)
+- Cabecalho de cada artefato menciona a ISSUE
+
+Se exit 1 → re-invocar o agente pedindo para completar o que esta faltando. NAO gerar handoff. NAO chamar proximo agente.
+
+### 2. `handoff_quality` — apos gerar cada handoff
+
+Disparado **logo apos** escrever `{output_path}/handoffs/step-N-to-step-N+1.md`:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" handoff_quality \
+       --handoff data/{slug}/out/{ISSUE}/handoffs/step-N-to-step-N+1.md
+```
+
+Valida:
+- Os 6 blocos obrigatorios estao presentes e preenchidos (Resumo executivo, Decisoes tomadas, Artefatos produzidos, Restricoes e premissas, Pontos em aberto, O que o proximo agente DEVE entregar)
+- `Decisoes tomadas` tem pelo menos 1 bullet
+- `Artefatos produzidos` tem pelo menos 1 item (tabela ou bullet)
+- Tamanho total >= 400 chars
+
+Se exit 1 → orquestrador (nao o agente) reescreve o handoff com os blocos faltantes. NAO invocar proximo agente sem handoff valido.
+
+### 3. `lessons_learned_quality` — antes do Gate Final aceitar `Finalizar`
+
+Disparado **apos** o PO Final escrever `data/{slug}/out/{ISSUE}-lessons-learned.md`:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" lessons_learned_quality \
+       --issue {ISSUE}
+```
+
+Valida:
+- Tamanho minimo (>= 1500 chars)
+- Cabecalho menciona ISSUE
+- Secoes obrigatorias presentes: Resumo da Implementacao, Criterios de Aceite, O Que Funcionou Bem, O Que Nao Funcionou
+- Criterios de Aceite com status IMPLEMENTADO/PARCIAL/NAO IMPLEMENTADO
+- Sem placeholders criticos do template
+
+Se exit 1 → NAO permitir `Finalizar`. PO Final deve revisar e completar.
+
+### Resumo do ciclo de qualidade por Step
+
+```
+agente produz output
+  → step_completion (artefatos OK?)
+    → orquestrador escreve handoff
+      → handoff_quality (6 blocos OK?)
+        → invocar proximo agente
+```
+
+E no fim do workflow:
+
+```
+PO Final escreve lessons-learned.md
+  → lessons_learned_quality (template OK?)
+    → liberar Gate Final para Finalizar
+```
+
+## Regras Inegociaveis
+
+- Sempre invocar agentes na ordem: `product_owner_basic` → `requirements_analyst_basic` → `systems_architect_basic` → `{frontend_specialist|expert_developer|ambos}` → `product_owner_final_basic`.
+- Sempre carregar `agent.md` + `instructions.md` + `guardrails.md` do papel antes de invoca-lo.
+- Sempre carregar `global.guardrails.md`.
+- Sempre passar pelo gate HI entre Steps.
+- Step 4 NUNCA pode ser invocado sem decisao explicita de IMPACTO no output do Step 3.
+- Nunca pular o Step 5 — a aprovacao final do PO eh obrigatoria.
+- Output salvo sempre em `data/{slug}/out/{ISSUE}/` (sem `sprint{N}`).
+- **Apos cada Gate aprovado** (Aprovar), gerar handoff em `{output_path}/handoffs/step-{N}-to-step-{N+1}.md` ANTES de invocar o proximo agente. NUNCA invocar agente do Step seguinte sem o handoff em disco.
+- Todo agente que recebe handoff de entrada DEVE incluir bloco "Handoff recebido — confirmacao" citando 1 decisao + 1 restricao. Se nao incluir, re-invocar com mensagem-padrao da secao **Passagem de Bastao**. Maximo 3 re-invocacoes consecutivas por falha de citacao.
+- No Gate Final com escolha `Finalizar`, **NUNCA** encerrar o workflow sem gerar em disco:
+  1. `{output_path}/workflow-finalization-report.md` (Relatorio de Finalizacao com % de finalizacao, tempo decorrido e esforco)
+  2. `data/{slug}/out/{ISSUE}-lessons-learned.md` (Licoes Aprendidas usando o template oficial)
+- Step 5 NUNCA pode encerrar sem **publicar a Ata Final no tracker** via skill de tracker configurada no agente (ex.: `jira-connector`), no formato definido na secao **Publicacao da Ata Final no Tracker**. Se a publicacao falhar, salvar fallback em `{output_path}/ata-final-tracker.md` e reportar ao usuario — mas o agente nao pode silenciar a falha.
+- A Ata publicada deve ser legivel por stakeholders nao-tecnicos: sem stack traces, sem paths internos do orquestrador, sem jargao desnecessario.
+- Apos cada Step e ANTES de gerar handoff, executar `step_completion` com o agent_id correspondente. Se exit 1, NAO gerar handoff — re-invocar agente.
+- Apos gerar cada handoff, executar `handoff_quality` apontando para o arquivo. Se exit 1, reescrever o handoff (responsabilidade do orquestrador, nao do agente).
+- Apos PO Final escrever `lessons-learned.md` e ANTES de aceitar `Finalizar` no Gate Final, executar `lessons_learned_quality`. Se exit 1, NAO permitir Finalizar — pedir PO Final para completar.
+- Bootstrap NUNCA pode pular `ma-hooks ensure_tracking_api`. Se a API nao responder (local nem auto-start funcionou, hml/prod offline), workflow nao inicia.
+- TODO step deve ser cercado por `start-step` e `end-step` via `ma-hooks track_activity`.
+- TODO `Ajustar` num Gate deve registrar `retry` antes de re-invocar o agente.
+- Gate Final `Finalizar` deve chamar `end-activity --status completed` ANTES de declarar o workflow concluido.
+- Manter coleta continua de metricas (timestamps por step, contador de ajustes por gate, lista de artefatos) durante TODO o workflow para alimentar os dois artefatos finais. Destilacao das decisoes vem dos handoffs persistidos em `{output_path}/handoffs/`.
+
+Ao realizar um commit autorizado neste projeto, use obrigatoriamente `git commit -n -m "..."` (`-n` equivale a `--no-verify`). Omitir `-n` aciona pre-commit/pretty-quick, pode repetir validacoes demoradas e alterar o diff. Execute build, testes e revisoes exigidos antes do commit; `-n` nao comprova nem dispensa essas validacoes. Preserve o commit_no_verify_enforcer e os demais controles do orquestrador; nao os desative para contornar esta regra.
+
+### Aprovacao humana do plan.md e escopo dos CAs
+Esta regra substitui a exigencia de conferir todos os CAs originais quando existe escopo parcial
+aprovado pelo humano. ExpertDeveloper: apos criar/ler o plan.md e definir os criterios no item 2,
+marque acceptance-plan com evidencia e consulte o retorno de checklist_check/checklist_get.
+Se acceptanceScope.approvedAt estiver vazio, PARE esta chamada e devolva um resumo do plano pronto
+para aprovacao humana. Nao implemente nem marque outros CAs, nao avalie o item 3 nem os seguintes.
+O runtime abre o gate apos o item 2, dentro da etapa. Este gate nao e o handoff para CodeReviewer.
+
+Somente o usuario humano escolhe os CAs no Portal e aprova o escopo. O gate registra o usuario,
+data, versao do plano e os IDs escolhidos. Se quatro de cinco CAs foram implementados e o humano
+aprovar esses quatro, somente eles entram na conferencia do diff do item 3 e nas revisoes seguintes.
+O quinto continua visivel e pendente, fora do escopo desta aprovacao. Nao o marque como sucesso,
+nao aplicavel ou entregue, e nao o retome automaticamente para tentar liberar a etapa.
+Se o humano incluir um CA ainda pendente na aprovacao, desenvolva-o e registre evidencia antes do diff.
+
+Na retomada, leia acceptanceScope.approvedCriterionIds e items.inApprovedScope em checklist_get e
+o plan.md sincronizado. Preserve o trabalho validado. Os gates de passagem entre agentes continuam
+obrigatorios. CodeReviewer e ProductOwnerFinal conferem o escopo que o humano aprovou, e preservam
+as pendencias excluidas nos resumos de entrega, PR e tracker. Nao declare toda a ISSUE atendida
+quando o humano aprovou somente parte dos CAs. Qualquer ampliacao de escopo exige nova decisao humana.

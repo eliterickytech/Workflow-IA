@@ -1,0 +1,36 @@
+{
+  "legacy": "ValueClass/classes-de-valor.js",
+  "name": "Classes de valor",
+  "description": "Extrai classes de valor com a empresa, codigo, descricao e situacao. Conversao de Scripts/ValueClass/classes-de-valor.js. Inclui ativas e inativas quando Active nao e informado e preserva classes sem empresa vinculada. CSV separado por ponto e virgula: Empresa, Codigo (Number), Code, Descricao, Ativo.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "CompanyGroupId", "type": "guid", "required": false, "label": "Grupo de empresas", "description": "Opcional. ID CSUUID do grupo; vazio inclui todos os grupos do tenant selecionado." },
+    { "name": "Active", "type": "bool", "required": false, "label": "Ativo (true/false; vazio = todos)", "description": "Opcional. Vazio inclui ativas e inativas; true somente ativas; false somente inativas." }
+  ],
+  "steps": [
+    {
+      "id": "classes_de_valor",
+      "kind": "aggregate",
+      "collection": "ValueClass",
+      "pipeline": [
+        { "$match": {
+          "CompanyGroupId": { "$optional": "CompanyGroupId", "value": { "$param": "CompanyGroupId" } },
+          "Active": { "$optional": "Active", "value": { "$param": "Active" } }
+        } },
+        { "$lookup": { "from": "Employer", "localField": "EmployerId", "foreignField": "_id", "as": "Employer" } },
+        { "$unwind": { "path": "$Employer", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+          "_id": 0,
+          "Empresa": { "$ifNull": ["$Employer.LegalName", ""] },
+          "Codigo (Number)": { "$trim": { "input": { "$ifNull": ["$Number", ""] } } },
+          "Code": { "$ifNull": ["$Code", ""] },
+          "Descricao": { "$ifNull": ["$Name", ""] },
+          "Ativo": { "$cond": ["$Active", "Sim", "Nao"] }
+        } },
+        { "$sort": { "Empresa": 1, "Codigo (Number)": 1 } }
+      ],
+      "columns": ["Empresa", "Codigo (Number)", "Code", "Descricao", "Ativo"]
+    }
+  ]
+}

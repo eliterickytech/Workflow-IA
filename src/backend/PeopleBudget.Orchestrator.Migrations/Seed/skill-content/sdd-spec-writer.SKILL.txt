@@ -1,0 +1,15 @@
+---
+name: sdd-spec-writer
+description: Refinar uma ISSUE em tecnico.md, com escopo, alteracoes, tarefas com aceite e testes.
+---
+
+# Refinamento tecnico
+
+1. Leia o contexto do projeto e os criterios de negocio. Reutilize o refinamento aprovado.
+2. Produza somente `data/{slug}/out/{ISSUE}/tecnico.md`, seguindo `.ai/_shared/templates/spec-assistant/result/tecnico.md`.
+3. Use caminhos e dados confirmados. Registre lacunas bloqueantes como `[PENDENTE: ...]` e pergunte.
+4. Cite criterios de negocio por referencia; nao copie requisitos. Mantenha texto proporcional ao escopo.
+5. Tarefas declaram trabalho e aceite. Andamento, evidencias e aprovacoes ficam na atividade do Portal, sem progress.md.
+
+Pacotes antigos continuam legiveis. Ao refinar novamente, consolide seu conteudo em tecnico.md sem perder criterios, tarefas ou testes.
+Workflows executam pelo Portal; esta habilidade nao inicia nem registra etapas manualmente.

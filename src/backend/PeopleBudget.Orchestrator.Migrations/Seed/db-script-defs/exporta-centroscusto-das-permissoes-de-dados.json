@@ -1,0 +1,94 @@
+{
+  "legacy": "CostCenter/Exporta_CentrosCusto_das_Permissoes_de_dados.js",
+  "name": "Centros de custo das permissoes de dados",
+  "description": "Para as permissoes de dados ativas informadas por nome que restringem centro de custo ou grupo de centro de custo, lista os centros de custo liberados: os diretos e os dos grupos (inclusive subgrupos ativos). CSV com PermissionDataAccessName, CostCenterGroupName (primeiro grupo do CC), CostCenterCode e CostCenterName.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "PermissionDataAccessNames", "type": "string[]", "required": true, "label": "Nomes das permissoes de dados" }
+  ],
+  "steps": [
+    {
+      "id": "centros_das_permissoes",
+      "kind": "aggregate",
+      "collection": "PermissionDataAccess",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "Name": { "$in": { "$param": "PermissionDataAccessNames" } },
+            "$or": [
+              { "CostCenters.AllowAll": false, "CostCenters.Items.0": { "$exists": true } },
+              { "CostCenterGroups.AllowAll": false, "CostCenterGroups.Items.0": { "$exists": true } }
+            ]
+        } },
+        { "$unwind": { "path": "$_id", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": {
+            "from": "CostCenter",
+            "let": { "ccIds": "$CostCenters.Items" },
+            "pipeline": [
+              { "$match": { "$expr": { "$and": [ { "$in": ["$_id", "$$ccIds"] }, { "$eq": ["$Active", true] } ] } } },
+              { "$project": { "_id": 1, "Code": 1, "Name": 1 } }
+            ],
+            "as": "DirectCostCenters"
+        } },
+        { "$lookup": {
+            "from": "CostCenterGroup",
+            "let": { "groupIds": "$CostCenterGroups.Items" },
+            "pipeline": [
+              { "$match": { "$expr": { "$and": [ { "$in": ["$_id", "$$groupIds"] }, { "$eq": ["$Active", true] } ] } } },
+              { "$graphLookup": {
+                  "from": "CostCenterGroup",
+                  "startWith": "$_id",
+                  "connectFromField": "_id",
+                  "connectToField": "ParentGroupId",
+                  "as": "Descendants",
+                  "restrictSearchWithMatch": { "Active": true }
+              } },
+              { "$project": { "AllGroups": { "$concatArrays": [ ["$_id"], "$Descendants._id" ] }, "Name": 1 } }
+            ],
+            "as": "GroupHierarchy"
+        } },
+        { "$lookup": {
+            "from": "CostCenterGroupCostCenter",
+            "let": {
+              "allGroupIds": {
+                "$reduce": {
+                  "input": "$GroupHierarchy.AllGroups",
+                  "initialValue": [],
+                  "in": { "$setUnion": ["$$value", "$$this"] }
+                }
+              }
+            },
+            "pipeline": [
+              { "$match": { "$expr": { "$and": [ { "$in": ["$CostCenterGroupId", "$$allGroupIds"] }, { "$eq": ["$Active", true] } ] } } },
+              { "$project": { "CostCenterId": 1, "CostCenterGroupId": 1 } }
+            ],
+            "as": "GroupCostCenters"
+        } },
+        { "$lookup": {
+            "from": "CostCenter",
+            "let": { "ids": "$GroupCostCenters.CostCenterId" },
+            "pipeline": [
+              { "$match": { "$expr": { "$and": [ { "$in": ["$_id", "$$ids"] }, { "$eq": ["$Active", true] } ] } } },
+              { "$project": { "_id": 1, "Code": 1, "Name": 1 } }
+            ],
+            "as": "GroupCostCenterDetails"
+        } },
+        { "$project": {
+            "PermissionDataAccessName": "$Name",
+            "CostCenters": { "$setUnion": ["$DirectCostCenters", "$GroupCostCenterDetails"] }
+        } },
+        { "$unwind": "$CostCenters" },
+        { "$lookup": { "from": "CostCenterGroupCostCenter", "localField": "CostCenters._id", "foreignField": "CostCenterId", "as": "CostCenterGroupLink" } },
+        { "$lookup": { "from": "CostCenterGroup", "localField": "CostCenterGroupLink.CostCenterGroupId", "foreignField": "_id", "as": "CostCenterGroup" } },
+        { "$project": {
+            "PermissionDataAccessName": 1,
+            "CostCenterGroupName": { "$arrayElemAt": ["$CostCenterGroup.Name", 0] },
+            "CostCenterCode": "$CostCenters.Code",
+            "CostCenterName": "$CostCenters.Name"
+        } }
+      ],
+      "columns": ["PermissionDataAccessName", "CostCenterGroupName", "CostCenterCode", "CostCenterName"]
+    }
+  ]
+}

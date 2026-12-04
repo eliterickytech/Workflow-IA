@@ -1,0 +1,134 @@
+---
+name: jira-connector
+description: "Ler e atualizar o Jira do projeto pelas tools jira_* do servidor MCP orchestrator, com a credencial do usuario cadastrada no Portal. Use sempre que precisar ler issues, comentarios, anexos (imagens, PDFs, planilhas), worklogs ou transicoes, buscar por JQL, comentar ou editar comentario, atualizar resumo e descricao, lancar horas, mudar status ou criar issue no Jira."
+---
+
+# Goal
+
+Acesso ao Jira do projeto pelas tools `jira_*` do servidor MCP `orchestrator`. A credencial (host e PAT) e a do usuario, cadastrada em **Configuracao pessoal > Integracoes** no Portal, e o orquestrador a usa na hora da chamada. Nenhum token passa pela skill, pelo prompt ou pela maquina.
+
+## Onde estao as tools
+
+As tools chegam pelo gateway do orquestrador. O nome muda conforme o harness:
+
+| Harness | Nome da tool |
+|---------|--------------|
+| Claude Code | `mcp__peoplebudget__orchestrator__<tool>` |
+| Execucao no servidor (MAF) | `<tool>` |
+| Outros (Codex, Copilot) | a tool `<tool>` do servidor `peoplebudget`, prefixo `orchestrator__` |
+
+Se as tools `jira_*` nao aparecerem, o projeto nao tem o Jira como rastreador ou o usuario ainda nao cadastrou a credencial. Avise e pare: nao existe caminho alternativo.
+
+## Operacoes
+
+| Preciso de | Tool | Parametros |
+|------------|------|------------|
+| Usuario logado no Jira | `jira_get_myself` | - |
+| Ler uma issue (resumo, descricao, tipo, status, prioridade, labels, responsavel, sprint, comentarios, anexos e link) | `jira_get_issue` | `issueKey` |
+| Baixar anexos (imagens, PDFs, planilhas, logs) para analisar | `jira_download_attachments` | `issueKey`, `attachmentIds`, `imagesOnly` |
+| Buscar por JQL | `jira_search_issues` | `jql`, `maxResults` (1-100) |
+| Comentar | `jira_create_comment` | `issueKey`, `body` |
+| Ler horas apontadas | `jira_get_worklogs` | `issueKey` |
+| Lancar horas | `jira_create_worklog` | `issueKey`, `timeSpentSeconds`, `started`, `comment` |
+| Ver transicoes de status | `jira_get_transitions` | `issueKey` |
+| Mudar o status | `jira_update_status` | `issueKey`, `transitionId` |
+| Criar issue | `jira_create_issue` | `projectKey`, `issueType`, `summary`, `description` |
+| Atualizar resumo ou descricao da issue | `jira_update_issue` | `issueKey`, `summary`, `description` |
+| Editar um comentario existente | `jira_update_comment` | `issueKey`, `commentId`, `body` |
+| Relatorio semanal | `jira_weekly_report` | ver a skill `weekly-leader-report` |
+
+Notas:
+- O link de uma issue e o campo `url` de `jira_get_issue` e de `jira_search_issues`. Nao monte link com host digitado.
+- `jira_create_worklog`: `timeSpentSeconds` em segundos (3h = 10800); `started` em ISO 8601 com fuso (`2026-05-21T08:00:00-03:00`); vazio = agora.
+- `jira_update_status`: pegue o `id` em `jira_get_transitions` antes; o nome da transicao varia por projeto.
+- `jira_update_issue`: a `description` informada SUBSTITUI a atual, em Jira Wiki Markup (`h2.`, `*negrito*`, `{code}`, listas com `*`). Leia com `jira_get_issue`, preserve o que deve ficar e mostre o texto final ao usuario antes de gravar. E a mesma escrita que o Portal faz ao publicar o refinamento.
+- `jira_update_comment`: o `commentId` vem de `comments` em `jira_get_issue`; so edite comentario do proprio usuario.
+- Toda operacao que altera a issue (comentario, horas, status, criacao) e de escrita: confirme com o usuario antes, salvo quando o workflow ja define o passo.
+
+## Anexos
+
+Print de tela, planilha e PDF anexados a issue costumam ter o que a descricao nao diz. Para analisar uma issue:
+
+1. `jira_get_issue` lista os anexos em `attachments` (id, nome, tipo e tamanho).
+2. `jira_download_attachments` baixa para `data/<projeto>/out/<ISSUE>/anexos/` e devolve o `path` de cada arquivo. Sem `attachmentIds` baixa todos; `imagesOnly: true` baixa so as imagens.
+3. Leia cada arquivo pelo caminho com a ferramenta de leitura de arquivo: imagens e PDFs abrem direto.
+
+Limites: 25 MB por anexo e 100 MB por chamada; o que passar volta em `skipped` com o motivo. A pasta `data/` nao vai para o git, mas o anexo e dado de cliente: nao copie o conteudo para fora da pasta da atividade.
+
+## Hotfix ou normal
+
+Usada pela skill `git-branch-setup` para escolher a base da branch. Leia a issue com `jira_get_issue`:
+
+| Sinal na issue | Classificacao |
+|---|---|
+| Tipo `Hotfix`, `Manutencao`/`Manutenção`, `Incidente` ou `Bug de Producao` | hotfix |
+| Label `hotfix` (qualquer caixa), em qualquer tipo | hotfix |
+| Story, Melhoria, Tarefa, Spike, Apoio, Bug sem a label `hotfix` | normal |
+
+Tipo fora da tabela e sem label: pergunte. Devolva a classificacao com o motivo (ex.: "Tipo Manutencao").
+
+## JQL
+
+- Issues do usuario: `assignee = currentUser()`.
+- Horas do periodo: `worklogAuthor = currentUser() AND worklogDate >= "yyyy-MM-dd" AND worklogDate <= "yyyy-MM-dd"`.
+- Status inexistente no projeto devolve erro de JQL. Prefira `statusCategory in ("To Do","In Progress","Done")` quando nao souber os nomes.
+- Use sempre `ORDER BY` para resultado estavel.
+
+## Comentarios
+
+O Jira desta instalacao usa **Jira Wiki Markup**, nao Markdown. Comentario gerado por agente segue este modelo:
+
+```
+h3. {emoji} {Titulo da Atualizacao}
+
+*Data:* {DD/MM/AAAA HH:MM}
+*Agente:* {nome do agente}
+*Sprint:* {numero da sprint}
+
+----
+
+{Conteudo}
+
+----
+
+_Comentario gerado automaticamente pelo PeopleBudget Orchestrator._
+```
+
+| Tipo | Emoji |
+|------|-------|
+| Contexto de negocio | (i) |
+| Especificacao tecnica | (/) |
+| Arquitetura | (*) |
+| Implementacao | (on) |
+| Code review | (?) |
+| Aprovacao final | (y) |
+| Ajuste solicitado | (!) |
+| Cancelamento | (x) |
+
+## Integracao com o workflow
+
+Quando chamada por um step do workflow ou pelo Product Owner Final:
+
+1. Receber o contexto do step (resumo, artefatos, parecer).
+2. Montar o comentario em Wiki Markup no modelo acima.
+3. Publicar com `jira_create_comment`.
+4. Se o parecer for ENTREGUE, perguntar ao usuario se deve mudar o status (`jira_get_transitions` e `jira_update_status`).
+
+## Erros
+
+| Mensagem da tool | O que fazer |
+|------------------|-------------|
+| "Integracao com o Jira nao configurada para o seu usuario" | Pedir ao usuario para cadastrar host e PAT em Configuracao pessoal > Integracoes no Portal |
+| "recusou a sua credencial (HTTP 401)" | PAT vencido: renovar em Configuracao pessoal > Integracoes |
+| "JQL invalida: ..." | Corrigir a consulta; trocar nome de status por `statusCategory` |
+| "Issue 'X' nao encontrada" | Conferir a chave com o usuario |
+| HTTP 403 | Usuario sem permissao no Jira para a operacao |
+
+## Regras
+
+- Jira so pelas tools `jira_*` do gateway. Nunca chame a REST do Jira direto, nem por script.
+- Nunca leia nem peca `JIRA_HOST`, `JIRA_API_TOKEN` ou outra variavel de ambiente, e nunca oriente gravar credencial na maquina.
+- Nunca invente dado do Jira: o que nao veio da tool nao existe.
+- Comentario em Wiki Markup, nunca vazio ou sem contexto.
+- Confirme ao usuario cada escrita feita (comentario, horas, status, issue criada), com o link.
+- Datas em `America/Sao_Paulo` quando relevante.

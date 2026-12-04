@@ -1,0 +1,6 @@
+@PeopleBudget.Orchestrator.API_HostAddress = http://localhost:5244
+
+GET {{PeopleBudget.Orchestrator.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

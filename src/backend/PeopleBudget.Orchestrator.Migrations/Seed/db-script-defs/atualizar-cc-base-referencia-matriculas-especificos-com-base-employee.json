@@ -1,0 +1,40 @@
+{
+  "legacy": "CostCenter/atualizar_CC_base_referência_matriculas_especificos_com_base_employee.js",
+  "name": "Atualizar CC do colaborador na base de referencia por matricula",
+  "description": "Nas alocacoes do ciclo e competencia informados em que CostCenterId difere de CostCenterEmployeeId, para as matriculas informadas, grava em CostCenterEmployeeId o valor de CostCenterId. Gera backup CSV das alocacoes selecionadas antes de atualizar.",
+  "capabilities": ["write"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo orcamentario da base de referencia" },
+    { "name": "YearMonth", "type": "int", "required": true, "label": "Competencia (AAAAMM)" },
+    { "name": "Registrations", "type": "string[]", "required": true, "label": "Matriculas" }
+  ],
+  "steps": [
+    {
+      "id": "alocacoes",
+      "kind": "aggregate",
+      "collection": "BudgetAllocation",
+      "pipeline": [
+        { "$match": {
+            "BudgetCycleId": { "$param": "BudgetCycleId" },
+            "$expr": { "$ne": ["$CostCenterId", "$CostCenterEmployeeId"] },
+            "YearMonth": { "$param": "YearMonth" }
+        } },
+        { "$lookup": { "from": "Employee", "localField": "EmployeeId", "foreignField": "_id", "as": "Employee" } },
+        { "$unwind": "$Employee" },
+        { "$match": { "Employee.Registration": { "$in": { "$param": "Registrations" } } } },
+        { "$unset": "Employee" }
+      ]
+    },
+    {
+      "id": "atualizar",
+      "kind": "updateMany",
+      "collection": "BudgetAllocation",
+      "filter": {
+        "_id": { "$in": { "$fromStep": "alocacoes", "field": "_id" } },
+        "$expr": { "$ne": ["$CostCenterId", "$CostCenterEmployeeId"] }
+      },
+      "update": [ { "$set": { "CostCenterEmployeeId": "$CostCenterId" } } ]
+    }
+  ]
+}

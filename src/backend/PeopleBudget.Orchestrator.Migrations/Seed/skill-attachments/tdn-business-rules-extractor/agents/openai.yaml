@@ -1,0 +1,4 @@
+interface:
+  display_name: "TDN Business Rules Extractor"
+  short_description: "Extrai paginas TDN/Confluence recursivamente para .md v2 com anexos locais"
+  default_prompt: "Use $tdn-business-rules-extractor para extrair recursivamente uma pagina TDN (Confluence) e converter em arquivos .md no padrao Markdown v2 do projeto ativo, salvando no destino .ai/{slug}/stack/business-rules ({slug} = projeto ativo)."

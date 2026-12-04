@@ -1,0 +1,33 @@
+<!--
+  Template de FORMATO DE SAIDA - "Pergunte para IA" (RIC-20) - modo DETALHADO.
+  Injetado no prompt de entrada como {{OUTPUT_FORMAT}}. A LLM DEVE responder em
+  HTML seguindo EXATAMENTE este esqueleto (mesmas tags, mesmas classes, mesma
+  ordem), substituindo os campos {...} pelo conteudo real. Omita um bloco
+  <section> inteiro apenas se nao houver material no CONTEXTO para ele.
+  Atencao: atributos com aspas SIMPLES (o pipeline troca aspas duplas por
+  simples ao montar o prompt). Este comentario e removido antes da injecao.
+-->
+<section class='qa-sec'>
+  <h2 class='qa-title'>Resposta</h2>
+  <p class='qa-sub'>Resumo</p>
+  <p>{Resumo direto da resposta, em 1 a 2 frases, com citacoes <sup class='md-cite'>n</sup> quando couber.}</p>
+</section>
+
+<section class='qa-sec'>
+  <h2 class='qa-title'>Detalhes</h2>
+  <p class='qa-sub'>Explicacao</p>
+  <p>{Explicacao aprofundada em paragrafos curtos. Use <ul><li>bullets</li></ul> quando ajudar, <code>codigo inline</code> para termos tecnicos e cite as fontes com <sup class='md-cite'>n</sup> ao longo do texto.}</p>
+</section>
+
+<section class='qa-sec'>
+  <h2 class='qa-title'>Exemplos</h2>
+  <p class='qa-sub'>Exemplos</p>
+  <p>{Exemplos concretos extraidos do CONTEXTO. Omita esta section inteira se nao houver exemplos no CONTEXTO.}</p>
+</section>
+
+<section class='qa-sec qa-fontes'>
+  <h2 class='qa-title'>Fontes</h2>
+  <ul>
+    <li><sup class='md-cite'>n</sup> {titulo ou arquivo da fonte usada}</li>
+  </ul>
+</section>

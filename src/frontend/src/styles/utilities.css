@@ -1,0 +1,121 @@
+/* ============================================================================
+   UTILITIES  —  single-purpose helpers que substituem o style={{}} inline.
+   Filosofia: utilitarias para LAYOUT, ESPACAMENTO e TIPOGRAFIA; cores sempre
+   via TOKEN semantico (theme-aware dark/light). Valores nomeados pelo px
+   literal para preservar o espacamento exato durante a migracao.
+   Carregado por ultimo -> vence empates de especificidade (Tailwind-style).
+   ============================================================================ */
+
+/* ---- Flex / grid -------------------------------------------------------- */
+.u-row            { display: flex; }
+.u-col            { display: flex; flex-direction: column; }
+.u-inline-row     { display: inline-flex; }
+.u-items-center   { align-items: center; }
+.u-items-start    { align-items: flex-start; }
+.u-items-end      { align-items: flex-end; }
+.u-justify-between{ justify-content: space-between; }
+.u-justify-center { justify-content: center; }
+.u-justify-end    { justify-content: flex-end; }
+.u-wrap           { flex-wrap: wrap; }
+.u-flex-1         { flex: 1; }
+.u-grid-2         { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* ---- Gap (nomeado pelo px) --------------------------------------------- */
+.u-gap-4  { gap: 4px; }
+.u-gap-6  { gap: 6px; }
+.u-gap-8  { gap: 8px; }
+.u-gap-10 { gap: 10px; }
+.u-gap-12 { gap: 12px; }
+.u-gap-14 { gap: 14px; }
+.u-gap-16 { gap: 16px; }
+.u-gap-18 { gap: 18px; }
+
+/* ---- Margin (nomeado pelo px) ------------------------------------------ */
+.u-mb-0   { margin-bottom: 0; }
+.u-mt-2   { margin-top: 2px; }
+.u-mt-4   { margin-top: 4px; }
+.u-mt-6   { margin-top: 6px; }
+.u-mt-8   { margin-top: 8px; }
+.u-mt-12  { margin-top: 12px; }
+.u-mt-24  { margin-top: 24px; }
+.u-mr-4   { margin-right: 4px; }
+.u-mr-8   { margin-right: 8px; }
+.u-ml-6   { margin-left: 6px; }
+.u-ml-8   { margin-left: 8px; }
+.u-ml-auto{ margin-left: auto; }
+
+/* ---- Tipografia -------------------------------------------------------- */
+.u-fs-7   { font-size: 7px; }
+.u-fs-9   { font-size: 9px; }
+.u-fs-10  { font-size: 10px; }
+.u-fs-11  { font-size: 11px; }
+.u-fs-12  { font-size: 12px; }
+.u-fs-13  { font-size: 13px; }
+.u-fs-16  { font-size: 16px; }
+.u-fs-34  { font-size: 34px; }
+.u-fs-40  { font-size: 40px; }
+.u-fw-600 { font-weight: 600; }
+.u-fw-700 { font-weight: 700; }
+.u-italic { font-style: italic; }
+.u-ta-c   { text-align: center; }
+.u-ta-r   { text-align: right; }
+.u-pre-wrap { white-space: pre-wrap; }
+.u-nowrap   { white-space: nowrap; }
+
+/* ---- Misc -------------------------------------------------------------- */
+.u-pointer    { cursor: pointer; }
+.u-resize-y   { resize: vertical; }
+
+/* ---- Larguras pontuais (constraints de coluna/grid) -------------------- */
+.u-w-full   { width: 100%; }
+.u-w-150    { width: 150px; }
+.u-minw-120 { min-width: 120px; }
+.u-minw-140 { min-width: 140px; }
+.u-sq-36    { width: 36px; height: 36px; }
+.u-block    { display: block; }
+
+/* ---- Cores semanticas de texto (token-backed, theme-aware) ------------- */
+/* .muted (=fg2) e .muted-2 (=fg3) ja existem em tokens.css; nao redefinir. */
+/* utility classes de cor devem ganhar de seletores mais especificos como
+ * `.rt-table td`. Sem !important, o td default vence (var(--fg1)) e a
+ * cor semantica e perdida. */
+.u-t-fg1     { color: var(--fg1) !important; }
+.u-t-primary { color: var(--tt-primary) !important; }
+.u-t-done    { color: var(--st-done) !important; }
+.u-t-failed  { color: var(--st-failed) !important; }
+.u-t-cancel  { color: var(--st-cancel) !important; }
+.u-t-retry   { color: var(--st-retry) !important; }
+.u-t-run     { color: var(--st-running) !important; }
+.u-t-on-brand    { color: var(--fg-on-brand) !important; }
+.u-t-on-brand-dim{ color: var(--fg-on-brand-dim) !important; }
+
+/* ---- Estados vazios recorrentes (tabela / timeline) -------------------- */
+.u-empty-cell { text-align: center; padding: 32px; color: var(--fg3); }
+.u-empty-block{ text-align: center; padding: 24px 0; color: var(--fg3); }
+
+/* ---- Skeleton (loading placeholder) -------------------------------------
+ * Cor base + shimmer. Usa tokens do tema: --silver no light, overlay branco
+ * baixo opacidade no dark. Animacao linear horizontal de 1.4s. */
+.skeleton {
+  background: linear-gradient(90deg,
+    var(--silver) 0%,
+    color-mix(in srgb, var(--silver) 60%, transparent) 50%,
+    var(--silver) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  vertical-align: middle;
+}
+.theme-dark .skeleton {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,.06) 0%,
+    rgba(255,255,255,.12) 50%,
+    rgba(255,255,255,.06) 100%);
+  background-size: 200% 100%;
+}
+@keyframes skeleton-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

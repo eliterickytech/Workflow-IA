@@ -1,0 +1,241 @@
+var array = db.getCollection("BudgetAllocation").aggregate([
+
+  // 1️⃣ Filtra BudgetAllocation
+  {
+    $match: {
+      "BudgetCycleId": {
+        $in: [
+CSUUID("AC34297F-D0A6-4C99-AEF6-FD75C4DC418A"),
+CSUUID("3407BA3B-4910-433B-A240-CC6AA87D8CAA"),
+CSUUID("B7027D1C-F490-4CC4-B000-D3EDE2F8A0F3"),
+CSUUID("1CB036B4-9E36-461D-8879-0BC3CB862046"),
+CSUUID("0BE43EF0-83B0-4D9B-B8E4-3D77E0860745"),
+CSUUID("21FDF059-5A8A-4F9A-A7E1-3620D0A0CDD8"),
+CSUUID("CD41DFAE-F5D7-4A51-822A-8543F1B5241D"),
+CSUUID("999AABB3-E829-4DBE-971F-9AACD74BF0C0"),
+CSUUID("5F4848A9-4CD0-454F-A9EE-D8010AA3E7A1"),
+CSUUID("E0F6F2B0-850C-40E5-9A58-02BE5EEF2EE1"),
+CSUUID("F42A485A-23EF-4E3C-BFFC-6885152B6AB7"),
+CSUUID("C5AA1709-FDA2-4719-A6F8-E9BC83B93D3A"),
+CSUUID("80BA8BA4-0941-43BA-A8B4-A99F5846E6AF"),
+CSUUID("775C8BCA-6871-4D22-943F-D3B23B3949D9"),
+CSUUID("F854E01C-E65B-43B3-97B8-D51D27A23BF0"),
+CSUUID("B0D71FB2-556C-42B5-AD52-68A424CBEB70"),
+CSUUID("0A36716D-9FF6-42C5-A5CB-DB550E081836"),
+CSUUID("934DE487-8C4C-40D1-B441-E09FB93E9A94"),
+CSUUID("28627017-2BED-4B7C-A76F-2BCBB57E8954"),
+CSUUID("89A946C6-F535-43B5-AC14-C9BD3943FA46"),
+CSUUID("7CBD4A7A-5C3C-44A4-B00F-B24A01F43593"),
+CSUUID("5ECDCA05-0C91-4F65-8C79-4C069DBE4D67"),
+CSUUID("D4EAABAC-69BB-4DDF-A4DA-CFEAAAA7E264"),
+CSUUID("D1C64EB0-BC1E-4845-B55A-C0D07D24A40B"),
+CSUUID("06E7A84C-0BCE-4E09-8F0B-E69955934E86"),
+CSUUID("3834EC8C-F632-42B8-8110-D6BB07C686FB"),
+CSUUID("E0D1EA69-249D-40BD-89DA-8E2EFCFD3A89"),
+CSUUID("468A1BAF-C1C1-4F81-81C4-FB704229F5D3"),
+CSUUID("44FCE926-5B90-492D-820E-63B61BB2DA1E"),
+CSUUID("9A2DC96F-B255-4E72-9E7E-1766F61B640D"),
+CSUUID("5B7BE98E-D192-4DA6-99D1-E430167C6769"),
+CSUUID("DF9B8C5C-B397-4ACC-83FF-D3053F65FDBA"),
+CSUUID("86F10BD3-7FAE-4D1C-B188-0A5BBA8DE629"),
+CSUUID("AB7EFB29-E067-480B-A16B-36BB5890DED0"),
+CSUUID("38986ADD-CF05-4F2A-8779-B61B491D39EF"),
+CSUUID("074DB3C8-A280-4C70-9AE2-E5E75CB69339"),
+CSUUID("12FB6490-BCE3-4021-B60F-BACB22CA2E4B"),
+CSUUID("C34DF37D-24DC-419D-805A-F21DB7FD0E22"),
+CSUUID("9A6F8C38-DF8E-4A06-978A-A2B2D4963AD4"),
+CSUUID("A8073879-4DE3-44F7-9E8E-EF5CB84D39CA"),
+CSUUID("4FDA79A6-C7A5-45A2-BCD4-40116E4B5EE1"),
+CSUUID("607EB5BE-FB36-41AB-B308-765F6DD9DC5E"),
+CSUUID("B45BA012-7929-419F-AAA6-AC6AB5B2F25E"),
+CSUUID("0B682DAF-E263-49BA-8E2E-17D594C2A3AC"),
+CSUUID("E4D04EB3-733F-4A18-AF73-D32185740D93"),
+CSUUID("B30FFD49-A6C3-4C4A-8C3D-C8490FB89656"),
+CSUUID("058EAF13-926E-4BB3-B819-AD39AFFAE85C"),
+CSUUID("3F2F4633-02E9-4AD6-9178-345128F7AC5E"),
+CSUUID("324743DC-F087-4D2A-8776-38B66E812F17"),
+CSUUID("E291F6B9-56D5-4F76-9E2F-0800300F4ED8"),
+CSUUID("E54440F1-9DFA-4E18-831D-BF4550C25FD7"),
+CSUUID("7F77463F-1953-40D5-8189-927687D2713B"),
+CSUUID("B3F929C8-C732-4F4F-BD49-2AB31B44D7D8"),
+CSUUID("6F01CFB8-0EDE-4D00-AF02-9E75B80F875D"),
+CSUUID("E9C2F633-972A-4F22-9FDC-B0E407FD73EE"),
+CSUUID("D8ED32FF-9DE7-409C-AD83-C1BECB2B5376"),
+CSUUID("D7CB9F49-3AD3-4F9A-8864-AA28F28B3625"),
+CSUUID("815ED01D-FDBC-4B91-9C91-6FD4657BF42B"),
+CSUUID("254E24B9-3416-4B40-AA2A-D7B7CF061F28"),
+CSUUID("4EB5F1A5-20C9-4947-8E7D-D31B76BEFF69"),
+CSUUID("FC299133-D05D-4002-BB7C-5C643CD11E55"),
+CSUUID("E90FF108-3E0F-46DD-8AC2-34D5BBE512CC"),
+CSUUID("F924FC0D-8134-404E-946D-565F1595449D"),
+CSUUID("3D1050E3-822B-47CC-89B2-C27DD12AB69F"),
+CSUUID("CC9097C7-32D0-48B7-AF13-13A4A7A4A655"),
+CSUUID("5B2B90EF-E29D-44E4-94EF-1E9C847A5C4B"),
+CSUUID("0FEEA874-77C7-40FB-B57C-5A3C1F36D298"),
+CSUUID("C5035C9A-DB5B-47B1-B548-E1CFAB0C19A8"),
+CSUUID("66D4E6B0-98B7-46D8-805A-83CB02834821"),
+CSUUID("B823E945-574F-41C9-B209-D37C2C53E34D"),
+CSUUID("07F8183B-7744-4E12-BC3A-97C5AB7F2F6B"),
+CSUUID("9B9EACF4-9DED-46CA-8F59-6754FB4DCFEA"),
+CSUUID("B513587C-72E7-4F73-8460-D871DD9FDA6C"),
+CSUUID("8A96A8F2-A63B-4519-88E3-090F4527BAA1"),
+        ]
+      },
+      "Type": NumberInt(1),
+      "Active": true
+    }
+  },
+
+  // 2️⃣ Agrupa por EmployeeId + BudgetCycleId para contar duplicados corretamente
+  {
+    $group: {
+      _id: {
+        EmployeeId: "$EmployeeId",
+        BudgetCycleId: "$BudgetCycleId"
+      },
+      count: { $sum: 1 },
+      allocationIds: { $push: "$_id" }
+    }
+  },
+  { $match: { count: { $gt: 15 } } }, // filtrando duplicados
+
+  // 3️⃣ Desmembra o _id para facilitar os lookups
+  {
+    $addFields: {
+      EmployeeId: "$_id.EmployeeId",
+      BudgetCycleId: "$_id.BudgetCycleId"
+    }
+  },
+  { $project: { _id: 0, EmployeeId: 1, BudgetCycleId: 1, count: 1, allocationIds: 1 } },
+
+  // 4️⃣ Lookup Employee
+  { $lookup: { from: "Employee", localField: "EmployeeId", foreignField: "_id", as: "Employee" } },
+  { $unwind: "$Employee" },
+
+  // 5️⃣ Lookup Person
+  { $lookup: { from: "Person", localField: "Employee.PersonId", foreignField: "_id", as: "Person" } },
+  { $unwind: "$Person" },
+
+  // 6️⃣ Lookup BudgetCycle
+  { $lookup: { from: "BudgetCycle", localField: "BudgetCycleId", foreignField: "_id", as: "BudgetCycle" } },
+  { $unwind: "$BudgetCycle" },
+
+  // 7️⃣ Lookup SimulationManagement
+  { $lookup: { from: "SimulationManagement", localField: "BudgetCycle.SimulationManagementId", foreignField: "_id", as: "SimulationManagement" } },
+  { $unwind: "$SimulationManagement" },
+
+  // 8️⃣ Filtro SimulationManagement principal
+  {
+    $match: {
+      "SimulationManagement.Active": true,
+      "SimulationManagement.BudgetCycleId": CSUUID("C8B2D284-DE7D-4FA1-8CD2-6F9374D6C898"),
+      "SimulationManagement.Status": { $in: [3, 4, 5] }
+    }
+  },
+
+  // 9️⃣ Lookup PermissionDataAccess
+  {
+    $lookup: {
+      from: "PermissionDataAccess",
+      localField: "SimulationManagement.PermissionDataAccessId",
+      foreignField: "_id",
+      as: "PermissionDataAccess"
+    }
+  },
+  { $unwind: "$PermissionDataAccess" },
+
+  // 🔟 Lookup SimulationManagementCollaborator
+// 🔟 Lookup SimulationManagementCollaborator
+{
+  $lookup: {
+    from: "SimulationManagementCollaborator",
+    let: { empId: "$EmployeeId" },
+    pipeline: [
+      { 
+        $match: { 
+          $expr: { $eq: ["$EmployeeId", "$$empId"] }, 
+          Active: true, 
+          TransferOrLoan: { $ne: null } 
+        } 
+      },
+      // Lookup para SimulationManagement vinculado ao colaborador
+      { 
+        $lookup: { 
+          from: "SimulationManagement", 
+          localField: "SimulationManagementId", 
+          foreignField: "_id", 
+          as: "CollaboratorSimulationManagement" 
+        } 
+      },
+      { $unwind: "$CollaboratorSimulationManagement" },
+      {
+        $match: {
+          "CollaboratorSimulationManagement.Active": true,
+          "CollaboratorSimulationManagement.BudgetCycleId": CSUUID("C8B2D284-DE7D-4FA1-8CD2-6F9374D6C898"),
+          "CollaboratorSimulationManagement.ForApproval": true
+        }
+      },
+      // ⚡ Novo lookup para PermissionDataAccess do SimulationManagement vinculado ao colaborador
+      {
+        $lookup: {
+          from: "PermissionDataAccess",
+          localField: "CollaboratorSimulationManagement.PermissionDataAccessId",
+          foreignField: "_id",
+          as: "CollaboratorPermissionDataAccess"
+        }
+      },
+      { $unwind: { path: "$CollaboratorPermissionDataAccess", preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          _id: 0,
+          ManagerName: "$CollaboratorSimulationManagement.ManagerName",
+          Name: "$CollaboratorSimulationManagement.Name",
+          PermissionName: "$CollaboratorPermissionDataAccess.Name" // 🔹 novo campo
+        }
+      }
+    ],
+    as: "CollaboratorSimulation"
+  }
+},
+
+  // 1️⃣1️⃣ Projeção final achatada
+  {
+    $project: {
+      Matricula: "$Employee.Registration",
+      Nome: "$Person.Name",
+      GestorCalculo: "$SimulationManagement.ManagerName",
+      SimulacaoCalculo: "$SimulationManagement.Name",
+      PermissaoCalculo: "$PermissionDataAccess.Name",
+      GestorTransferencia: { $first: "$CollaboratorSimulation.ManagerName" },
+      SimulacaoTransferencia: { $first: "$CollaboratorSimulation.Name" },
+      PermissaoTransferencia: { $first: "$CollaboratorSimulation.PermissionName" }
+    }
+  },
+
+  // 1️⃣2️⃣ Ordenação final
+  { $sort: { Nome: 1, Matricula: 1 } }
+
+]).toArray();
+var fs = require('fs');
+var path = require('path');
+if (array.length > 0) {
+var json = array;
+var fields = Object.keys(json[0]);
+var replacer = function (key, value) { return value === null ? '' : value };
+var csv = json.map(function (row) {
+return fields.map(function (fieldName) {
+return JSON.stringify(row[fieldName], replacer);
+}).join(';');
+});
+csv.unshift(fields.join(';')); // adiciona o header
+csv = csv.join('\r\n');
+// Define o diretório e o nome do arquivo
+var directory = 'C:\\Fontes'; // Defina o caminho do diretório
+var filePath = path.join(directory, 'calculo_duplicado_transferencia.csv'); // Cria o caminho completo do arquivo
+// Salva o CSV no diretório especificado
+fs.writeFileSync(filePath, csv);
+print(`CSV salvo com sucesso no arquivo '${filePath}'.`);
+}
+else {
+print("Result is Empty");
+}

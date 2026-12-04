@@ -1,0 +1,42 @@
+{
+  "legacy": "DataFix/script SimulationManagementSalaryAction com registros de empresas diferentes.js",
+  "name": "Diagnostico SalaryAction com empresas diferentes",
+  "description": "Somente leitura. Lista as acoes salariais ativas da simulacao cujo empregador diverge do empregador do estabelecimento, do centro de custo, do item contabil ou da classe de valor. Parametro: SimulationManagementId. CSV: _id, EmployerId, EstablishmentEmployerId, CostCenterEmployerId, AccountingItemEmployerId, ValueClassEmployerId.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationManagementId", "type": "guid", "required": true, "label": "Simulacao" }
+  ],
+  "steps": [
+    {
+      "id": "divergentes",
+      "kind": "aggregate",
+      "collection": "SimulationManagementSalaryAction",
+      "pipeline": [
+        { "$match": { "Active": true, "SimulationManagementId": { "$param": "SimulationManagementId" } } },
+        { "$lookup": { "from": "Establishment", "localField": "EstablishmentId", "foreignField": "_id", "as": "establishment" } },
+        { "$unwind": "$establishment" },
+        { "$lookup": { "from": "CostCenter", "localField": "CostCenterId", "foreignField": "_id", "as": "costCenter" } },
+        { "$unwind": "$costCenter" },
+        { "$lookup": { "from": "AccountingItem", "localField": "AccountingItemId", "foreignField": "_id", "as": "accountingItem" } },
+        { "$unwind": "$accountingItem" },
+        { "$lookup": { "from": "ValueClass", "localField": "ValueClassId", "foreignField": "_id", "as": "valueClass" } },
+        { "$unwind": "$valueClass" },
+        { "$project": {
+            "EmployerId": "$EmployerId",
+            "EstablishmentEmployerId": "$establishment.EmployerId",
+            "CostCenterEmployerId": "$costCenter.EmployerId",
+            "AccountingItemEmployerId": "$accountingItem.EmployerId",
+            "ValueClassEmployerId": "$valueClass.EmployerId"
+        } },
+        { "$match": { "$expr": { "$not": [ { "$and": [
+            { "$eq": ["$EmployerId", "$EstablishmentEmployerId"] },
+            { "$eq": ["$EmployerId", "$CostCenterEmployerId"] },
+            { "$eq": ["$EmployerId", "$AccountingItemEmployerId"] },
+            { "$eq": ["$EmployerId", "$ValueClassEmployerId"] }
+        ] } ] } } }
+      ],
+      "columns": ["_id", "EmployerId", "EstablishmentEmployerId", "CostCenterEmployerId", "AccountingItemEmployerId", "ValueClassEmployerId"]
+    }
+  ]
+}

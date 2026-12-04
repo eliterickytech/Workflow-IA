@@ -1,0 +1,57 @@
+# Default: line endings normalized to CRLF on Windows checkout, LF stored in repo
+* text=auto eol=crlf
+
+# Source code
+*.cs       text eol=crlf diff=csharp
+*.csproj   text eol=crlf
+*.sln      text eol=crlf
+*.props    text eol=crlf
+*.targets  text eol=crlf
+*.config   text eol=crlf
+*.json     text eol=crlf
+*.md       text eol=crlf
+*.yml      text eol=crlf
+*.yaml     text eol=crlf
+*.xml      text eol=crlf
+
+# Frontend
+*.ts       text eol=crlf
+*.tsx      text eol=crlf
+*.js       text eol=crlf
+*.jsx      text eol=crlf
+*.html     text eol=crlf
+*.css      text eol=crlf
+*.scss     text eol=crlf
+
+# Windows-only scripts
+*.ps1      text eol=crlf
+*.psm1     text eol=crlf
+*.psd1     text eol=crlf
+*.cmd      text eol=crlf
+*.bat      text eol=crlf
+
+# Unix-only scripts (must keep LF)
+*.sh       text eol=lf
+
+# Binary files
+*.png      binary
+*.jpg      binary
+*.jpeg     binary
+*.gif      binary
+*.ico      binary
+*.svg      binary
+*.pdf      binary
+*.zip      binary
+*.gz       binary
+*.7z       binary
+*.tar      binary
+*.dll      binary
+*.exe      binary
+*.snk      binary
+
+# Mermaid / diagrams (treat as text)
+*.mmd      text eol=crlf
+*.canvas   text eol=crlf
+
+# Generated content - keep out of diffs
+yarn.lock         -diff

@@ -1,0 +1,23 @@
+{
+  "legacy": "PermissionDataAccess/script permissao usuarios.js",
+  "name": "Usuarios e permissoes de dados",
+  "description": "Lista os usuarios do portal (Person com PortalUser) e cada permissao de dados vinculada a eles, ordenado por pessoa e permissao. Sem parametros. CSV: PersonName, PermissionName.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [],
+  "steps": [
+    {
+      "id": "permissao_usuarios",
+      "kind": "aggregate",
+      "collection": "Person",
+      "pipeline": [
+        { "$match": { "PortalUser": { "$ne": null } } },
+        { "$lookup": { "from": "PermissionDataAccess", "localField": "PortalUser.PermissionDataAccess", "foreignField": "_id", "as": "Permissions" } },
+        { "$unwind": "$Permissions" },
+        { "$project": { "_id": 0, "PersonName": "$Name", "PermissionName": "$Permissions.Name" } },
+        { "$sort": { "PersonName": 1, "PermissionName": 1 } }
+      ],
+      "columns": ["PersonName", "PermissionName"]
+    }
+  ]
+}

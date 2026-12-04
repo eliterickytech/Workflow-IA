@@ -1,0 +1,328 @@
+{
+  "providers": {
+    "claude": {
+      "hooks": {
+        "UserPromptSubmit": [
+          {
+            "hooks": [
+              {
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "SessionStart": [
+          {
+            "hooks": [
+              {
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "SessionEnd": [
+          {
+            "hooks": [
+              {
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "PreToolUse": [
+          {
+            "hooks": [
+              {
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "PostToolUse": [
+          {
+            "hooks": [
+              {
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "SubagentStop": [
+          {
+            "hooks": [
+              {
+                "type": "command"
+              }
+            ]
+          }
+        ],
+        "Stop": [
+          {
+            "hooks": [
+              {
+                "type": "command"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "codex": {
+      "hooks": {
+        "SessionStart": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 15000,
+                "statusMessage": "SessionStart"
+              }
+            ]
+          }
+        ],
+        "UserPromptSubmit": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 10000,
+                "statusMessage": "UserPromptSubmit"
+              }
+            ]
+          }
+        ],
+        "PreToolUse": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 10000,
+                "statusMessage": "PreToolUse"
+              }
+            ]
+          }
+        ],
+        "PostToolUse": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 15000,
+                "statusMessage": "PostToolUse"
+              }
+            ]
+          }
+        ],
+        "SubagentStop": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 10000,
+                "statusMessage": "SubagentStop"
+              }
+            ]
+          }
+        ],
+        "Stop": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 15000,
+                "statusMessage": "Stop"
+              }
+            ]
+          }
+        ],
+        "SessionEnd": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 10000,
+                "statusMessage": "SessionEnd"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "copilot": {
+      "version": 1,
+      "hooks": {
+        "sessionStart": [
+          {
+            "type": "command",
+            "timeoutSec": 15
+          }
+        ],
+        "userPromptSubmitted": [
+          {
+            "type": "command",
+            "timeoutSec": 10
+          }
+        ],
+        "preToolUse": [
+          {
+            "type": "command",
+            "timeoutSec": 10
+          }
+        ],
+        "postToolUse": [
+          {
+            "type": "command",
+            "timeoutSec": 15
+          }
+        ],
+        "subagentStop": [
+          {
+            "type": "command",
+            "timeoutSec": 10
+          }
+        ],
+        "agentStop": [
+          {
+            "type": "command",
+            "timeoutSec": 15
+          }
+        ],
+        "sessionEnd": [
+          {
+            "type": "command",
+            "timeoutSec": 10
+          }
+        ]
+      }
+    },
+    "gemini": {
+      "hooks": {
+        "SessionStart": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 15000
+              }
+            ]
+          }
+        ],
+        "BeforeAgent": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 10000
+              }
+            ]
+          }
+        ],
+        "BeforeModel": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 5000
+              }
+            ]
+          }
+        ],
+        "BeforeTool": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 10000
+              }
+            ]
+          }
+        ],
+        "AfterTool": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 10000
+              }
+            ]
+          }
+        ],
+        "AfterAgent": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 15000
+              }
+            ]
+          }
+        ],
+        "SessionEnd": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 10000
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "kiro": {
+      "version": "v1",
+      "hooks": [
+        {
+          "name": "Harness SessionStart",
+          "description": "Projecao da API multiagentes; usa o evento e o ID originais do Kiro.",
+          "trigger": "SessionStart",
+          "action": {
+            "type": "command"
+          },
+          "timeout": 120
+        },
+        {
+          "name": "Harness UserPromptSubmit",
+          "description": "Projecao da API multiagentes; usa o evento e o ID originais do Kiro.",
+          "trigger": "UserPromptSubmit",
+          "action": {
+            "type": "command"
+          },
+          "timeout": 120
+        },
+        {
+          "name": "Harness PreToolUse",
+          "description": "Projecao da API multiagentes; usa o evento e o ID originais do Kiro.",
+          "trigger": "PreToolUse",
+          "action": {
+            "type": "command"
+          },
+          "timeout": 120
+        },
+        {
+          "name": "Harness PostToolUse",
+          "description": "Projecao da API multiagentes; usa o evento e o ID originais do Kiro.",
+          "trigger": "PostToolUse",
+          "action": {
+            "type": "command"
+          },
+          "timeout": 120
+        },
+        {
+          "name": "Harness Stop",
+          "description": "Projecao da API multiagentes; usa o evento e o ID originais do Kiro.",
+          "trigger": "Stop",
+          "action": {
+            "type": "command"
+          },
+          "timeout": 120
+        }
+      ]
+    }
+  },
+  "files": {
+    ".github/copilot-instructions.md": "Em uma nova sessao local, siga a pergunta do harness emitida pelo hook de inicio.\nO AGENTS.md do Workflow AI fica no centralizador indicado em ~/.peoplebudget/harness/profile.json.\nAo aceitar o harness, use o projeto e as skills indicados no contexto da sessao.",
+    ".kiro/steering/workflow-ai.md": "---\ninclusion: always\n---\n# Workflow AI\nNa primeira conversa local, use a pergunta do harness emitida pelo evento SessionStart.\nSe a automacao de inicio nao estiver disponivel, consulte o AGENTS.md do centralizador\nregistrado em ~/.peoplebudget/harness/profile.json e siga a secao de inicio da sessao.\nUse somente o ID original fornecido pelo Kiro. Se o ID estiver ausente, informe o problema.",
+    ".claude/launch.json": "{\n  \"version\": \"0.0.1\",\n  \"configurations\": [\n    {\n      \"name\": \"api\",\n      \"runtimeExecutable\": \"dotnet\",\n      \"runtimeArgs\": [\"run\", \"--project\", \"src/backend/PeopleBudget.Orchestrator.API\", \"--launch-profile\", \"http\"],\n      \"port\": 6678\n    },\n    {\n      \"name\": \"frontend\",\n      \"runtimeExecutable\": \"npm\",\n      \"runtimeArgs\": [\"--prefix\", \"src/frontend\", \"run\", \"dev\"],\n      \"port\": 5173\n    }\n  ]\n}\n"
+  }
+}

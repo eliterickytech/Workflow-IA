@@ -1,0 +1,82 @@
+{
+  "legacy": "CostCenter/script_arvore_cc.txt",
+  "name": "Arvore de centros de custo",
+  "description": "Arvore de grupos de centro de custo ativos do grupo de empresas, uma linha por CC vinculado (ou por grupo sem CC), com nivel pai, aprovadores e CNPJ do empregador do CC. CSV com TIPO (0 raiz, 1 grupo, 2 CC), NOME, NOME DO NIVEL PAI, CODIGO CENTRO DE CUSTO, DESCRICAO CENTRO DE CUSTO, CNPJ DA EMPRESA e APROVADOR, ordenado por NOME e codigo do CC.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "CompanyGroupId", "type": "guid", "required": true, "label": "Grupo de empresas" }
+  ],
+  "steps": [
+    {
+      "id": "arvore",
+      "kind": "aggregate",
+      "collection": "CostCenterGroup",
+      "pipeline": [
+        { "$match": { "CompanyGroupId": { "$param": "CompanyGroupId" }, "Active": true } },
+        { "$lookup": {
+            "from": "CostCenterGroupCostCenter",
+            "let": { "groupId": "$_id" },
+            "pipeline": [
+              { "$match": { "$expr": { "$and": [
+                  { "$eq": ["$CostCenterGroupId", "$$groupId"] },
+                  { "$eq": ["$Active", true] }
+              ] } } }
+            ],
+            "as": "GroupCostCenters"
+        } },
+        { "$lookup": { "from": "CostCenter", "localField": "GroupCostCenters.CostCenterId", "foreignField": "_id", "as": "CostCenters" } },
+        { "$unwind": { "path": "$CostCenters", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "CostCenterGroup", "localField": "ParentGroupId", "foreignField": "_id", "as": "ParentGroup" } },
+        { "$unwind": { "path": "$ParentGroup", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Employer", "localField": "CostCenters.EmployerId", "foreignField": "_id", "as": "Employer" } },
+        { "$unwind": { "path": "$Employer", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Employee", "localField": "ApproverIds", "foreignField": "_id", "as": "ApproversEmployees" } },
+        { "$lookup": { "from": "Person", "localField": "ApproversEmployees.PersonId", "foreignField": "_id", "as": "ApproversPersons" } },
+        { "$addFields": {
+            "TIPO": {
+              "$switch": {
+                "branches": [
+                  { "case": { "$eq": ["$ParentGroupId", null] }, "then": 0 },
+                  { "case": { "$ifNull": ["$CostCenters._id", false] }, "then": 2 }
+                ],
+                "default": 1
+              }
+            },
+            "NOME": "$Name",
+            "NOME DO NIVEL PAI": "$ParentGroup.Name",
+            "CODIGO CENTRO DE CUSTO": { "$ifNull": ["$CostCenters.Code", ""] },
+            "DESCRICAO CENTRO DE CUSTO": { "$ifNull": ["$CostCenters.Name", ""] },
+            "CNPJ DA EMPRESA": { "$ifNull": ["$Employer.Identification.Number", ""] },
+            "APROVADOR": {
+              "$cond": [
+                { "$gt": [{ "$size": "$ApproversPersons" }, 0] },
+                { "$reduce": {
+                    "input": "$ApproversPersons",
+                    "initialValue": "",
+                    "in": { "$concat": [
+                      "$$value",
+                      { "$cond": [{ "$eq": ["$$value", ""] }, "", ", "] },
+                      "$$this.Name"
+                    ] }
+                } },
+                ""
+              ]
+            }
+        } },
+        { "$project": {
+            "_id": 0,
+            "TIPO": 1,
+            "NOME": 1,
+            "NOME DO NIVEL PAI": 1,
+            "CODIGO CENTRO DE CUSTO": 1,
+            "DESCRICAO CENTRO DE CUSTO": 1,
+            "APROVADOR": 1,
+            "CNPJ DA EMPRESA": 1
+        } },
+        { "$sort": { "NOME": 1, "CODIGO CENTRO DE CUSTO": 1 } }
+      ],
+      "columns": ["TIPO", "NOME", "NOME DO NIVEL PAI", "CODIGO CENTRO DE CUSTO", "DESCRICAO CENTRO DE CUSTO", "CNPJ DA EMPRESA", "APROVADOR"]
+    }
+  ]
+}

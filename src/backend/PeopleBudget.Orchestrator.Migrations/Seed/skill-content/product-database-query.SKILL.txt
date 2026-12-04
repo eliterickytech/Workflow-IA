@@ -1,0 +1,46 @@
+---
+name: product-database-query
+description: "Consultar em modo somente leitura a base MongoDB do produto por ambiente (mongodb-dev, mongodb-prod), por cliente (tenant), pelas tools product_db_*. Use para investigar dados de um cliente, contar registros, montar agregacoes, avaliar plano de execucao e indices ou medir o volume de uma colecao."
+---
+
+# Goal
+
+Ler a base do produto pelos servidores MCP de banco, um por ambiente: `mongodb-dev` e `mongodb-prod`. A conexao de cada ambiente e cadastrada pelo administrador do projeto no Portal e lida do banco do orquestrador; nada passa pela skill. Todas as tools sao somente leitura: escrita e recusada antes de tocar o banco.
+
+## Onde estao as tools
+
+| Harness | Nome da tool |
+|---------|--------------|
+| Claude Code | `mcp__peoplebudget__mongodb-dev__<tool>` e `mcp__peoplebudget__mongodb-prod__<tool>` |
+| Execucao no servidor (MAF) | `<tool>` do servidor do ambiente |
+| Outros (Codex, Copilot) | a tool `<tool>` do servidor `peoplebudget`, prefixo `mongodb-<ambiente>__` |
+
+## Ambiente
+
+- Comece por `mongodb-dev`. Va a `mongodb-prod` so quando a pergunta for sobre dado real de cliente ou o problema nao reproduzir em dev, e diga ao usuario que vai consultar producao.
+- Toda tool, menos `product_db_list_tenants`, pede `tenant`: o nome do cliente ou a database. Comece por `product_db_list_tenants` para achar o certo.
+
+## Operacoes
+
+| Preciso de | Tool | Parametros |
+|------------|------|------------|
+| Clientes do ambiente | `product_db_list_tenants` | - |
+| Colecoes do tenant | `product_db_list_collections` | `tenant` |
+| Documentos | `product_db_find` | `tenant`, `collection`, `filterJson`, `projectionJson`, `sortJson`, `limit` (padrao 20, teto 200) |
+| Quantidade | `product_db_count` | `tenant`, `collection`, `filterJson` |
+| Agregacao ($match, $group, $lookup...) | `product_db_aggregate` | `tenant`, `collection`, `pipelineJson`, `limit` |
+| Plano de execucao (COLLSCAN x IXSCAN) | `product_db_explain` | `tenant`, `collection`, `filterJson`, `sortJson` |
+| Plano completo da operacao real | `product_db_explain_query` | `tenant`, `collection`, `filterJson`, `sortJson`, `projectionJson`, `skip`, `limit`, `collationJson`, `hintJson` ou `pipelineJson`; `executionStats` padrao false |
+| Indices e uso de cada um | `product_db_indexes` | `tenant`, `collection` |
+| Volume e tamanho | `product_db_stats` | `tenant`, `collection` |
+
+Filtros e pipelines vao como texto JSON: `filterJson = {"Active":true}`, `sortJson = {"DateCreated":-1}`.
+
+## Regras
+
+- Use projecao: traga so os campos que respondem a pergunta.
+- Pergunta de quantidade usa `product_db_count`, nao `find` com limite alto.
+- Antes de recomendar indice: obtenha os indices existentes e o shape real. Use `product_db_explain_query` quando o plano mudar a decisao; queryPlanner e o padrao, executionStats executa a leitura. Nao atribua o tempo do Explain a latencia da aplicacao.
+- `product_db_indexes` inclui a especificacao completa, janela e no observados. Zero acessos nao prova que um indice pode ser removido; considere unique, TTL, sparse, parcial e collation.
+- Dado de cliente (nome, CPF, salario) nao vai para comentario de issue, PR nem documento: cite ids e contagens.
+- `$out`, `$merge` e `$function` sao recusados. Correcao de dado nao e feita por aqui: proponha o script na atividade e siga o processo de mudanca em producao.

@@ -1,0 +1,85 @@
+{
+  "legacy": "Others/script transferencia que não aparece.js",
+  "name": "Investigacao de transferencia que nao aparece",
+  "description": "Roteiro de investigacao de transferencia que nao aparece, um CSV por consulta: colaborador pela matricula, vinculos dos colaboradores nas simulacoes do gestor, simulacao pelo nome, ciclo da simulacao, alocacoes do ciclo na competencia e tipo (sem Accountings; colaborador opcional), ciclos da base de referencia e todos os vinculos com transferencia ou emprestimo.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "Registration", "type": "string", "required": true, "label": "Matricula do colaborador" },
+    { "name": "EmployeeIds", "type": "guid[]", "required": true, "label": "Colaboradores (EmployeeId) para ver os vinculos nas simulacoes" },
+    { "name": "SimulationManagementName", "type": "string", "required": true, "label": "Nome da simulacao do gestor" },
+    { "name": "SimulationManagementId", "type": "guid", "required": true, "label": "Simulacao do gestor" },
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo orcamentario das alocacoes" },
+    { "name": "YearMonth", "type": "int", "required": true, "label": "Competencia (AAAAMM)" },
+    { "name": "Types", "type": "int[]", "required": true, "label": "Tipo da alocacao (1 colaborador, 2 vaga)" },
+    { "name": "EmployeeId", "type": "guid", "required": false, "label": "Colaborador das alocacoes (opcional)" },
+    { "name": "ReferenceBaseId", "type": "guid", "required": true, "label": "Base de referencia" }
+  ],
+  "steps": [
+    {
+      "id": "colaborador",
+      "kind": "aggregate",
+      "collection": "Employee",
+      "pipeline": [
+        { "$match": { "Registration": { "$param": "Registration" } } }
+      ]
+    },
+    {
+      "id": "vinculos_simulacao",
+      "kind": "aggregate",
+      "collection": "SimulationManagementCollaborator",
+      "pipeline": [
+        { "$match": { "EmployeeId": { "$in": { "$param": "EmployeeIds" } } } }
+      ]
+    },
+    {
+      "id": "simulacao",
+      "kind": "aggregate",
+      "collection": "SimulationManagement",
+      "pipeline": [
+        { "$match": { "Name": { "$param": "SimulationManagementName" } } }
+      ]
+    },
+    {
+      "id": "ciclo_simulacao",
+      "kind": "aggregate",
+      "collection": "BudgetCycle",
+      "pipeline": [
+        { "$match": { "SimulationManagementId": { "$param": "SimulationManagementId" } } },
+        { "$project": { "_id": 1 } }
+      ],
+      "columns": ["_id"]
+    },
+    {
+      "id": "alocacoes",
+      "kind": "aggregate",
+      "collection": "BudgetAllocation",
+      "pipeline": [
+        { "$match": {
+            "BudgetCycleId": { "$param": "BudgetCycleId" },
+            "EmployeeId": { "$optional": "EmployeeId", "value": { "$param": "EmployeeId" } },
+            "YearMonth": { "$param": "YearMonth" },
+            "Type": { "$in": { "$param": "Types" } }
+        } },
+        { "$project": { "Accountings": 0 } },
+        { "$sort": { "YearMonth": -1 } }
+      ]
+    },
+    {
+      "id": "ciclos_base_referencia",
+      "kind": "aggregate",
+      "collection": "BudgetCycle",
+      "pipeline": [
+        { "$match": { "ReferenceBaseId": { "$param": "ReferenceBaseId" } } }
+      ]
+    },
+    {
+      "id": "transferencias_emprestimos",
+      "kind": "aggregate",
+      "collection": "SimulationManagementCollaborator",
+      "pipeline": [
+        { "$match": { "TransferOrLoan": { "$ne": null } } }
+      ]
+    }
+  ]
+}

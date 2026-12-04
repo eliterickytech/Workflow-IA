@@ -1,0 +1,94 @@
+/* ============================================================================
+   auditlogs.css - Trilha de Auditoria (Audit Logs, RIC-170)
+   Estilos da pagina read-only: subtitulo, KPIs, chips de categoria/resultado,
+   filtros, tabela e o drawer de detalhe com JSON formatado. Usa apenas tokens
+   do design system (var(--...)) para acompanhar tema claro/escuro.
+   ============================================================================ */
+
+/* ---- Subtitulo da pagina ---- */
+.page-sub { font-size: 12px; color: var(--fg2); margin: 8px 0 0; max-width: 900px; }
+
+/* ---- KPIs ---- */
+.al-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+@media (max-width: 1100px) { .al-kpis { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .al-kpis { grid-template-columns: 1fr; } }
+.al-kpi {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow-card);
+}
+.al-kpi small { font-size: 11px; color: var(--fg3); font-weight: 600; }
+.al-kpi b { font-size: 24px; font-weight: 700; color: var(--fg1); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.al-kpi-ft { font-size: 10px; color: var(--fg3); display: inline-flex; align-items: center; gap: 5px; }
+
+/* ---- Filtros ---- */
+.al-filters { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.al-filters .fld { display: flex; flex-direction: column; gap: 4px; }
+.al-filters .fld label { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--fg3); }
+.al-filters .ctl {
+  font-family: var(--font-sans); font-size: 12px; height: 32px; min-width: 150px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 0 10px;
+  background: var(--card-bg); color: var(--fg1); cursor: pointer;
+}
+.al-clear { align-self: flex-end; }
+
+/* ---- Tabela ---- */
+.al-table td { vertical-align: middle; }
+.al-ts { white-space: nowrap; color: var(--fg2); font-size: 11px; }
+.al-actor { display: flex; flex-direction: column; line-height: 1.3; }
+.al-actor b { font-size: 12px; color: var(--fg1); }
+.al-actor small { font-size: 10px; color: var(--fg3); }
+.al-action { font-size: 11px; color: var(--fg2); margin-top: 2px; }
+.al-target { font-size: 11px; color: var(--fg1); }
+
+.al-cat {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+  color: var(--ac, var(--fg2));
+}
+.al-cat i { font-size: 11px; }
+
+.al-res { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--rc, var(--fg2)); }
+.al-res i { font-size: 8px; }
+
+.al-empty { text-align: center; color: var(--fg3); padding: 28px 0; font-size: 12px; }
+.al-table tr.is-sel { background: var(--silver-lighter); }
+
+/* ---- Drawer: base em side-drawer.css (components/ui/SideDrawer) ---- */
+.al-drawer-title { font-size: 11px; color: var(--fg3); }
+.drawer .kb-doc-stats { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+
+/* ---- Blocos de payload (request/response, prompt/saida, erro) ---- */
+.al-pays { display: flex; flex-direction: column; gap: 12px; }
+.al-pay { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.al-pay-h {
+  display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700;
+  color: var(--fg2); background: var(--silver); padding: 8px 12px; border-bottom: 1px solid var(--border);
+}
+.al-pay.err { border-color: var(--st-failed); }
+.al-pay.err .al-pay-h { color: var(--st-failed); background: color-mix(in srgb, var(--st-failed) 12%, transparent); border-bottom-color: color-mix(in srgb, var(--st-failed) 40%, transparent); }
+.al-pay-body { margin: 0; padding: 12px; background: var(--code-bg); font-family: var(--font-mono); font-size: 11px; color: var(--fg1); white-space: pre-wrap; word-break: break-word; overflow-x: auto; }
+.al-pay-text { line-height: 1.5; }
+
+/* ---- Subsecao "details {}" ---- */
+.al-drawer-sub { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; color: var(--fg2); }
+.al-drawer-body { margin: 0; }
+
+/* ---- JSON pretty-print ---- */
+.al-json {
+  background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 14px; font-family: var(--font-mono); font-size: 11px; line-height: 1.6;
+  color: var(--fg2); white-space: pre-wrap; overflow-x: auto;
+}
+.jsn-line { white-space: normal; }
+.jsn-key { color: var(--wf-middle); font-weight: 600; }
+.jsn-str { color: var(--st-done); }
+.jsn-num { color: var(--wf-basic); }
+.jsn-bool { color: var(--st-retry); font-weight: 600; }
+.jsn-null { color: var(--fg3); font-style: italic; }
+
+/* ---- Nota de imutabilidade ---- */
+.cfg-note {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 18px;
+  font-size: 11px; color: var(--fg2); background: var(--silver);
+  border-top: 1px solid var(--border);
+}
+.cfg-note i { color: var(--fg3); }

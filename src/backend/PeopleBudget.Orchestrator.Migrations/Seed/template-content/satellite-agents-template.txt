@@ -1,0 +1,61 @@
+<!--
+  Modelo do bootstrap dos repositorios SATELITES de um projeto de produto.
+  O AGENTS.md pai e o do hub (hr-workflow-ai). O AGENTS.md do satelite so trata o que e
+  especifico do repositorio. CLAUDE.md, GEMINI.md e .github/copilot-instructions.md do satelite
+  apenas apontam para o AGENTS.md local.
+
+  Marcadores trocados ao gerar os arquivos do satelite:
+    {{SLUG}}      slug do projeto
+    {{REPO}}      nome do repositorio satelite
+    {{STACK_DIR}} pasta do subprojeto em .ai/{{SLUG}}/stack/
+  {ISSUE} (chaves simples) nao e trocado: o agente resolve por atividade.
+
+  Ao final ficam os moldes dos tres wrappers. Este comentario nao vai para o arquivo gerado.
+-->
+# AGENTS.md - {{REPO}}
+
+> Gerado do modelo `satellite-agents-template` do hub. Nao edite aqui: ajuste o modelo no hub.
+
+O bootstrap dos agentes e o `AGENTS.md` do hub `hr-workflow-ai`, e ele vale inteiro neste repositorio. Este arquivo so acrescenta o que e especifico de `{{REPO}}`.
+
+## 1. Onde esta o hub
+
+O caminho do hub chega no prompt como `KnowledgeBasePath`. Em sessao aberta direto neste repositorio, pergunte ao usuario o caminho do hub antes de qualquer outra acao.
+
+Leia `{KnowledgeBasePath}/AGENTS.md` e execute a secao 0 dele. Depois volte a este arquivo.
+
+`.ai/` e `data/` vivem so no hub. Nao os procure pelo disco e nao os crie aqui.
+
+## 2. Especifico deste repositorio
+
+- Projeto `{{SLUG}}`, repositorio `{{REPO}}`.
+- Instrucoes tecnicas: `{KnowledgeBasePath}/.ai/{{SLUG}}/stack/{{STACK_DIR}}/instructions/`. Leia a principal antes de alterar codigo e as complementares quando a ISSUE tocar o assunto delas.
+- Artefatos da atividade: no `DeliverablesPath` do prompt, que e `data/{{SLUG}}/out/{ISSUE}/` no hub. Nunca soltos neste repositorio.
+
+## 3. Regras deste repositorio
+
+- Nao crie agente, skill, memoria, licao, `.ai/` nem `data/` aqui.
+- Branch, commit e PR seguem o `AGENTS.md` do hub e as skills do projeto.
+- `CLAUDE.md`, `GEMINI.md` e `.github/copilot-instructions.md` deste repositorio so apontam para este arquivo. Nao acrescente conteudo neles.
+
+<!--
+================================================================================
+  MOLDES DOS WRAPPERS (um arquivo proprio no satelite para cada um)
+================================================================================
+
+--- CLAUDE.md ---
+# CLAUDE.md
+
+> Wrapper para Claude Code. O bootstrap deste repositorio esta em [`AGENTS.md`](./AGENTS.md): leia-o primeiro.
+
+--- GEMINI.md ---
+# GEMINI.md
+
+> Wrapper para Gemini CLI. O bootstrap deste repositorio esta em [`AGENTS.md`](./AGENTS.md): leia-o primeiro.
+
+--- .github/copilot-instructions.md ---
+# GitHub Copilot Instructions
+
+> Wrapper para GitHub Copilot. O bootstrap deste repositorio esta em [`AGENTS.md`](../AGENTS.md): leia-o primeiro.
+================================================================================
+-->

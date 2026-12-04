@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Framework, pacotes de teste e usings herdados de ../Directory.Build.props.
+       Testa o extrator do TDN que substituiu os scripts Python da skill
+       tdn-business-rules-extractor (RIC-276): slug, normalizacao do storage format,
+       conversao para Markdown, layout das pastas e a extracao contra HTTP falso. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\scripts-utils\tdn-extractor\tdn-extractor.csproj" />
+  </ItemGroup>
+
+</Project>

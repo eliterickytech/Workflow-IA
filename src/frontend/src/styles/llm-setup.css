@@ -1,0 +1,120 @@
+.llmset-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.llmset-panel {
+  width: min(520px, 100%);
+  height: 100%;
+  background: var(--card-bg);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  flex-direction: column;
+  animation: llmset-slide-in 0.18s ease-out;
+}
+
+@keyframes llmset-slide-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.llmset-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.llmset-title {
+  font-size: var(--fs-h3);
+  color: var(--fg1);
+  margin: 0;
+}
+
+.llmset-sub {
+  color: var(--fg3);
+  font-size: var(--fs-sm);
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+}
+
+.llmset-close {
+  border: none;
+  background: transparent;
+  color: var(--fg2);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.llmset-close:hover {
+  background: var(--app-bg);
+}
+
+.llmset-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.llmset-status {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.llmset-status li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--fg2);
+}
+
+.llmset-status li.ok i { color: var(--green); }
+.llmset-status li.warn i { color: var(--orange); }
+
+.llmset-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.llmset-test {
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg1);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.llmset-test:hover {
+  border-color: var(--border-strong);
+}
+
+.llmset-hint {
+  color: var(--fg2);
+  font-size: var(--fs-sm);
+  margin: 0 0 8px;
+}
+
+.llmset-term {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}

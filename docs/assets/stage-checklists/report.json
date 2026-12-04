@@ -1,0 +1,49 @@
+{
+  "fixture": true,
+  "results": [
+    {
+      "scenario": "light",
+      "items": [
+        6,
+        3,
+        3
+      ],
+      "green": "rgb(22, 131, 74)",
+      "red": "rgb(197, 52, 71)",
+      "errors": []
+    },
+    {
+      "scenario": "dark",
+      "items": [
+        6,
+        3,
+        3
+      ],
+      "green": "rgb(102, 216, 155)",
+      "red": "rgb(255, 138, 150)",
+      "errors": []
+    },
+    {
+      "scenario": "mobile-light",
+      "items": [
+        6,
+        3,
+        3
+      ],
+      "green": "rgb(22, 131, 74)",
+      "red": "rgb(197, 52, 71)",
+      "errors": []
+    },
+    {
+      "scenario": "mobile-dark",
+      "items": [
+        6,
+        3,
+        3
+      ],
+      "green": "rgb(102, 216, 155)",
+      "red": "rgb(255, 138, 150)",
+      "errors": []
+    }
+  ]
+}

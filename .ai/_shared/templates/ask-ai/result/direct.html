@@ -1,0 +1,18 @@
+<!--
+  Template de FORMATO DE SAIDA - "Pergunte para IA" (RIC-20) - modo DIRETO.
+  Injetado no prompt de entrada como {{OUTPUT_FORMAT}}. A LLM DEVE responder em
+  HTML seguindo EXATAMENTE este esqueleto (mesmas tags, mesmas classes, mesma
+  ordem), substituindo os campos {...} pelo conteudo real. Nao inclua as chaves
+  na resposta final. Atributos com aspas SIMPLES (o pipeline troca aspas duplas
+  por simples ao montar o prompt). Este comentario e removido antes da injecao.
+-->
+<section class='qa-sec'>
+  <p>{Resposta direta em 1 a 3 frases, objetiva, com citacoes <sup class='md-cite'>n</sup> ao longo do texto. Use <code>codigo inline</code> para termos tecnicos quando couber.}</p>
+</section>
+
+<section class='qa-sec qa-fontes'>
+  <h2 class='qa-title'>Fontes</h2>
+  <ul>
+    <li><sup class='md-cite'>n</sup> {titulo ou arquivo da fonte usada}</li>
+  </ul>
+</section>

@@ -1,0 +1,43 @@
+{
+  "legacy": "SimulationManagement/script_simulacao_gestor_alteracao_salarial_cc_item_classe.txt",
+  "name": "Simulacao gestor alteracao salarial",
+  "description": "Lista os colaboradores com alteracao salarial (ChangePositionSalary) registrada nas simulacoes de gestor ativas do ciclo de contexto. Parametro: BudgetCycleId. CSV: Gestor, Simulacao, Permissao, Matricula, Nome, Data (data da alteracao).",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo orcamentario de contexto" }
+  ],
+  "steps": [
+    {
+      "id": "alteracao_salarial",
+      "kind": "aggregate",
+      "collection": "SimulationManagementCollaborator",
+      "pipeline": [
+        { "$match": { "Active": true, "ChangePositionSalary": { "$ne": null } } },
+        { "$lookup": { "from": "SimulationManagement", "localField": "SimulationManagementId", "foreignField": "_id", "as": "SimulationManagement" } },
+        { "$unwind": "$SimulationManagement" },
+        { "$match": {
+            "SimulationManagement.Active": true,
+            "SimulationManagement.BudgetCycleId": { "$param": "BudgetCycleId" }
+        } },
+        { "$lookup": { "from": "PermissionDataAccess", "localField": "SimulationManagement.PermissionDataAccessId", "foreignField": "_id", "as": "PermissionDataAccess" } },
+        { "$unwind": { "path": "$PermissionDataAccess", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Employee", "localField": "EmployeeId", "foreignField": "_id", "as": "Employee" } },
+        { "$unwind": { "path": "$Employee", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Person", "localField": "Employee.PersonId", "foreignField": "_id", "as": "Person" } },
+        { "$unwind": { "path": "$Person", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "_id": 0,
+            "Gestor": "$SimulationManagement.ManagerName",
+            "Simulacao": "$SimulationManagement.Name",
+            "Permissao": "$PermissionDataAccess.Name",
+            "Matricula": "$Employee.Registration",
+            "Nome": "$Person.Name",
+            "Data": "$ChangePositionSalary.UpdateDate"
+        } },
+        { "$sort": { "Gestor": 1, "Simulacao": 1, "Nome": 1 } }
+      ],
+      "columns": ["Gestor", "Simulacao", "Permissao", "Matricula", "Nome", "Data"]
+    }
+  ]
+}

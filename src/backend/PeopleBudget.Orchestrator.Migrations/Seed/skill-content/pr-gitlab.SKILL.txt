@@ -1,0 +1,17 @@
+---
+name: pr-gitlab
+description: "Abrir o Merge Request no GitLab com a descricao ja preenchida no template do repositorio. Use na Etapa 5 da skill git-pr-open quando o repositorio do projeto e o GitLab."
+---
+
+# Goal
+
+Deixar o Merge Request do GitLab aberto (ou pronto para abrir) com a descricao do template, e devolver o resultado a quem chamou.
+
+## Situacao atual
+
+O catalogo de MCPs do orquestrador ainda nao tem servidor do GitLab ativo. Sem ele nao existe caminho para criar o MR pela API: nada de `glab` CLI, token em variavel de ambiente ou REST com PAT.
+
+1. Confira se as tools `mcp__peoplebudget__gitlab__*` (Claude Code) ou `gitlab__*` (outros harness) existem. Se existirem, crie o MR pela tool de criacao de merge request delas, com `source_branch` = `{ISSUE}`, `target_branch` = branch de destino, `title` e `description` = conteudo do arquivo da descricao, e devolva a URL real.
+2. Se nao existirem: o push da git-pr-open ja imprimiu o link `.../-/merge_requests/new?merge_request[source_branch]={ISSUE}`. Devolva status `bloqueado`, motivo `MCP do GitLab nao cadastrado`, o link e o caminho do arquivo da descricao, para o usuario abrir o MR colando o template preenchido.
+
+Nunca devolva URL de MR que nao foi criado.

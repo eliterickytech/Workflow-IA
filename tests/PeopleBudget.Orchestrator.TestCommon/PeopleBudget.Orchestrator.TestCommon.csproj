@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Projeto de apoio aos testes (builders, fixtures, fakes compartilhados).
+    NAO e um projeto de teste: nao roda no runner do xUnit.
+    Herda TargetFramework/Nullable de ../Directory.Build.props.
+  -->
+  <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NSubstitute" Version="5.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.Domain\PeopleBudget.Orchestrator.Domain.csproj" />
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.Application\PeopleBudget.Orchestrator.Application.csproj" />
+  </ItemGroup>
+
+</Project>

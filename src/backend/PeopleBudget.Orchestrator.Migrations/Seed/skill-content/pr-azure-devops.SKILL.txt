@@ -1,0 +1,45 @@
+---
+name: pr-azure-devops
+description: "Publicar no Azure DevOps o Pull Request preparado pela git-pr-open, preservando integralmente a descricao recebida, e devolver a URL real. Use quando repositorio, branches, titulo e descricao completa ja estiverem validados."
+---
+
+# Goal
+
+Criar o PR no Azure DevOps e devolver a URL real. A descricao chega pronta (template backend ou frontend preenchido pelas skills `backend-pr-description`/`frontend-pr-description`): esta skill publica o conteudo integral do arquivo recebido, validado pela `git-pr-open`.
+
+Esta skill cuida dos parametros e da chamada do provedor. Nao gera descricao, escolhe template, reclassifica HotFix, muda o destino, faz commit ou push.
+
+Credencial: o PAT do usuario em **Configuracao pessoal > MCPs > Azure DevOps**, lido do banco pelo orquestrador. Tools pelo gateway (ver `azure-devops-connector`).
+
+## Entrada (vinda da git-pr-open)
+
+- `azureOrganization`, `azureProject`, `repoName`: da tool `devops_pr_context`.
+- `{ISSUE}` (branch de origem) e a branch de destino (`base_branch` da `git-branch-setup`).
+- Titulo e caminho do arquivo da descricao.
+
+Entrada ausente ou descricao informada como incompleta: devolver `bloqueado` antes de criar o PR, indicando a pendencia a `git-pr-open`.
+
+## Passos
+
+1. `repo_repository` para obter o `id` do repositorio `repoName` no projeto `azureProject`.
+2. `repo_pull_request_write`:
+
+   | Parametro | Valor |
+   |-----------|-------|
+   | `action` | `create` |
+   | `repositoryId` | `id` do passo 1 |
+   | `project` | `azureProject` |
+   | `sourceRefName` | `refs/heads/{ISSUE}` |
+   | `targetRefName` | `refs/heads/<branch de destino>` |
+   | `title` | titulo recebido |
+   | `description` | conteudo do arquivo, sem alteracao |
+   | `workItems` | ids dos work items da ISSUE separados por espaco, quando o rastreador e o Azure Boards |
+
+3. Enviar a descricao completa, sem truncar, resumir, duplicar template ou transferir secoes para comentarios. Nao presumir um limite fixo de caracteres. Se o schema da ferramenta ou a resposta do Azure informar um limite que impece o envio integral, devolver `bloqueado` com o limite/erro real e o caminho do arquivo preservado. Quem chamou resolve o conteudo antes de uma nova tentativa; esta skill nao adapta o texto automaticamente.
+4. Da resposta, pegue `pullRequestId` e devolva a URL `{azureOrganization}/{azureProject}/_git/{repoName}/pullrequest/{pullRequestId}`.
+
+## Falha
+
+Credencial ausente ou vencida, branch de destino inexistente, PR ja aberto para a mesma origem: nao tente de novo sozinho. Devolva `bloqueado` com o erro exato; quem chamou decide (tentar de novo, abrir manualmente com a descricao gerada ou cancelar).
+
+Timeout ou resposta inconclusiva tambem nao confirma falha de criacao: reportar a incerteza para consulta antes de repetir. Nunca inventar URL ou anunciar sucesso sem resposta confirmada do provedor.

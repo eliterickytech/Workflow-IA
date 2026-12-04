@@ -1,0 +1,67 @@
+---
+name: lote-contabil-concluir-cancelamento
+description: "Conclui o cancelamento interrompido de um lote contabil do realizado no HR PeopleBudget: processamento parado em Cancelando (6) que impede o reprocessamento. Monta o script mongosh a partir do codigo do lote e da base do cliente, roda o dry-run em producao e entrega o APPLY para a pessoa executar no Studio 3T. Use quando um lote excluido ou reenviado pelo HR Platform ficou travado em Cancelando."
+---
+
+# Objetivo
+
+Levar o `AccountingLotProcessing` de um lote de **Cancelando (6)** para **Cancelado (7)** fazendo,
+na mesma ordem, o que o `CancelAccountingLotProcessingCommandHandler` do worker-product deixou de
+fazer: estorno de controles e travas, limpeza das alocacoes do realizado, remocao dos
+`AccountingLotProcessingIds` e troca do status.
+
+Esta skill faz UMA coisa. Processamento travado em outro status nao e caso dela: nao adaptar o
+script, reportar ao operador.
+
+# Parametros
+
+| Parametro | Obrigatorio | O que e |
+|---|---|---|
+| `tenantDatabase` | sim | Base do cliente, ex.: `tenant9f417c4b2351401cb25e261a3ed076d4` (`TenantInformation.DataBaseName`) |
+| `lotCode` | sim | Codigo do lote contabil (`AccountingLot.Code`), ex.: `300500726` |
+| `issue` | sim | ISSUE do atendimento; nomeia a pasta de saida, o backup e o log de execucao |
+| `competence` | nao | `MM/AAAA`; so quando o lote tiver mais de um processamento em Cancelando |
+| `chargeBackControlsLocks` | nao | `true` (padrao) estorna controles e travas, como o sistema faz |
+
+Tudo o mais o script descobre sozinho: lote, processamento e competencia, ciclo do realizado,
+grupo de empresas, ciclos com controles e travas, funcionarios do lote, alocacao principal de cada
+um e a conta corrente correspondente. Nao pedir esses ids ao operador.
+
+Faltando `tenantDatabase`, `lotCode` ou `issue`, perguntar antes de seguir. Se o operador so souber
+o nome do cliente, a base sai de `TenantInformation.RACAuthInformation.Name` ->
+`TenantInformation.DataBaseName` (base `peoplebudget`, sempre com projecao).
+
+# Procedimento
+
+1. Copiar o anexo `concluir-cancelamento-lote.js` para `data/hr-peoplebudget/out/{issue}/` e
+   preencher so o bloco PARAMETROS (`TENANT_DB`, `LOT_CODE`, `ISSUE`, competencia se houver,
+   `CHARGE_BACK_CONTROLS_LOCKS`). Manter `APPLY = false`. Nao alterar mais nada do script.
+2. Rodar o dry-run em producao com o executor anexo, que conecta pelas variaveis de usuario
+   `MONGO_PROD_CONNECTIONSTRING` e `MONGO_PROD_PWD` e anula qualquer APPLY:
+
+   ```
+   SCRIPT_PATH=data/hr-peoplebudget/out/{issue}/concluir-cancelamento-lote.js mongosh --nodb --quiet --file <pasta da skill>/dry-run-producao.js
+   ```
+
+3. Ler a saida:
+   - `ABORTADO - validacoes falharam`: parar e reportar cada item ao operador. Nao contornar
+     validacao (editar filtro, trocar status esperado, criar conta corrente).
+   - `Nada a fazer`: o cancelamento ja foi concluido; reportar.
+   - Plano com as etapas 1 a 5: seguir.
+4. Entregar ao operador, em portugues:
+   - o caminho do script preenchido;
+   - o que cada etapa vai alterar (numeros da saida do dry-run: estornos por ciclo e conta,
+     alocacoes a apagar, Accountings a remover, ProcessingIds, status);
+   - os avisos, se houver;
+   - o passo a passo do APPLY: abrir o script no Studio 3T conectado a producao, trocar
+     `APPLY = false` para `APPLY = true`, rodar, conferir a "Conferencia final" (tudo 0 e status 7)
+     e pedir o reprocessamento pela tela "Processamento do realizado".
+5. Registrar na ISSUE o resultado do dry-run e o caminho do script.
+
+# Regras duras
+
+- **O agente nunca grava em producao.** So o dry-run, sempre pelo executor. O APPLY e da pessoa.
+- Nunca imprimir, logar nem gravar em arquivo a senha ou a URI completa de producao.
+- Rodar o script de novo e seguro: cada etapa grava backup em `<colecao>_bkp_<ISSUE>` e marca a
+  execucao em `<ISSUE>_execucao`; etapa ja concluida nao repete.
+- Desfazer: os documentos originais ficam nas colecoes de backup, com o campo `SourceId`.

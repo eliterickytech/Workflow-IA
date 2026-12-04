@@ -1,0 +1,997 @@
+[{
+    "_id" : { "$binary" : { "base64" : "EFGrLQ57J0eaZI3acYpbEg==", "subType" : "03" } },
+    "name" : "linear",
+    "transport" : "StreamableHttp",
+    "serverUrl" : "/mcp",
+    "command" : "{ORCHESTRATOR_NATIVE}:linear",
+    "args" : [],
+    "environment" : { },
+    "isActive" : false,
+    "tools" : [{
+        "_id" : { "$binary" : { "base64" : "BobM9x6VWkGX18dx8aA1rg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "EFGrLQ57J0eaZI3acYpbEg==", "subType" : "03" } },
+        "name" : "list_issues",
+        "description" : "list_issues: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "gfjQ90um3EeYTEVTptVk4A==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "EFGrLQ57J0eaZI3acYpbEg==", "subType" : "03" } },
+        "name" : "get_issue",
+        "description" : "get_issue: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "0zroAaw3Z0i+i08HDsgzKA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "EFGrLQ57J0eaZI3acYpbEg==", "subType" : "03" } },
+        "name" : "create_issue",
+        "description" : "create_issue: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "xaKbHlhOVUW+5xOWxGyFUA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "EFGrLQ57J0eaZI3acYpbEg==", "subType" : "03" } },
+        "name" : "update_issue",
+        "description" : "update_issue: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "vlOS1c9B+kOPIxx+Gz/OcA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "EFGrLQ57J0eaZI3acYpbEg==", "subType" : "03" } },
+        "name" : "list_comments",
+        "description" : "list_comments: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "dX3jCuXRpkyK9gg1LOp/Qg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "EFGrLQ57J0eaZI3acYpbEg==", "subType" : "03" } },
+        "name" : "create_comment",
+        "description" : "create_comment: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "E/zn50uVek+spm3B+sodvw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "EFGrLQ57J0eaZI3acYpbEg==", "subType" : "03" } },
+        "name" : "list_projects",
+        "description" : "list_projects: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "uj+uDVvjNUKzh0f/Q+aHvg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "EFGrLQ57J0eaZI3acYpbEg==", "subType" : "03" } },
+        "name" : "list_teams",
+        "description" : "list_teams: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "LFnVl6wcuEa5T+t2M3Py8g==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "EFGrLQ57J0eaZI3acYpbEg==", "subType" : "03" } },
+        "name" : "list_users",
+        "description" : "list_users: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }],
+    "createdAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "updatedAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "category" : "Personal",
+    "requires" : ["tracker:linear"],
+    "auth" : {
+      "mode" : "UserToken",
+      "envVar" : null,
+      "header" : "Authorization",
+      "scheme" : "Bearer",
+      "encoding" : "raw",
+      "fallbackIntegration" : "linear",
+      "helpUrl" : "https://linear.app/settings/account/security"
+    }
+  }, {
+    "_id" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+    "name" : "azure-devops",
+    "transport" : "StreamableHttp",
+    "serverUrl" : "/mcp",
+    "command" : "{ORCHESTRATOR_NATIVE}:azure-devops",
+    "args" : [],
+    "environment" : { },
+    "isActive" : false,
+    "tools" : [{
+        "_id" : { "$binary" : { "base64" : "D7VJYVEVr0mxeGk9Tpynng==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "core_list_projects",
+        "description" : "Azure DevOps: Lista projetos acessiveis.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "n04ddKaQSEuFQoFwhCSh9g==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "core_list_project_teams",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Lista equipes do projeto."
+      }, {
+        "_id" : { "$binary" : { "base64" : "IfLTqOYlkEyZ3dIdQsklwg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "core_get_identity_ids",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Busca identidades por texto."
+      }, {
+        "_id" : { "$binary" : { "base64" : "vEO7KLtQT0uxRf3esjmgNA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_repository",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta repositorio por nome/ID ou lista repositorios."
+      }, {
+        "_id" : { "$binary" : { "base64" : "O50KQjKI3kuxMA5HZvQOyw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_pull_request",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta ou lista PRs, incluindo branches de origem e destino."
+      }, {
+        "_id" : { "$binary" : { "base64" : "rIX6bpSG/EuivVz+jeIO6Q==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_pull_request_thread",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Lista discussoes e comentarios de um PR."
+      }, {
+        "_id" : { "$binary" : { "base64" : "14Ag6jGvyka+R/rECDeD/Q==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_branch",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta ou lista branches."
+      }, {
+        "_id" : { "$binary" : { "base64" : "p2ZR1FGFKECJZvIOe/xlSQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_file",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Le arquivo ou lista diretorio no repositorio."
+      }, {
+        "_id" : { "$binary" : { "base64" : "Vq5kFbEvw0+MZrSUdtBAKQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_search_commits",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Pesquisa commits no repositorio."
+      }, {
+        "_id" : { "$binary" : { "base64" : "hLb5Py391U6U5LzRVzY5ww==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_pull_request_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Cria/atualiza PR ou seus revisores. Preserva a descricao integral."
+      }, {
+        "_id" : { "$binary" : { "base64" : "MOtM8WQPfkiR7snVskwiGA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_pull_request_thread_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Cria/responde/atualiza discussoes de PR."
+      }, {
+        "_id" : { "$binary" : { "base64" : "oM9Ol/oEgUe3iTZXStj+Kg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_create_branch",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Cria branch a partir de commit ou branch explicitamente informada."
+      }, {
+        "_id" : { "$binary" : { "base64" : "M95DpreXXk2wv3iria9wuw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_create_pull_request",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Compatibilidade: cria PR com o template integral."
+      }, {
+        "_id" : { "$binary" : { "base64" : "fS0ByM9X50+gTHeR+TcEhw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "repo_list_pull_requests_by_repo",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Compatibilidade: lista PRs de um repositorio."
+      }, {
+        "_id" : { "$binary" : { "base64" : "txvrEnYkzUaj1mg7y6G3zA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "wit_work_item",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta itens, tipos, comentarios e revisoes."
+      }, {
+        "_id" : { "$binary" : { "base64" : "SxInau9RDk+j+iYKzbLlhg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "wit_query",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Executa WIQL ou consulta salva."
+      }, {
+        "_id" : { "$binary" : { "base64" : "lb1NCQM7KE6cGVAiGPr78g==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "wit_backlog",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta/reordena backlogs de uma equipe."
+      }, {
+        "_id" : { "$binary" : { "base64" : "xfbm9/VNl0+qJPF44lbO6A==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "wit_work_item_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Cria ou atualiza work item por JSON Patch."
+      }, {
+        "_id" : { "$binary" : { "base64" : "pV/NgLig40Cjy9+RPQXmEg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "wit_work_item_comment_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Cria ou atualiza comentario de work item."
+      }, {
+        "_id" : { "$binary" : { "base64" : "pzQzwx79jE2QqjmfUqHx9w==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "wit_work_item_link_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Adiciona ou remove uma relacao de work item."
+      }, {
+        "_id" : { "$binary" : { "base64" : "Sx3HhYEI3kuGyIuhrp7hFQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "wit_work_item_attachment",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta ou envia anexo de work item."
+      }, {
+        "_id" : { "$binary" : { "base64" : "blWaEmrhz0uyJEi4+JExpQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "pipelines_build",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta/lista builds e alteracoes."
+      }, {
+        "_id" : { "$binary" : { "base64" : "n1x4udOob0izxu5cRy3TZA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "pipelines_build_log",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Lista ou le logs de build."
+      }, {
+        "_id" : { "$binary" : { "base64" : "oAtIdnzEHUarQJOsaSkdYQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "pipelines_definition",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta/lista definicoes de build."
+      }, {
+        "_id" : { "$binary" : { "base64" : "Wk5Ws0vQdk+qZegpmvHqBw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "pipelines_run",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta/lista execucoes de pipeline."
+      }, {
+        "_id" : { "$binary" : { "base64" : "Fms0nRd3TkmDVY8efTJNfQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "pipelines_artifact",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta/lista artefatos de build, incluindo URLs de download."
+      }, {
+        "_id" : { "$binary" : { "base64" : "a/SCP8TOVUq2GSuVRyjF0Q==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "pipelines_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Dispara pipeline ou build e atualiza build."
+      }, {
+        "_id" : { "$binary" : { "base64" : "IlMG1NkQWkaB5vUXCaxOQg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "work",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta iteracoes, configuracao e capacidade."
+      }, {
+        "_id" : { "$binary" : { "base64" : "I5StPefyWUaVrgANJFxcIw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "work_iteration_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Cria iteracao ou atribui iteracao existente a equipe."
+      }, {
+        "_id" : { "$binary" : { "base64" : "cWMdrEZ38U203t5fwvQGOw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "work_capacity_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Atualiza capacidade de um integrante."
+      }, {
+        "_id" : { "$binary" : { "base64" : "HseIH0Uod0SsgNUhQ0gWdg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "wiki",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Lista wikis ou le uma pagina."
+      }, {
+        "_id" : { "$binary" : { "base64" : "qGPjemrILk6Hm6h/YCLPuQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "wiki_upsert_page",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Cria/atualiza pagina wiki; atualizacao exige ETag explicito."
+      }, {
+        "_id" : { "$binary" : { "base64" : "6jRl32kGRUy3AZgm+9wIlg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "testplan",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Lista planos, suites ou casos de teste."
+      }, {
+        "_id" : { "$binary" : { "base64" : "sfO6f3ZIe0myvyUbdDiZ5w==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "testplan_test_plan_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Cria plano de teste."
+      }, {
+        "_id" : { "$binary" : { "base64" : "sg19nMUQ5UufeH1Nkve0NA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "testplan_test_suite_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Cria suite ou adiciona casos."
+      }, {
+        "_id" : { "$binary" : { "base64" : "kitE0vJjtUypHTMQcIqOHg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "testplan_test_case_write",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Cria caso de teste ou atualiza passos."
+      }, {
+        "_id" : { "$binary" : { "base64" : "wsNLljFvM0O05yuGmCYl6w==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "testplan_show_test_results_from_build_id",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Lista runs e resultados dos testes de um build."
+      }, {
+        "_id" : { "$binary" : { "base64" : "cWpulwtj8EuLKRm1bEhORg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "search_code",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Pesquisa codigo no projeto."
+      }, {
+        "_id" : { "$binary" : { "base64" : "lc7GZWuSkka/WoA/wHxIiQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "search_wiki",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Pesquisa paginas wiki no projeto."
+      }, {
+        "_id" : { "$binary" : { "base64" : "eUVbl9gvC0+g5P/9WnbTVQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "search_workitem",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Pesquisa work items no projeto."
+      }, {
+        "_id" : { "$binary" : { "base64" : "gZ5Mrg6QfE6fE2drhBZIbw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "advsec_get_alerts",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Lista alertas Advanced Security."
+      }, {
+        "_id" : { "$binary" : { "base64" : "YAGIpeI/7UuEEDa49IzN5g==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "MGgffysDKU+Zm+qrlif5Jg==", "subType" : "03" } },
+        "name" : "advsec_get_alert_details",
+        "isEnabled" : true,
+        "description" : "Azure DevOps: Consulta um alerta Advanced Security."
+      }],
+    "createdAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "updatedAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "category" : "Personal",
+    "requires" : ["repository:azuredevops"],
+    "auth" : {
+      "mode" : "UserToken",
+      "envVar" : null,
+      "header" : "Authorization",
+      "scheme" : "Bearer",
+      "encoding" : "raw",
+      "fallbackIntegration" : "azure-devops",
+      "helpUrl" : "https://dev.azure.com/totvstfs/_usersSettings/tokens"
+    }
+  }, {
+    "_id" : { "$binary" : { "base64" : "zIpMteyxPEGAjYoJuM3gPg==", "subType" : "03" } },
+    "name" : "figma",
+    "transport" : "StreamableHttp",
+    "serverUrl" : "/mcp",
+    "command" : "{ORCHESTRATOR_NATIVE}:figma",
+    "args" : [],
+    "environment" : { },
+    "isActive" : false,
+    "tools" : [{
+        "_id" : { "$binary" : { "base64" : "z4kwlfcevEyIIvx7CFO91Q==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "zIpMteyxPEGAjYoJuM3gPg==", "subType" : "03" } },
+        "name" : "get_design_context",
+        "description" : "Le a arvore e propriedades reais dos nos Figma pela API REST; devolve dados de design, sem codigo gerado pelo MCP do fornecedor.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "dzttpLTc4U2/8N5ZUzWG+g==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "zIpMteyxPEGAjYoJuM3gPg==", "subType" : "03" } },
+        "name" : "get_screenshot",
+        "description" : "Renderiza nos Figma e retorna URLs de imagens geradas pela API do Figma.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "WhpNlCouzU6Y91rI4mJp9Q==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "zIpMteyxPEGAjYoJuM3gPg==", "subType" : "03" } },
+        "name" : "get_metadata",
+        "description" : "get_metadata: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "O1VknNB3/EGb2efNbjaDTw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "zIpMteyxPEGAjYoJuM3gPg==", "subType" : "03" } },
+        "name" : "get_variable_defs",
+        "description" : "get_variable_defs: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "jTWh7GJ/DkmzWSWuDfHdvA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "zIpMteyxPEGAjYoJuM3gPg==", "subType" : "03" } },
+        "name" : "get_code_connect_map",
+        "description" : "Lista os vinculos de codigo publicados como dev_resources dos nos Figma. Nao equivale aos snippets privados do Code Connect MCP.",
+        "isEnabled" : true
+      }],
+    "createdAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "updatedAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "category" : "Personal",
+    "auth" : {
+      "mode" : "UserToken",
+      "envVar" : null,
+      "header" : "Authorization",
+      "scheme" : "Bearer",
+      "encoding" : "raw",
+      "fallbackIntegration" : null,
+      "helpUrl" : "https://www.figma.com/developers/api#access-tokens"
+    }
+  }, {
+    "_id" : { "$binary" : { "base64" : "ZwgUYYrUYkGkfvuStUJKnA==", "subType" : "03" } },
+    "name" : "drawio",
+    "transport" : "StreamableHttp",
+    "serverUrl" : "/mcp",
+    "command" : "{ORCHESTRATOR_NATIVE}:drawio",
+    "args" : [],
+    "environment" : { },
+    "isActive" : true,
+    "tools" : [{
+        "_id" : { "$binary" : { "base64" : "Cdfg8cteB0GdDPil3aqn7g==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "ZwgUYYrUYkGkfvuStUJKnA==", "subType" : "03" } },
+        "name" : "open_drawio_xml",
+        "description" : "Draw.io nativo: open_drawio_xml. Documento XML retornado na resposta HTTP, isolado por usuario/projeto. Mermaid aceita flowchart/graph; outros tipos devem ser enviados como XML Draw.io.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "R4bPg6P/rEaLAhm3Mi/ysg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "ZwgUYYrUYkGkfvuStUJKnA==", "subType" : "03" } },
+        "name" : "open_drawio_csv",
+        "description" : "Draw.io nativo: open_drawio_csv. Documento XML retornado na resposta HTTP, isolado por usuario/projeto. Mermaid aceita flowchart/graph; outros tipos devem ser enviados como XML Draw.io.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "BP8t3IzYaEyGXcYnooMF/g==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "ZwgUYYrUYkGkfvuStUJKnA==", "subType" : "03" } },
+        "name" : "open_drawio_mermaid",
+        "description" : "Draw.io nativo: open_drawio_mermaid. Documento XML retornado na resposta HTTP, isolado por usuario/projeto. Mermaid aceita flowchart/graph; outros tipos devem ser enviados como XML Draw.io.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "yIh6BzPm3EiEawCJeJ5f7w==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "ZwgUYYrUYkGkfvuStUJKnA==", "subType" : "03" } },
+        "name" : "list_pages",
+        "description" : "Draw.io nativo: list_pages. Documento XML retornado na resposta HTTP, isolado por usuario/projeto. Mermaid aceita flowchart/graph; outros tipos devem ser enviados como XML Draw.io.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "fjm0DXTrp0ah9dLuPzHEgw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "ZwgUYYrUYkGkfvuStUJKnA==", "subType" : "03" } },
+        "name" : "get_page",
+        "description" : "Draw.io nativo: get_page. Documento XML retornado na resposta HTTP, isolado por usuario/projeto. Mermaid aceita flowchart/graph; outros tipos devem ser enviados como XML Draw.io.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "+Mqk1ddzp02dFzfb+VpyHg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "ZwgUYYrUYkGkfvuStUJKnA==", "subType" : "03" } },
+        "name" : "set_page",
+        "description" : "Draw.io nativo: set_page. Documento XML retornado na resposta HTTP, isolado por usuario/projeto. Mermaid aceita flowchart/graph; outros tipos devem ser enviados como XML Draw.io.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "cVrFGtaRfkS4M7Lo4oeZGA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "ZwgUYYrUYkGkfvuStUJKnA==", "subType" : "03" } },
+        "name" : "search_shapes",
+        "description" : "Draw.io nativo: search_shapes. Documento XML retornado na resposta HTTP, isolado por usuario/projeto. Mermaid aceita flowchart/graph; outros tipos devem ser enviados como XML Draw.io.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "Cvq87TzjU4AsQQunAg3bYA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "ZwgUYYrUYkGkfvuStUJKnA==", "subType" : "03" } },
+        "name" : "get_drawio_reference",
+        "description" : "Draw.io nativo: get_drawio_reference. Documento XML retornado na resposta HTTP, isolado por usuario/projeto. Mermaid aceita flowchart/graph; outros tipos devem ser enviados como XML Draw.io.",
+        "isEnabled" : true
+      }],
+    "createdAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "updatedAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "category" : "Shared"
+  }, {
+    "_id" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+    "name" : "playwright",
+    "transport" : "StreamableHttp",
+    "serverUrl" : "/mcp",
+    "command" : "{ORCHESTRATOR_NATIVE}:playwright",
+    "args" : [],
+    "environment" : { },
+    "isActive" : false,
+    "tools" : [{
+        "_id" : { "$binary" : { "base64" : "uQovriEF7Eq+4LgAnX2+pA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_navigate",
+        "description" : "Navegador nativo C#/CDP: browser_navigate. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "ah/POb1tmEiVRprSWUDsyQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_snapshot",
+        "description" : "Navegador nativo C#/CDP: browser_snapshot. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "mxicXfnvHUmolOZ9g4f5UQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_click",
+        "description" : "Navegador nativo C#/CDP: browser_click. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "VoMxDSe4q0qr0I+DphlPGQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_type",
+        "description" : "Navegador nativo C#/CDP: browser_type. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "sqdztBAEL0O3wryGFb5GPw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_take_screenshot",
+        "description" : "Navegador nativo C#/CDP: browser_take_screenshot. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "k3CQct8uT0qToQ8q80jdow==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_evaluate",
+        "description" : "Navegador nativo C#/CDP: browser_evaluate. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "/FwJFyYl8k6W8UlZCBujMA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_wait_for",
+        "description" : "Navegador nativo C#/CDP: browser_wait_for. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "xeB8cHurPEGxgdlUddv5Tw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_close",
+        "description" : "Navegador nativo C#/CDP: browser_close. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "sNrxpS+LwkC0HNdqNeTX0A==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_resize",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_resize. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "U+mgeWW2Kk2XH+cE917ksA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_console_messages",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_console_messages. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "L940M/X4z0u4mpZK5VFlEA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_handle_dialog",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_handle_dialog. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "0l+orJjT+06QkrZyQD0q7g==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_emulate_media",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_emulate_media. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "MOdE6VSoFE65aGjU7D4BIg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_file_upload",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_file_upload. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "RXT5v8wpKEC28iI/HREONA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_drop",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_drop. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "CsU2nZSgzUeP2SBYcWHbaw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_find",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_find. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "u2A6MPMmn0q1nm5owpjsXA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_fill_form",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_fill_form. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "EV535Dogh0KzpbAfCSQDhA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_press_key",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_press_key. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "S1Kwa6qVs0eFOxAz9LHqLg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_navigate_back",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_navigate_back. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "0rjJMMoEPk+6joa6uhtJww==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_network_requests",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_network_requests. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "KQszIY1AukCc8+YmnvIwZQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_network_request",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_network_request. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "Ksk8kpqggkCPLa4lxTOaAA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_drag",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_drag. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "ISK4VORktkGWPx9FJ2+ejQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_hover",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_hover. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "nUhycJOnok2+1ld8BnNIPw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_select_option",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_select_option. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }, {
+        "_id" : { "$binary" : { "base64" : "9pYMSqojoE2NUXbHk8Kjdg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "TT5+qK4tnEmOxrh9JILiow==", "subType" : "03" } },
+        "name" : "browser_tabs",
+        "isEnabled" : true,
+        "description" : "Navegador nativo C#/CDP: browser_tabs. Use referencias da ultima browser_snapshot. O navegador e exclusivo do usuario/projeto. browser_evaluate executa Javascript da pagina, sem Node ou API Playwright."
+      }],
+    "createdAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "updatedAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "category" : "Shared"
+  }, {
+    "_id" : { "$binary" : { "base64" : "xQzRZNT67UqGzFFVh675Pw==", "subType" : "03" } },
+    "name" : "microsoft-learn",
+    "transport" : "StreamableHttp",
+    "serverUrl" : "/mcp",
+    "command" : "{ORCHESTRATOR_NATIVE}:microsoft-learn",
+    "args" : [],
+    "environment" : { },
+    "isActive" : true,
+    "tools" : [{
+        "_id" : { "$binary" : { "base64" : "JSKLRL9qkkKpBO36gcl9Wg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "xQzRZNT67UqGzFFVh675Pw==", "subType" : "03" } },
+        "name" : "microsoft_docs_search",
+        "description" : "microsoft_docs_search: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "RhxU8gLOzEOsL8cQqDbcTQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "xQzRZNT67UqGzFFVh675Pw==", "subType" : "03" } },
+        "name" : "microsoft_docs_fetch",
+        "description" : "microsoft_docs_fetch: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "klexFNaNYEK06CbQUSWegQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "xQzRZNT67UqGzFFVh675Pw==", "subType" : "03" } },
+        "name" : "microsoft_code_sample_search",
+        "description" : "Pesquisa exemplos de codigo na documentacao Microsoft Learn; retorna referencias reais para leitura.",
+        "isEnabled" : true
+      }],
+    "createdAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "updatedAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "category" : "Shared"
+  }, {
+    "_id" : { "$binary" : { "base64" : "8goczRboR0uiQzSLy6+j4w==", "subType" : "03" } },
+    "name" : "markitdown",
+    "transport" : "StreamableHttp",
+    "serverUrl" : "/mcp",
+    "command" : "{ORCHESTRATOR_NATIVE}:markitdown",
+    "args" : [],
+    "environment" : { },
+    "isActive" : true,
+    "projectId" : null,
+    "createdAt" : { "$date" : { "$numberLong" : "1783907597036" } },
+    "createdBy" : { "$binary" : { "base64" : "IiIiIiIiIiIiIiIiIiIiIg==", "subType" : "03" } },
+    "updatedAt" : { "$date" : { "$numberLong" : "1784943670288" } },
+    "updatedBy" : null,
+    "provenance" : null,
+    "tools" : [{
+        "_id" : { "$binary" : { "base64" : "lERjDGjKak21blB8b0AlZA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "8goczRboR0uiQzSLy6+j4w==", "subType" : "03" } },
+        "name" : "convert_to_markdown",
+        "description" : "Converte texto, HTML, CSV, PDF com texto, DOCX, PPTX e XLSX em Markdown usando bibliotecas .NET. Arquivos locais devem estar nos caminhos autorizados do projeto; HTTPS publico aceita ate 25 MB. Nao executa Python, OCR, scripts ou macros.",
+        "isEnabled" : true
+      }],
+    "category" : "Shared"
+  }, {
+    "_id" : { "$binary" : { "base64" : "BycyHEViw0uSFjTRBnTBsg==", "subType" : "03" } },
+    "name" : "postman",
+    "transport" : "StreamableHttp",
+    "serverUrl" : "/mcp",
+    "command" : "{ORCHESTRATOR_NATIVE}:postman",
+    "args" : [],
+    "environment" : { },
+    "isActive" : false,
+    "category" : "Personal",
+    "tools" : [{
+        "_id" : { "$binary" : { "base64" : "I5MjAFBgTU+6IWNM6fFTIA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "BycyHEViw0uSFjTRBnTBsg==", "subType" : "03" } },
+        "name" : "getAuthenticatedUser",
+        "description" : "getAuthenticatedUser: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "+SZc6EyuMUW/PyrYz4uodA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "BycyHEViw0uSFjTRBnTBsg==", "subType" : "03" } },
+        "name" : "getWorkspaces",
+        "description" : "getWorkspaces: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "5b1oHKfoKkaSJ4jcpBGBOQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "BycyHEViw0uSFjTRBnTBsg==", "subType" : "03" } },
+        "name" : "getWorkspace",
+        "description" : "getWorkspace: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "t5ARg+qoU0W73V2KP0ThFA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "BycyHEViw0uSFjTRBnTBsg==", "subType" : "03" } },
+        "name" : "getCollections",
+        "description" : "getCollections: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "IdmU6D6ubEWaGq/cRDQqUA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "BycyHEViw0uSFjTRBnTBsg==", "subType" : "03" } },
+        "name" : "getCollection",
+        "description" : "getCollection: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "1FLCbxCy8k64DizQLXQA9Q==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "BycyHEViw0uSFjTRBnTBsg==", "subType" : "03" } },
+        "name" : "createCollection",
+        "description" : "createCollection: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "eA0cl9TLmkuP/5xVPyKx7w==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "BycyHEViw0uSFjTRBnTBsg==", "subType" : "03" } },
+        "name" : "getEnvironments",
+        "description" : "getEnvironments: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "THgy5WKHuUGOuclLB2IBGQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "BycyHEViw0uSFjTRBnTBsg==", "subType" : "03" } },
+        "name" : "getEnvironment",
+        "description" : "getEnvironment: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "IyETyAGc9UK4dV24sDDo5A==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "BycyHEViw0uSFjTRBnTBsg==", "subType" : "03" } },
+        "name" : "searchPostmanElements",
+        "description" : "Pesquisa por nome nas collections, workspaces e environments acessiveis pela API key pessoal. Nao pesquisa a rede publica global do Postman.",
+        "isEnabled" : true
+      }],
+    "auth" : {
+      "mode" : "UserToken",
+      "envVar" : null,
+      "header" : "Authorization",
+      "scheme" : "Bearer",
+      "encoding" : "raw",
+      "fallbackIntegration" : null,
+      "helpUrl" : "https://go.postman.co/settings/me/api-keys"
+    }
+  }, {
+    "_id" : { "$binary" : { "base64" : "NknRKN2su0Sheji4vHf3QQ==", "subType" : "03" } },
+    "name" : "notion",
+    "transport" : "StreamableHttp",
+    "serverUrl" : "/mcp",
+    "command" : "{ORCHESTRATOR_NATIVE}:notion",
+    "args" : [],
+    "environment" : { },
+    "isActive" : false,
+    "category" : "Personal",
+    "tools" : [{
+        "_id" : { "$binary" : { "base64" : "fp5W1kh8kkKaUNBlw9ydsg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "NknRKN2su0Sheji4vHf3QQ==", "subType" : "03" } },
+        "name" : "notion-search",
+        "description" : "notion-search: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "VmqClnbXsUezKFU1F8KBng==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "NknRKN2su0Sheji4vHf3QQ==", "subType" : "03" } },
+        "name" : "notion-fetch",
+        "description" : "notion-fetch: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "HP69GyBjwUSk+P2GXxYolw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "NknRKN2su0Sheji4vHf3QQ==", "subType" : "03" } },
+        "name" : "notion-create-pages",
+        "description" : "notion-create-pages: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "55VrFsh8S0qn++/f0LyAoA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "NknRKN2su0Sheji4vHf3QQ==", "subType" : "03" } },
+        "name" : "notion-update-page",
+        "description" : "notion-update-page: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "cygIpule8E+nS0PQUNiUpA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "NknRKN2su0Sheji4vHf3QQ==", "subType" : "03" } },
+        "name" : "notion-create-comment",
+        "description" : "notion-create-comment: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "8MzNb7MFX0qldq/1Rjhqmw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "NknRKN2su0Sheji4vHf3QQ==", "subType" : "03" } },
+        "name" : "notion-get-comments",
+        "description" : "notion-get-comments: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "JZSfrIO1LUizfPvygdasIw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "NknRKN2su0Sheji4vHf3QQ==", "subType" : "03" } },
+        "name" : "notion-get-users",
+        "description" : "notion-get-users: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "4qEGTI1fyUWvwkLdaX31CQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "NknRKN2su0Sheji4vHf3QQ==", "subType" : "03" } },
+        "name" : "notion-get-self",
+        "description" : "notion-get-self: operacao nativa C# na API do servico, com credencial individual do Portal.",
+        "isEnabled" : true
+      }],
+    "auth" : {
+      "mode" : "UserToken",
+      "envVar" : null,
+      "header" : "Authorization",
+      "scheme" : "Bearer",
+      "encoding" : "raw",
+      "fallbackIntegration" : null,
+      "helpUrl" : "https://www.notion.so/profile/integrations"
+    }
+  }, {
+    "_id" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+    "name" : "orchestrator",
+    "transport" : "StreamableHttp",
+    "serverUrl" : "/mcp",
+    "command" : "{ORCHESTRATOR_NATIVE}",
+    "args" : [],
+    "environment" : { },
+    "isActive" : true,
+    "category" : "ProjectSpecialist",
+    "tools" : [{
+        "_id" : { "$binary" : { "base64" : "T67Qq4qaU0mk++LSrLmgPA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_get_issue",
+        "description" : "Busca uma issue do Jira pela chave e retorna key/summary/description/sprint/status/storyPoints",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "d4L/+H1iYUu9B0pPl9tNVw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_search_issues",
+        "description" : "Busca issues do Jira por JQL e retorna lista de key/summary/status",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "pvVFL6TbxUiPI0X7tQjjMw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_create_comment",
+        "description" : "Adiciona um comentario a uma issue do Jira e retorna id/created",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "IahtD/SYjkynJtAZV4sdpw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "orchestrator_db_read_list_collections",
+        "description" : "Lista as colecoes acessiveis do banco do orquestrador",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "MiIenlj3HUSFWhAslpfDXw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "orchestrator_db_read_find",
+        "description" : "Consulta documentos de uma colecao permitida, com filtro, projecao e limite",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "UckGtlHUoke/DQV7ve29/w==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "orchestrator_db_read_count",
+        "description" : "Conta documentos de uma colecao permitida, com filtro opcional",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "OabzlEdj6UKBPx6L5fVM5Q==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "workflow_api_start_tracking",
+        "description" : "Inicia o tracking de uma execucao de workflow",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "aJPS94ShNkGS62JmJU8aAA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "workflow_api_record_step",
+        "description" : "Registra a saida de um passo do workflow",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "wXCvoaygCUqVmFtXf6uf9Q==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "workflow_api_approve_step",
+        "description" : "Aprova ou reprova um passo do workflow",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "dhKqLmuThEesiqD3d33m/Q==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "workflow_api_complete_execution",
+        "description" : "Marca uma execucao como concluida",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "oZf4kuNW50GErE5TZVLYzg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "workflow_api_fail_execution",
+        "description" : "Marca uma execucao como falha, com o motivo",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "BUrD2AuLzUuXgaCazv2ftQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "workflow_api_get_execution",
+        "description" : "Busca uma execucao pelo id",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "ivTjk2ZCUUSktsfuZRwzLg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "workflow_api_list_executions",
+        "description" : "Lista execucoes por sprint, atividade, projeto, agente, status e periodo",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "Nwsf3a1SHESLkSHddjFyzw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "product_db_list_collections",
+        "description" : "Lista as colecoes da base do produto (tenant)",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "yvkaVFluaEiHURdDh1Clhw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "product_db_find",
+        "description" : "Consulta documentos de uma colecao do produto, com filtro, projecao e limite",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "OaOF/B0xQk+2iCCJniKsMg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "product_db_count",
+        "description" : "Conta documentos de uma colecao do produto, com filtro opcional",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "1RZur7BzrCpd0N5/uALX+A==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_get_myself",
+        "description" : "Usuario do Jira dono da credencial cadastrada",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "HWgBKhORSowJC+pze71oAA==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_get_worklogs",
+        "description" : "Lista os apontamentos de horas de uma issue do Jira",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "MfdFY6sDGIqinu9zxB1PBw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_create_worklog",
+        "description" : "Lanca horas em uma issue do Jira",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "xVu7+T070PR/NoXWW5nUsg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_get_transitions",
+        "description" : "Lista as transicoes de status disponiveis para uma issue do Jira",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "Ha7vxUDREcIdsmRRqJCjQQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_update_status",
+        "description" : "Muda o status de uma issue do Jira pela transicao informada",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "avKGyIiZjJyvnm5lx3ci0g==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_create_issue",
+        "description" : "Cria uma issue no Jira",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "6Mgu4nU1cE6p7fPnrt2WUQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_update_issue",
+        "description" : "Atualiza resumo e descricao de uma issue do Jira",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "TVzh9A8e00K0eqflGigEhw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_update_comment",
+        "description" : "Edita um comentario existente de uma issue do Jira",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "7pOnSiRYrmEvBh4mE9gVGg==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_weekly_report",
+        "description" : "Relatorio semanal do usuario a partir do Jira, renderizado no template da skill",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "gNdqd0jOEfpGjvrjljSKNw==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "devops_pr_context",
+        "description" : "Contexto de Pull Request do Azure DevOps de um repositorio, lido do cadastro",
+        "isEnabled" : true
+      }, {
+        "_id" : { "$binary" : { "base64" : "yYpmGsX8Nbj8bB2YfokHwQ==", "subType" : "03" } },
+        "mcpServerId" : { "$binary" : { "base64" : "Y2Q23/eoekaM3FQMmle1FQ==", "subType" : "03" } },
+        "name" : "jira_download_attachments",
+        "description" : "Baixa os anexos da issue do Jira para a pasta da atividade, para analise",
+        "isEnabled" : true
+      }],
+    "requires" : [],
+    "description" : "Tools proprias do orquestrador: Jira, leitura read-only do banco e tracking de workflow.",
+    "displayName" : "PeopleBudget Orchestrator (MCP proprio)",
+    "linkedAgentIds" : ["f651fe5f-fbab-4cb2-8acd-a620d014c5f7"],
+    "updatedAt" : { "$date" : { "$numberLong" : "1785876563517" } }
+  }]

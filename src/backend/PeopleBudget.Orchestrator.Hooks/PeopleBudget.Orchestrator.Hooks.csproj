@@ -1,0 +1,81 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Hooks dos harnesses de IA em C# (Claude Code, Codex, Copilot, Gemini).
+
+       Arquitetura limpa em camadas (mesma disciplina do backend):
+         Domain/          regras puras (sem IO, sem JSON, sem env) — unit-testaveis
+         Application/     casos de uso (IHook) + abstracoes (portas)
+         Infrastructure/  adaptadores: stdin (protocolo do harness), arquivos
+                          ~/.peoplebudget, HTTP de telemetria (usa Contracts)
+         Program.cs       composition root + dispatch por subcomando
+
+       PUBLICADO COMO .dll FRAMEWORK-DEPENDENT, nao mais Native AOT (RIC-261).
+
+       O AOT era mais rapido (~210ms a menos por invocacao), mas nao pode ser padrao
+       unico: ele gera PE no Windows e ELF no Linux — dois binarios distintos para o
+       mesmo hook. O .dll e literalmente o MESMO arquivo nos dois sistemas, chamado
+       com 'dotnet ma-hooks.dll <hook>'.
+
+       Ha ainda uma segunda razao, de politica: colaboradores da TOTVS tem bloqueio
+       corporativo para executar .exe nao assinado em pasta de usuario. Com .dll o
+       executavel passa a ser o dotnet, instalado e assinado pela Microsoft.
+
+       Medicao que fechou a decisao (o absoluto esta inflado pelo spawn do Git Bash
+       no Windows; o que vale e a diferenca):
+         AOT .exe                  669 ms
+         dotnet x.dll              880 ms   (+211 ms)
+         .exe framework-dependent  884 ms   (+215 ms)
+       O .exe framework-dependent custa o MESMO que o .dll: velocidade so existe no
+       AOT, e o AOT nao serve como padrao unico. Entao o .dll nao perde nada.
+
+       O custo de partida e pago UMA vez por evento, nao uma por hook: o dispatch por
+       evento (RIC-261) roda todos os guards aplicaveis num processo so. Antes disso,
+       PreToolUse subia nove processos.
+
+       Publicar: subcomando 'publish' via 'dotnet run' neste csproj (classe
+       Infrastructure/Build/HooksPublisher). O publish tambem acontece sozinho junto
+       do build da API — ver Directory.Build.targets. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Nome curto do binario (os harnesses chamam 'dotnet ma-hooks.dll <hook>'). -->
+    <AssemblyName>ma-hooks</AssemblyName>
+    <RootNamespace>PeopleBudget.Orchestrator.Hooks</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Sem apphost: o .exe gerado seria win-x64 e custa o mesmo que o .dll (medido
+         acima). Gera-lo so criaria um segundo caminho de execucao para manter. -->
+    <UseAppHost>false</UseAppHost>
+    <!-- ReadyToRun corta parte do JIT de partida sem abrir mao do .dll portavel.
+         Fica por RID no publish; no build local nao se aplica. -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.Shared\PeopleBudget.Orchestrator.Shared.csproj" />
+    <Compile Include="../PeopleBudget.Orchestrator.Infrastructure/Security/HarnessCredentialProtection.cs" Link="Infrastructure/Tools/HarnessCredentialProtection.cs" />
+  </ItemGroup>
+
+  <!-- Cliente e servidor MCP do subcomando mcp-proxy (RIC-275, item 5.3): ponte stdio para o
+       gateway /mcp da API, autenticada com o Bearer da sessao. So e carregado nesse subcomando. -->
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" Version="1.4.1" />
+  </ItemGroup>
+
+  <!-- Leitura somente leitura do banco do produto pelas tools export_reference_base_* (extracao
+       da Base de Referencia com a mesma consulta do worker-product). Mesma versao do driver do
+       resto do backend; so e carregado quando uma dessas tools roda. -->
+  <ItemGroup>
+    <PackageReference Include="MongoDB.Driver" Version="2.28.0" />
+  </ItemGroup>
+
+  <!-- Protecao da credencial no perfil local da CLI. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="9.0.0" />
+    <!-- .Extensions traz o DataProtectionProvider.Create, que monta o provider sem DI. -->
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.Extensions" Version="9.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
+  </ItemGroup>
+
+</Project>

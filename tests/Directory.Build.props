@@ -1,0 +1,62 @@
+<Project>
+
+  <!--
+    Configuracao comum a TODOS os projetos sob tests/.
+    Centraliza framework, pacotes de teste e usings para evitar duplicacao.
+    Projetos que NAO sao de teste (ex.: TestCommon) definem <IsTestProject>false</IsTestProject>
+    no proprio csproj e assim nao recebem o runner do xUnit.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <IsTestProject Condition="'$(IsTestProject)' == ''">true</IsTestProject>
+  </PropertyGroup>
+
+  <!--
+    Toda execucao grava um .trx em TestResults/ na RAIZ do repo (gitignored).
+
+    Motivo: as falhas que importam aqui sao INTERMITENTES. Em 17/09/2026 a suite acusou
+    falha em Hooks.UnitTests e em IntegrationTests numa execucao e passou 4.434 verdes na
+    seguinte; sem registro, os dois nomes se perderam. Antes disso, 18 tentativas de
+    reproduzir por forca bruta nao trouxeram a falha de volta. Ligar o registro DEPOIS de
+    ver a falha e sempre tarde: falha intermitente nao avisa que vai acontecer.
+
+    Pasta unica na raiz (e nao uma por projeto) para que limpar seja um comando so:
+    `Remove-Item TestResults -Recurse`. Cada suite completa gera cerca de 5 MB, entao a
+    limpeza e ocasional, nao automatica - apagar sozinho arriscaria descartar justamente
+    o registro da falha que se quer investigar.
+
+    Para ler, use `Get-Content -LiteralPath`: o nome do arquivo tem colchetes, que o
+    PowerShell interpreta como wildcard.
+  -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <VSTestLogger Condition="'$(VSTestLogger)' == ''">trx</VSTestLogger>
+    <VSTestResultsDirectory Condition="'$(VSTestResultsDirectory)' == ''">$(MSBuildThisFileDirectory)..\TestResults</VSTestResultsDirectory>
+  </PropertyGroup>
+
+  <!-- Pacotes do runner de teste: apenas para projetos de teste de verdade. -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="coverlet.collector" Version="6.0.2" />
+    <PackageReference Include="NSubstitute" Version="5.3.0" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <Using Include="Xunit" />
+    <Using Include="NSubstitute" />
+  </ItemGroup>
+
+  <!-- Goldens de caracterizacao (RIC-61): copiados para o output para que o
+       GoldenAssert os encontre em runtime. Regeneracao e SEMPRE manual. -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <Content Include="Goldens\**\*.approved.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Goldens\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

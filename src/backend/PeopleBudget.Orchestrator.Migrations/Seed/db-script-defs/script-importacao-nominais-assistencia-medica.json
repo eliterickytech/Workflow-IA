@@ -1,0 +1,54 @@
+{
+  "legacy": "BenefitPlans/script importacao nominais assistencia medica.js",
+  "name": "Nominais assistencia medica",
+  "description": "Extrai os valores nominais de assistencia medica do planejamento, mes a mes, por colaborador, CC, item e classe, para as contas contabeis informadas. Parametros: SimulationId (planejamento) e lista de LedgerAccountId. CSV: EmployerLegalName, EmployeeRegistration, EmployeeName, CC, item e classe (codigo e nome), Year, Month, Value.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationId", "type": "guid", "required": true, "label": "Planejamento (SimulationId)" },
+    { "name": "LedgerAccountIds", "type": "guid[]", "required": true, "label": "Contas contabeis de assistencia medica" }
+  ],
+  "steps": [
+    {
+      "id": "nominais",
+      "kind": "aggregate",
+      "collection": "SimulationPlanningNominalValues",
+      "pipeline": [
+        { "$match": {
+            "SimulationId": { "$param": "SimulationId" },
+            "LedgerAccountId": { "$in": { "$param": "LedgerAccountIds" } }
+        } },
+        { "$unwind": "$Months" },
+        { "$lookup": { "from": "Employer", "localField": "EmployerId", "foreignField": "_id", "as": "Employer" } },
+        { "$unwind": { "path": "$Employer", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Employee", "localField": "EmployeeId", "foreignField": "_id", "as": "Employee" } },
+        { "$unwind": { "path": "$Employee", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Person", "localField": "Employee.PersonId", "foreignField": "_id", "as": "Person" } },
+        { "$unwind": { "path": "$Person", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "CostCenter", "localField": "CostCenterId", "foreignField": "_id", "as": "CostCenter" } },
+        { "$unwind": { "path": "$CostCenter", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "AccountingItem", "localField": "AccountingItemId", "foreignField": "_id", "as": "AccountingItem" } },
+        { "$unwind": { "path": "$AccountingItem", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "ValueClass", "localField": "ValueClassId", "foreignField": "_id", "as": "ValueClass" } },
+        { "$unwind": { "path": "$ValueClass", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "_id": 0,
+            "EmployerLegalName": "$Employer.LegalName",
+            "EmployeeRegistration": "$Employee.Registration",
+            "EmployeeName": "$Person.Name",
+            "CostCenterCode": "$CostCenter.Code",
+            "CostCenterName": "$CostCenter.Name",
+            "AccountingItemNumber": "$AccountingItem.Number",
+            "AccountingItemName": "$AccountingItem.Name",
+            "ValueClassNumber": "$ValueClass.Number",
+            "ValueClassName": "$ValueClass.Name",
+            "Year": "$Months.Year",
+            "Month": "$Months.Month",
+            "Value": "$Months.Value"
+        } }
+      ],
+      "columns": ["EmployerLegalName", "EmployeeRegistration", "EmployeeName", "CostCenterCode", "CostCenterName",
+        "AccountingItemNumber", "AccountingItemName", "ValueClassNumber", "ValueClassName", "Year", "Month", "Value"]
+    }
+  ]
+}

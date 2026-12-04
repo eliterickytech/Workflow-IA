@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Application: services · Workflow AI</title><meta name="description" content="Navegacao atualizada a partir do codigo do checkout."><link rel="stylesheet" href="../assets/guide.css"><script defer src="../assets/search-index.js"></script><script defer src="../assets/guide.js"></script></head>
+<body data-guide="tecnica" data-search-root="../"><a class="skip" href="#conteudo">Ir para o conteudo</a><header class="toolbar"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">W</span><span>Workflow AI<small>Documentacao tecnica</small></span></a><div class="toolbar-actions"><a href="../manual/index.html">Guia do usuario</a><a href="index.html">Documento tecnico</a><button type="button" data-theme aria-label="Alternar tema">Tema</button><button type="button" data-print>Imprimir</button></div></header>
+<div class="layout"><aside class="sidebar"><form role="search" class="search-form"><label for="doc-search">Buscar nos dois guias</label><input id="doc-search" type="search" placeholder="Modulo, classe, metodo..." autocomplete="off"><button type="submit">Buscar</button></form><div id="search-results" aria-live="polite" hidden></div><nav aria-label="Navegacao do guia"><a href="index.html">Inicio deste guia</a><h3>Guias</h3><a href="guia-skills-agentes-tools.html" >Skills, agentes e tools</a><h3>Processos</h3><a href="processo-liberacao-usuario.html">Liberacao de usuario e escopo</a><a href="processo-configuracao-pessoal.html">Configuracao pessoal, provedores e credenciais</a><a href="processo-sincronizacao.html">Sincronizacao do Ambiente e do Catalogo</a><a href="processo-pergunte-para-a-ia.html">Pergunte para IA e evidencia recuperada</a><a href="processo-analise-de-negocio.html">Analise de negocio da ISSUE</a><a href="processo-analise-tecnica.html">Analise tecnica, codigo e tarefas com aceite</a><a href="processo-rag.html">RAG: fontes, embeddings, BM25 e isolamento</a><a href="processo-execucao-de-atividade.html">Execucao da atividade: Harness e servidor</a><a href="processo-code-review.html">CodeReviewer fullstack e template central</a><a href="processo-mongo-review.html">Gate MongoDB e metrica de eficiencia</a><a href="processo-scripts-de-banco.html">Scripts de banco: placeholders, execucao em background e dry-run</a><a href="processo-gateway-mcp.html">Gateway MCP: ponte do harness, paridade com o Portal e banco de controle</a><a href="processo-diagnostico.html">Observabilidade, diagnostico e verificacao</a><h3>Projetos e classes</h3><a href="classes.html">Indice de todos os tipos</a><a href="projeto-api.html">API</a><a href="projeto-agentframework.html">AgentFramework</a><a href="projeto-analyzers.html">Analyzers</a><a href="projeto-application.html">Application</a><a href="projeto-domain.html">Domain</a><a href="projeto-hooks.html">Hooks</a><a href="projeto-infrastructure.html">Infrastructure</a><a href="projeto-migrations.html">Migrations</a><a href="projeto-rag.html">RAG</a><a href="projeto-rag-api.html">RAG.Api</a><a href="projeto-shared.html">Shared</a><a href="projeto-web.html">Web</a><a href="projeto-worker.html">Worker</a><a href="frontend.html">Frontend: componentes e hooks</a><a href="endpoints.html">Endpoints e contratos HTTP</a></nav></aside>
+<main id="conteudo" class="article"><nav class="breadcrumb" aria-label="Trilha"><a href="index.html">Documento tecnico</a><span aria-hidden="true">/</span><span>Application: services</span></nav><p class="eyebrow">Revisao 30/10/2026 · HTML local · fontes do checkout</p><h1>Application: services</h1><p class="lead">Navegacao atualizada a partir do codigo do checkout.</p><section><h2 id="secao-1">Referencia atual</h2><p><a href="projeto-application.html">Abrir o projeto Application completo</a> · <a href="classes.html">Abrir todas as classes</a></p><div class="table-wrap"><table><thead><tr><th scope="col">Tipo</th><th scope="col">Responsabilidade</th><th scope="col">Fonte</th></tr></thead><tbody><tr><td><a href="classes/application/activityexecutionprojection.html"><code>ActivityExecutionProjection</code></a></td><td>Unico lugar que decide QUAIS campos da execucao alimentam a denormalizacao
+  Activity.LastExecution*  (a lista de atividades le dela, nao da execucao).
+ Existia como copia em quatro handlers e um deles esqueceu de chamar, o que
+ congelava a atividade em  AwaitingApproval  enquanto a execucao ja
+ estava  Rejected  — cada tela mostrava um status diferente (RIC-118).
+ Toda transicao de estado de execucao passa por aqui.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/ActivityExecutionProjection.cs</td></tr><tr><td><a href="classes/application/activityexecutionsync.html"><code>ActivityExecutionSync</code></a></td><td>Tipo ActivityExecutionSync do projeto Application, declarado em src/backend/PeopleBudget.Orchestrator.Application/Services/ActivityExecutionSync.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/ActivityExecutionSync.cs</td></tr><tr><td><a href="classes/application/activityimpactsync.html"><code>ActivityImpactSync</code></a></td><td>Tipo ActivityImpactSync do projeto Application, declarado em src/backend/PeopleBudget.Orchestrator.Application/Services/ActivityImpactSync.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/ActivityImpactSync.cs</td></tr><tr><td><a href="classes/application/activitysquadaccesspolicy.html"><code>ActivitySquadAccessPolicy</code></a></td><td>Politica de acesso por squad (RIC-181): perfil restrito (Dev/QA/PO/Gestor)
+ so acessa atividade cuja squad esteja no seu escopo. Escopo  null  = usuario
+ nao restrito (sem corte). Atividade sem squad e invisivel ao perfil restrito, e
+ escopo vazio (usuario sem squad) nao enxerga atividade nenhuma — regra dura da
+ RIC-181.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/ActivitySquadAccessPolicy.cs</td></tr><tr><td><a href="classes/application/agentblockpolicy.html"><code>AgentBlockPolicy</code></a></td><td>Politica de escrita dos blocos de agente no modelo overlay (RIC-97).
+ Blocos com ProjectId == null pertencem ao template COMPARTILHADO e sao
+ read-only para todos exceto o Administrador Global; blocos com ProjectId
+ pertencem ao overlay daquele projeto e so o admin do projeto (ou o
+ Administrador Global) os altera. Gate aplicado no handler porque a decisao
+ depende do ProjectId do bloco alvo, disponivel apenas apos carregar o
+ aggregate.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/AgentBlockPolicy.cs</td></tr><tr><td><a href="classes/application/agentpromptformloader.html"><code>AgentPromptFormLoader</code></a></td><td>Resolucao da FORMA adotada por um agente e projecao dela para a tela
+ de edicao por secao (RIC-213). Fica fora dos handlers porque a query de
+ secoes, a query de preview e o command de gravacao precisam exatamente da
+ mesma resolucao — duplica-la abriria espaco para as tres divergirem.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/AgentPromptFormLoader.cs</td></tr><tr><td><a href="classes/application/catalogwritepolicy.html"><code>CatalogWritePolicy</code></a></td><td>Politica de escrita dos catalogos com escopo por projeto (RIC-191), generalizacao
+ do AgentBlockPolicy (RIC-97) para skills, templates, tools, MCP e
+ conteudo de subprojeto: item com ProjectId == null pertence ao catalogo
+ COMPARTILHADO e e read-only para todos exceto o Administrador Global; item com
+ ProjectId so e alterado pelo admin daquele projeto (ou pelo Administrador Global).
+ CanEdit alimenta o campo homonimo dos DTOs — o frontend liga/desliga
+ os botoes Editar/Salvar por ele, sem duplicar a regra em TypeScript.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/CatalogWritePolicy.cs</td></tr><tr><td><a href="classes/application/climodelcatalogwarmup.html"><code>CliModelCatalogWarmUp</code></a></td><td>Aquecimento do cache de validade de modelo (ICliModelCatalogWarmUp).
+Sonda o MODELO PADRAO de cada provider ativo que mapeia para uma CLI: e ele que a
+ execucao usa quando o agente nao escolhe outro. Sondar o catalogo inteiro custaria um turno
+ de CLI por modelo cadastrado a cada boot do worker (so o provider copilot tem dezessete).
+ Padrao recusado nao fica recusado.  O nome que a CLI aceita depende da conta
+ logada nela, nao do catalogo: uma conta sem acesso ao modelo recusa  gpt-5.4  e aceita
+  auto . Quando o padrao e recusado, os demais modelos habilitados do provider sao
+ sondados,  auto  primeiro (e o unico que toda conta aceita), e o primeiro aceito vira o
+ novo padrao, persistido no catalogo e avisado no sino. Sem isso, cada boot repetiria o mesmo
+ aviso e todo disparo pelo provider seria recusado no preflight ate alguem editar o catalogo
+ no Portal.
+Fica de fora o modelo fixado no proprio agente ( agent.llmConfiguration.modelName ),
+ que vence o padrao do provider na resolucao: o preflight nao sabe qual agente vai rodar
+ cada passo.
+Sequencial de proposito: cada sondagem spawna uma CLI, e disparar todas juntas no
+ boot competiria com as execucoes que o worker acabou de readotar.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/CliModelCatalogWarmUp.cs</td></tr><tr><td><a href="classes/application/climodelvalidationcache.html"><code>CliModelValidationCache</code></a></td><td>Implementacao em memoria do ICliModelValidationCache.
+A entrada e um Lazy{T} de Task{TResult} com
+ LazyThreadSafetyMode.ExecutionAndPublication: sob concorrencia o par e
+ sondado UMA vez e os demais chamadores aguardam a mesma sondagem. Guardar o resultado
+ pronto (e nao a Task) daria a janela em que dois disparos simultaneos spawnam duas CLIs
+ para a mesma pergunta.
+Veredito &quot;nao verificavel&quot; tambem e memorizado: repetir a sondagem a cada consulta
+ devolveria o custo que este cache existe para evitar, e  null  nao bloqueia nada de
+ qualquer forma.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/CliModelValidationCache.cs</td></tr><tr><td><a href="classes/application/deliverytrackerpublisher.html"><code>DeliveryTrackerPublisher</code></a></td><td>IDeliveryTrackerPublisher sobre o leitor e o escritor de Jira do usuario
+ (IJiraIssueReader e IJiraIssueWriter), que resolvem host e PAT do dono
+ da execucao no banco: o worker nao tem usuario autenticado e nao le credencial de outro lugar.
+Os PRs vem do campo estruturado  prs  de cada etapa (ExpertDeveloper e
+ FrontendSpecialist), com  entrega_status  e  entrega_pendencia  no resumo. So entram
+ valores http(s): o campo e a URL real devolvida pelo DevopsEngineer.
+Idempotencia: comentario existente que ja cite todos os PRs (inclusive o do proprio agente,
+ pela instrucao  ciclo-jira ) dispensa o comentario. Senao, o comentario anterior do workflow,
+ reconhecido por Marker, e editado no lugar; so sem ele um comentario novo e criado.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/DeliveryTrackerPublisher.cs</td></tr><tr><td><a href="classes/application/stepdelivery.html"><code>StepDelivery</code></a></td><td>Entrega declarada por uma etapa.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/DeliveryTrackerPublisher.cs</td></tr><tr><td><a href="classes/application/executionownerinfo.html"><code>ExecutionOwnerInfo</code></a></td><td>Quem disparou a execucao e a(s) squad(s) dessa pessoa no projeto da execucao.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/ExecutionOwnerLookup.cs</td></tr><tr><td><a href="classes/application/executionownerlookup.html"><code>ExecutionOwnerLookup</code></a></td><td>Resolve o dono das execucoes (nome + squad) para as listagens do Painel Workflow.
+A execucao guarda so o  OwnerUserId / OwnerEmail ; nome e squad vivem no
+ vinculo da pessoa com o projeto ( UserProjectMembership ). A squad e a do vinculo do
+ PROJETO DA EXECUCAO — a mesma pessoa pode estar em squads diferentes em cada projeto.
+ Pessoas e squads repetidas sao buscadas uma vez so por chamada.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/ExecutionOwnerLookup.cs</td></tr><tr><td><a href="classes/application/executiontimecalculator.html"><code>ExecutionTimeCalculator</code></a></td><td>Regras de tempo do Painel Workflow: quanto do relogio da execucao foi dos AGENTES e
+ quanto foi dos HOOKS do harness. Centralizado aqui porque o grafico &quot;Tempo de
+ desenvolvimento&quot; e o drawer de detalhe da tabela ao vivo precisam dizer o MESMO numero
+ para a mesma execucao.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/ExecutionTimeCalculator.cs</td></tr><tr><td><a href="classes/application/jirawikimarkup.html"><code>JiraWikiMarkup</code></a></td><td>Converte o markdown dos artefatos do Spec Assistant para JIRA WIKI MARKUP
+ (Jira Server/DC 8.x) — publicacao SEMPRE na linguagem do tracker, sem
+ tabela quebrada nem texto desformatado. PURO (string -&gt; string).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/JiraWikiMarkup.cs</td></tr><tr><td><a href="classes/application/llmproviderclistatusservice.html"><code>LlmProviderCliStatusService</code></a></td><td>Status das CLIs dos providers LIBERADOS ao usuario. A lista sai de
+  users.projects[].llmProviders[]  cruzada com o catalogo do projeto: um provider que
+ existe no catalogo mas nao foi liberado nao aparece e nao e sondado.
+Este servico NAO cria vinculo. Ele criava — bastava abrir a tela para todos os
+ providers do escopo virarem entrada em  llmProviders[] , o que apagava a diferenca
+ entre &quot;liberado pelo admin&quot; e &quot;existe no catalogo&quot; e enchia o documento do usuario com
+ providers que ele nunca recebeu. Conceder e ato do admin (RIC-149) ou do proprio usuario
+ em Configuracao pessoal.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/LlmProviderCliStatusService.cs</td></tr><tr><td><a href="classes/application/llmproviderreadinessservice.html"><code>LlmProviderReadinessService</code></a></td><td>Implementacao unica da prontidao de provider (RIC-117). Combina o catalogo,
+ o token cifrado do usuario e o probe da CLI no host.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/LlmProviderReadinessService.cs</td></tr><tr><td><a href="classes/application/notificationservice.html"><code>NotificationService</code></a></td><td>Cria a notificacao (aggregate), persiste e publica ao destinatario via
+ INotificationNotifier. O push e best-effort: uma falha de tempo
+ real nao invalida a notificacao ja persistida (o sino recarrega via API).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/NotificationService.cs</td></tr><tr><td><a href="classes/application/preflightservice.html"><code>PreflightService</code></a></td><td>Implementacao do preflight do desktop (RIC-139). Fase 0 le a base runtime do
+ catalogo `prerequisites` e detecta via shell. Fase 1 reusa
+ ILlmProviderReadinessService (catalogo + token + probe) e adiciona
+ o veredito FUNCIONAL: status para claude/codex (ja no tri-state do probe) e smoke
+ test para copilot/gemini (nao verificaveis por status).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/PreflightService.cs</td></tr><tr><td><a href="classes/application/promptformrenderer.html"><code>PromptFormRenderer</code></a></td><td>Monta a instrucao do agente combinando FORMA (secoes na ordem) com
+ DADOS (o que o agente preenche), RIC-213.
+ Secao SLOT vem do dado do agente; secao FIXA vem do texto da forma, igual
+ para todos. Secao SLOT sem dado e OMITIDA — cabecalho vazio no prompt e
+ ruido, e foi justamente o tipo de coisa que a RIC-211 removeu.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/PromptFormRenderer.cs</td></tr><tr><td><a href="classes/application/promptsections.html"><code>PromptSections</code></a></td><td>Conjunto de compositores das secoes de contexto compartilhadas por fluxos de IA.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/PromptSections.cs</td></tr><tr><td><a href="classes/application/ragprojectscoperesolver.html"><code>RagProjectScopeResolver</code></a></td><td>Resolvedor obrigatorio do projeto antes de consultar ou escrever conhecimento pelos caminhos integrados.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/RagProjectScopeResolver.cs</td></tr><tr><td><a href="classes/application/sharedprompttemplatepolicy.html"><code>SharedPromptTemplatePolicy</code></a></td><td>Politica de leitura dos modelos de prompt do catalogo COMPARTILHADO (ProjectId == null,
+ projetados em  .ai/_shared/templates ): so o Administrador Global os enxerga. Os
+ demais perfis veem apenas os modelos de projeto. A escrita continua na
+ CatalogWritePolicy.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/SharedPromptTemplatePolicy.cs</td></tr><tr><td><a href="classes/application/skillmcpsourcepolicy.html"><code>SkillMcpSourcePolicy</code></a></td><td>Barra skill que mande resolver servidor MCP pelo arquivo de configuracao da IDE
+ ( .vscode/mcp.json ) em vez do catalogo do orquestrador.
+Tres skills faziam isso e as tres estavam quebradas do mesmo jeito: o
+  .vscode/mcp.json  deste repositorio declara apenas  drawio ,  markitdown  e
+  microsoft-learn , enquanto elas procuravam  sonarqube ,  azure-devops  e
+  jira . A instrucao existia, parecia correta na leitura, e nunca resolveu nada.
+O arquivo da IDE tambem e local da maquina: nao entra no catalogo, nao tem credencial
+ por usuario, nao passa pelo  tools/list  da ativacao e nao existe no agente headless.
+ A fonte unica e  GET /api/mcp/servers .
+A checagem e deliberadamente estreita — so  .vscode/mcp.json . Os arquivos
+  &lt;nome&gt;.mcp.json  de  .ai/_shared/mcp/  SAO o catalogo projetado em disco, e
+ cita-los e legitimo; uma regra que casasse &quot;mcp.json&quot; solto bloquearia a documentacao do
+ proprio catalogo.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/SkillMcpSourcePolicy.cs</td></tr><tr><td><a href="classes/application/specpublisher.html"><code>SpecPublisher</code></a></td><td>Publishes an issue refinement to the user&#39;s Jira tracker.
+ The issue description is always the composition &quot;Refinamento de Negócio&quot;
+ followed by &quot;Refinamento Técnico&quot;: publishing one mode never replaces the
+ other. The business document goes into the description in full. The
+ technical package goes to the tracker only as its summary (the
+  tracker.md  document: where to change, tasks and the DEV test plan),
+ in a single comment updated in place on republication, with a pointer to
+ the full package; the description keeps only a short index. The lean
+ package (M032) has no  tracker.md : the summary is composed from its
+ spec, plan and tasks. A legacy package without either is still published as one comment per
+ file (Jira limits description and each comment to 32,767 characters). Versioning
+ is semver: certainty 100 bumps major, partial bumps minor. The revision
+ history and the publication footer are system-generated from the real
+ publication records.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/SpecPublisher.cs</td></tr><tr><td><a href="classes/application/technicalcomment.html"><code>TechnicalComment</code></a></td><td>A comment the technical publication writes in the tracker.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/SpecPublisher.cs</td></tr><tr><td><a href="classes/application/stepartifactpath.html"><code>StepArtifactPath</code></a></td><td>Resolvedor do caminho de artefato do passo, com contrato estavel para o relatorio CodeReviewer.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/StepArtifactPath.cs</td></tr><tr><td><a href="classes/application/systemhealthnotifier.html"><code>SystemHealthNotifier</code></a></td><td>Concilia as notificacoes de saude do sistema (RIC: centralizacao no sino).
+ Recomputa os sinais globais e mantem, por usuario ativo, no maximo uma
+ notificacao ativa por origem. Cada leitura de sinal e best-effort: uma falha
+ numa origem nao impede a outra.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/SystemHealthNotifier.cs</td></tr><tr><td><a href="classes/application/teamactivityscope.html"><code>TeamActivityScope</code></a></td><td>Traduz o escopo de VISAO por equipe (RIC-235) para um conjunto de ids de atividade.
+Existe porque os paineis de metrica agregam Domain.Aggregates.Workflow.WorkflowExecution,
+ que nao carrega squad — o vinculo com a equipe passa pelo  ActivityId . Sem esta
+ traducao, custo, taxa de sucesso e tempo medio continuariam falando do projeto inteiro
+ ao lado de cards que dizem &quot;sua squad&quot;.
+Compartilhado por mais de um handler de dashboard de proposito: dois handlers
+ resolvendo a mesma coisa de jeitos ligeiramente diferentes e como os paineis divergem
+ sem ninguem notar.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/TeamActivityScope.cs</td></tr><tr><td><a href="classes/application/userclipathservice.html"><code>UserCliPathService</code></a></td><td>Tipo UserCliPathService do projeto Application, declarado em src/backend/PeopleBudget.Orchestrator.Application/Services/UserCliPathService.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/UserCliPathService.cs</td></tr><tr><td><a href="classes/application/userllmgrants.html"><code>UserLlmGrants</code></a></td><td>Tipo UserLlmGrants do projeto Application, declarado em src/backend/PeopleBudget.Orchestrator.Application/Services/UserLlmGrants.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/UserLlmGrants.cs</td></tr><tr><td><a href="classes/application/bootstrapdocumentrenderer.html"><code>BootstrapDocumentRenderer</code></a></td><td>Resolve os marcadores do AGENTS.md com o catalogo do projeto. Saida em Markdown ASCII,
+ porque o arquivo renderizado passa pelo mesmo guardrail de markdown que qualquer outro
+ arquivo do repositorio.
+A ordem das listas e alfabetica e estavel de proposito: o hash do conteudo e o que
+ decide se ha versao nova, e uma ordem que dependesse do banco faria o arquivo &quot;mudar&quot;
+ sem nenhum cadastro ter mudado.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/Bootstrap/BootstrapDocumentRenderer.cs</td></tr><tr><td><a href="classes/application/bootstrapdocumentservice.html"><code>BootstrapDocumentService</code></a></td><td>Tipo BootstrapDocumentService do projeto Application, declarado em src/backend/PeopleBudget.Orchestrator.Application/Services/Bootstrap/BootstrapDocumentService.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/Bootstrap/BootstrapDocumentService.cs</td></tr><tr><td><a href="classes/application/mcpcontextcollector.html"><code>McpContextCollector</code></a></td><td>Coleta de contexto MCP pre-execucao, extraida do PromptBuilder (RIC-61 I4).
+ Desde o I5 a decisao de auto-invocacao vem dos metadados da skill
+ (Skill.AutoInvoke + Skill.IsReadOnly, backfill na M115) e a origem de cada
+ parametro vem de SkillParameter.Source — a inferencia por nome permanece
+ apenas como fallback para Source null, ate a UI de skills expor o campo.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/Mcp/McpContextCollector.cs</td></tr><tr><td><a href="classes/application/mcpgatewayservice.html"><code>McpGatewayService</code></a></td><td>Implementacao do gateway MCP (RIC-190 fase 2). tools/list e DINAMICO:
+ le o catalogo a cada chamada (servidores ativos, tools habilitadas), com o
+ JSON Schema nativo do handshake quando o servidor de origem responde (falha
+ de um servidor nao derruba a listagem — as tools dele caem no schema
+ permissivo). A invocacao delega ao IMCPClient com
+ AllowedServers restrito ao servidor do prefixo, preservando politica,
+ credencial por usuario e telemetria.
+ RIC-205, duas mudancas: (1) o servidor PROPRIO e resolvido EM PROCESSO pelo
+ INativeMcpToolHost — nem tools/list nem tools/call lancam o
+  pb-mcp.exe , tirando do caminho critico um binario publicado a mao;
+ (2) o catalogo passa a respeitar o ESCOPO DE PROJETO (RIC-87), que faltava
+ aqui — o endpoint listava e executava tools de servidores de qualquer
+ projeto para qualquer usuario autenticado.
+ O catalogo tambem respeita o  Requires : servidor e tool propria so sao
+ anunciados, e so executam, para projeto cujo perfil de capacidades os satisfaz
+ (McpServerApplicability).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/Mcp/McpGatewayService.cs</td></tr><tr><td><a href="classes/application/mcpserverapplicability.html"><code>McpServerApplicability</code></a></td><td>A regra UNICA de &quot;este servidor MCP cabe neste projeto?&quot;: esta ativo, pertence ao projeto
+ ou ao catalogo compartilhado, e o  Requires  e satisfeito pelo perfil de capacidades
+ ( tracker:linear  num projeto Linear, nunca num projeto Jira).
+O  Requires  do servidor era gravado e editavel, mas nada o consultava: gateway
+ e workflow ofereciam todo servidor ativo a todo projeto. Os dois agora perguntam aqui, do
+ mesmo jeito que as skills perguntam ao  SkillApplicability .</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/Mcp/McpServerApplicability.cs</td></tr><tr><td><a href="classes/application/mongobaselinerule.html"><code>MongoBaselineRule</code></a></td><td>Regra (pura) da linha de base MongoDB exigida pelo gate de entrega do harness quando o diff
+ altera acesso ao MongoDB.
+  Sem revisao do repositorio: falta o parecer do MongoDbSpecialist.
+  Revisao sem chamada confirmada do especialista, pendente ou bloqueada: parecer pendente.
+   no-impact : libera; o especialista registrou que o diff nao muda consulta.
+   completed : cada consulta com  changeStatus = applied  precisa de captura antes,
+ captura depois e comparacao de TRABALHO comparavel (mesmo ambiente, cenario e nReturned).
+ Latencia instavel nao bloqueia: o explain e a evidencia estavel.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/MongoReview/MongoBaselineRule.cs</td></tr><tr><td><a href="classes/application/mongoreviewmetrics.html"><code>MongoReviewMetrics</code></a></td><td>Tipo MongoReviewMetrics do projeto Application, declarado em src/backend/PeopleBudget.Orchestrator.Application/Services/MongoReview/MongoReviewMetrics.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/MongoReview/MongoReviewMetrics.cs</td></tr><tr><td><a href="classes/application/skillscope.html"><code>SkillScope</code></a></td><td>Projeto em que uma skill vai ser usada (RIC-281): id, slug (para o caminho em disco)
+ e perfil de capacidades (para o  Requires ).</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/Skills/SkillApplicability.cs</td></tr><tr><td><a href="classes/application/skillapplicability.html"><code>SkillApplicability</code></a></td><td>A regra UNICA de &quot;esta skill cabe neste projeto?&quot; (RIC-281): pertence ao projeto ou ao
+ catalogo compartilhado, esta ativa, e o  Requires  e satisfeito pelo perfil do projeto
+ ( tracker:jira  num projeto Jira, nunca num projeto Linear).
+Antes essa decisao era tomada em um lugar so (a copia para os harnesses) e ignorada
+ nos outros quatro; o proprio comentario do  CapabilityMatcher  prometia que sync e
+ runtime usariam a mesma regra. Agora usam esta.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/Skills/SkillApplicability.cs</td></tr><tr><td><a href="classes/application/toolinvocationresolver.html"><code>ToolInvocationResolver</code></a></td><td>&quot;Quem esta invocando&quot; cada tool, tirado da auditoria do gateway MCP. A cada tool executada o
+ gateway grava  mcp tool call  com  details.tool  =  {servidor}__{tool} ,
+  details.server  e  details.success , no nome do usuario dono da sessao.
+Casa pelo mesmo criterio do ToolUsageResolver: o nome exato ou a familia
+ ( orchestrator_db_read  cobre  orchestrator_db_read_find ). Quando a tool tem servidor
+ resolvido, chamadas de outro servidor com o mesmo nome nao entram.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/Tools/ToolInvocationResolver.cs</td></tr><tr><td><a href="classes/application/toolusageresolver.html"><code>ToolUsageResolver</code></a></td><td>&quot;Por quem e utilizado&quot; e &quot;de qual servidor vem&quot; de cada tool do catalogo, tirados do cadastro.
+Uma tool chega ao agente por dois caminhos: atribuida direto em  agents.tools , ou
+ por uma skill do agente. A skill leva a tool quando o vinculo MCP dela aponta para a tool
+ ( mCPToolName ) ou quando a descricao ou o conteudo a citam pelo nome, que e como as skills
+ das tools proprias do orquestrador orientam o agente. Workflow usa a tool quando algum step dele
+ roda um desses agentes.
+Nome agregado ( orchestrator_db_read ) cobre a familia de tools com o prefixo
+ ( orchestrator_db_read_find ,  orchestrator_db_read_count ): e assim que os vinculos
+ gravados se referem as tools proprias, e o provider do agente expoe a familia inteira.</td><td>src/backend/PeopleBudget.Orchestrator.Application/Services/Tools/ToolUsageResolver.cs</td></tr></tbody></table></div></section><footer><p>Conteudo vinculado ao codigo deste checkout. Instrucoes do projeto, permissoes e estado real da operacao continuam sendo verificados no sistema.</p><p><a href="../manual/index.html">Guia passo a passo</a> · <a href="index.html">Documentacao tecnica</a> · Revisao 30/10/2026</p></footer></main></div><dialog id="image-dialog"><button type="button" data-close-image aria-label="Fechar imagem">Fechar</button><img alt=""><p></p></dialog></body></html>

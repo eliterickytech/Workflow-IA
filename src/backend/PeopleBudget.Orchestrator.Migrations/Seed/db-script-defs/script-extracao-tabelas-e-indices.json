@@ -1,0 +1,177 @@
+{
+  "legacy": "TableIndex/script extracao tabelas e indices.js",
+  "name": "Extracao tabelas e indices",
+  "description": "Extrai as composicoes ativas de tabelas e indices do grupo de empresas, uma linha por faixa, com categoria, finalidade, referencia e itens de referencia, planos de beneficio, situacao, categoria do colaborador, tipo de calculo, valor, faixa e vigencia. Valores e faixas saem como texto com virgula decimal; traz tambem as datas de criacao e de modificacao do registro. Parametros: CompanyGroupId e TableIndexId (opcional, limita a uma tabela/indice).",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "CompanyGroupId", "type": "guid", "required": true, "label": "Grupo de empresas" },
+    { "name": "TableIndexId", "type": "guid", "required": false, "label": "Tabela/indice (opcional)" }
+  ],
+  "steps": [
+    {
+      "id": "tabelas_indices",
+      "kind": "aggregate",
+      "collection": "TableIndexComposition",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "TableIndexId": { "$optional": "TableIndexId", "value": { "$param": "TableIndexId" } }
+        } },
+        { "$lookup": { "from": "TableIndex", "localField": "TableIndexId", "foreignField": "_id", "as": "TableIndex" } },
+        { "$unwind": "$TableIndex" },
+        { "$match": { "TableIndex.CompanyGroupId": { "$param": "CompanyGroupId" } } },
+        { "$lookup": { "from": "PurposeTable", "localField": "TableIndex.PurposeTableId", "foreignField": "_id", "as": "PurposeTable" } },
+        { "$unwind": "$PurposeTable" },
+        { "$lookup": { "from": "Function", "localField": "ReferenceIds", "foreignField": "_id", "as": "FunctionRef" } },
+        { "$lookup": { "from": "CostCenter", "localField": "ReferenceIds", "foreignField": "_id", "as": "CostCenterRef" } },
+        { "$lookup": { "from": "Department", "localField": "ReferenceIds", "foreignField": "_id", "as": "DepartmentRef" } },
+        { "$lookup": { "from": "Employer", "localField": "ReferenceIds", "foreignField": "_id", "as": "EmployerRef" } },
+        { "$lookup": { "from": "Establishment", "localField": "ReferenceIds", "foreignField": "_id", "as": "EstablishmentRef" } },
+        { "$lookup": { "from": "BenefitPlan", "localField": "ReferenceIds", "foreignField": "_id", "as": "BenefitPlanRef" } },
+        { "$lookup": { "from": "Syndicate", "localField": "ReferenceIds", "foreignField": "_id", "as": "SyndicateRef" } },
+        { "$lookup": { "from": "EmployeeCategory", "localField": "ReferenceIds", "foreignField": "_id", "as": "EmployeeCategoryRef" } },
+        { "$lookup": { "from": "CarrierLevel", "localField": "ReferenceIds", "foreignField": "_id", "as": "CarrierLevelRef" } },
+        { "$project": {
+            "_id": 0,
+            "TableIndexName": "$TableIndex.Name",
+            "Category": { "$switch": { "branches": [
+                { "case": { "$eq": ["$TableIndex.Category", 1] }, "then": "Colaborador" },
+                { "case": { "$eq": ["$TableIndex.Category", 2] }, "then": "Empresa" }
+            ], "default": "" } },
+            "PurposeTableName": "$PurposeTable.Name",
+            "Reference": { "$switch": { "branches": [
+                { "case": { "$eq": ["$TableIndex.Reference", 1] }, "then": "Função" },
+                { "case": { "$eq": ["$TableIndex.Reference", 2] }, "then": "Centro de custo" },
+                { "case": { "$eq": ["$TableIndex.Reference", 3] }, "then": "Departamento" },
+                { "case": { "$eq": ["$TableIndex.Reference", 4] }, "then": "FormulaDefinition" },
+                { "case": { "$eq": ["$TableIndex.Reference", 5] }, "then": "Empresa" },
+                { "case": { "$eq": ["$TableIndex.Reference", 6] }, "then": "Estabelecimento" },
+                { "case": { "$eq": ["$TableIndex.Reference", 7] }, "then": "Plano de benefícios" },
+                { "case": { "$eq": ["$TableIndex.Reference", 8] }, "then": "Sindicato" },
+                { "case": { "$eq": ["$TableIndex.Reference", 9] }, "then": "Código da categoria" },
+                { "case": { "$eq": ["$TableIndex.Reference", 10] }, "then": "Nível de carreira" }
+            ], "default": "" } },
+            "ReferenceDescription": { "$reduce": {
+                "input": { "$switch": { "branches": [
+                    { "case": { "$eq": ["$TableIndex.Reference", 1] }, "then": { "$map": { "input": "$FunctionRef", "as": "x", "in": { "$concat": ["$$x.Code", " - ", "$$x.Name"] } } } },
+                    { "case": { "$eq": ["$TableIndex.Reference", 2] }, "then": { "$map": { "input": "$CostCenterRef", "as": "x", "in": { "$concat": ["$$x.Code", " - ", "$$x.Name"] } } } },
+                    { "case": { "$eq": ["$TableIndex.Reference", 3] }, "then": { "$map": { "input": "$DepartmentRef", "as": "x", "in": { "$concat": ["$$x.Code", " - ", "$$x.Name"] } } } },
+                    { "case": { "$eq": ["$TableIndex.Reference", 5] }, "then": { "$map": { "input": "$EmployerRef", "as": "x", "in": "$$x.Name" } } },
+                    { "case": { "$eq": ["$TableIndex.Reference", 6] }, "then": { "$map": { "input": "$EstablishmentRef", "as": "x", "in": "$$x.BusinessName" } } },
+                    { "case": { "$eq": ["$TableIndex.Reference", 7] }, "then": { "$map": { "input": "$BenefitPlanRef", "as": "x", "in": "$$x.SupplierName" } } },
+                    { "case": { "$eq": ["$TableIndex.Reference", 8] }, "then": { "$map": { "input": "$SyndicateRef", "as": "x", "in": "$$x.Name" } } },
+                    { "case": { "$eq": ["$TableIndex.Reference", 9] }, "then": { "$map": { "input": "$EmployeeCategoryRef", "as": "x", "in": "$$x.Description" } } },
+                    { "case": { "$eq": ["$TableIndex.Reference", 10] }, "then": { "$map": { "input": "$CarrierLevelRef", "as": "x", "in": { "$concat": ["$$x.Code", " - ", "$$x.Name"] } } } }
+                ], "default": [] } },
+                "initialValue": "",
+                "in": { "$cond": [{ "$eq": ["$$value", ""] }, "$$this", { "$concat": ["$$value", ", ", "$$this"] }] }
+            } },
+            "StartDate": "$TableIndex.StartDate",
+            "EndDate": { "$ifNull": ["$TableIndex.EndDate", ""] },
+            "Status": { "$reduce": {
+                "input": { "$filter": {
+                    "input": [
+                      { "$cond": [{ "$in": [1, "$Status"] }, "Ativos", null] },
+                      { "$cond": [{ "$in": [2, "$Status"] }, "Dependentes", null] },
+                      { "$cond": [{ "$in": [3, "$Status"] }, "Vagas", null] }
+                    ],
+                    "as": "i",
+                    "cond": { "$ne": ["$$i", null] }
+                } },
+                "initialValue": "",
+                "in": { "$cond": [{ "$eq": ["$$value", ""] }, "$$this", { "$concat": ["$$value", ", ", "$$this"] }] }
+            } },
+            "EmployeeCategories": { "$reduce": {
+                "input": { "$filter": {
+                    "input": [
+                      { "$cond": [{ "$in": [1, "$EmployeeCategories"] }, "CLT", null] },
+                      { "$cond": [{ "$in": [2, "$EmployeeCategories"] }, "Estágio", null] },
+                      { "$cond": [{ "$in": [3, "$EmployeeCategories"] }, "Sem vínculo", null] }
+                    ],
+                    "as": "i",
+                    "cond": { "$ne": ["$$i", null] }
+                } },
+                "initialValue": "",
+                "in": { "$cond": [{ "$eq": ["$$value", ""] }, "$$this", { "$concat": ["$$value", ", ", "$$this"] }] }
+            } },
+            "ReferenceBenefitPlanCodes": { "$cond": [
+                { "$gt": [{ "$size": { "$ifNull": ["$ReferenceBenefitPlanCodes", []] } }, 0] },
+                { "$reduce": {
+                    "input": "$ReferenceBenefitPlanCodes",
+                    "initialValue": "",
+                    "in": { "$cond": [{ "$eq": ["$$value", ""] }, "$$this", { "$concat": ["$$value", ", ", "$$this"] }] }
+                } },
+                ""
+            ] },
+            "CalculationType": { "$switch": { "branches": [
+                { "case": { "$eq": ["$CalculationType", 1] }, "then": "Valor" },
+                { "case": { "$eq": ["$CalculationType", 2] }, "then": "Percentual" },
+                { "case": { "$eq": ["$CalculationType", 3] }, "then": "Faixa" }
+            ], "default": "" } },
+            "CalculationValue": { "$ifNull": ["$CalculationValue", ""] },
+            "RangeType": { "$switch": { "branches": [
+                { "case": { "$eq": ["$RangeType", 1] }, "then": "Idade" },
+                { "case": { "$eq": ["$RangeType", 2] }, "then": "Salário Base" }
+            ], "default": "" } },
+            "RangeCalculationType": { "$switch": { "branches": [
+                { "case": { "$eq": ["$RangeCalculationType", 1] }, "then": "Inteiro" },
+                { "case": { "$eq": ["$RangeCalculationType", 2] }, "then": "Valor" },
+                { "case": { "$eq": ["$RangeCalculationType", 3] }, "then": "Percentual" }
+            ], "default": "" } },
+            "Ranges": { "$ifNull": ["$Ranges", []] },
+            "ReferenceBenefitPlanName": { "$reduce": {
+                "input": { "$filter": {
+                    "input": { "$map": {
+                        "input": { "$ifNull": ["$BenefitPlanRef", []] },
+                        "as": "bp",
+                        "in": { "$filter": {
+                            "input": { "$ifNull": ["$$bp.Plans", []] },
+                            "as": "plan",
+                            "cond": { "$in": ["$$plan.Code", { "$ifNull": ["$ReferenceBenefitPlanCodes", []] }] }
+                        } }
+                    } },
+                    "as": "matchedPlans",
+                    "cond": { "$gt": [{ "$size": "$$matchedPlans" }, 0] }
+                } },
+                "initialValue": "",
+                "in": { "$cond": [
+                    { "$eq": ["$$value", ""] },
+                    { "$arrayElemAt": ["$$this.Name", 0] },
+                    { "$concat": ["$$value", ", ", { "$arrayElemAt": ["$$this.Name", 0] }] }
+                ] }
+            } },
+            "DateCreated": "$DateCreated",
+            "DateUpdated": "$DateUpdated"
+        } },
+        { "$unwind": { "path": "$Ranges", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "Nome da tabela/índice": "$TableIndexName",
+            "Categoria": "$Category",
+            "Finalidade": "$PurposeTableName",
+            "Referência": "$Reference",
+            "Itens referência": "$ReferenceDescription",
+            "Código planos de benefícios": "$ReferenceBenefitPlanCodes",
+            "Nome planos de benefícios": "$ReferenceBenefitPlanName",
+            "Situação": "$Status",
+            "Categoria do colaborador": "$EmployeeCategories",
+            "Tipo de cálculo": "$CalculationType",
+            "Valor": { "$replaceAll": { "input": { "$toString": "$CalculationValue" }, "find": ".", "replacement": "," } },
+            "Faixa": "$RangeType",
+            "Tipo de cálculo da faixa": "$RangeCalculationType",
+            "Vigência inicial": "$StartDate",
+            "Vigência final": "$EndDate",
+            "Faixa inicial": { "$replaceAll": { "input": { "$toString": { "$ifNull": ["$Ranges.Start", ""] } }, "find": ".", "replacement": "," } },
+            "Faixa final": { "$replaceAll": { "input": { "$toString": { "$ifNull": ["$Ranges.End", ""] } }, "find": ".", "replacement": "," } },
+            "Valor faixa": { "$replaceAll": { "input": { "$toString": { "$ifNull": ["$Ranges.Value", ""] } }, "find": ".", "replacement": "," } },
+            "Data de criação do registro": "$DateCreated",
+            "Data de modificação do registro": "$DateUpdated"
+        } }
+      ],
+      "columns": ["Nome da tabela/índice", "Categoria", "Finalidade", "Referência", "Itens referência", "Código planos de benefícios",
+        "Nome planos de benefícios", "Situação", "Categoria do colaborador", "Tipo de cálculo", "Valor", "Faixa", "Tipo de cálculo da faixa",
+        "Vigência inicial", "Vigência final", "Faixa inicial", "Faixa final", "Valor faixa",
+        "Data de criação do registro", "Data de modificação do registro"]
+    }
+  ]
+}

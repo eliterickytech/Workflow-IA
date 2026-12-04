@@ -1,0 +1,961 @@
+---
+name: workflow-sdd-simple
+description: "Workflow SDD Simple — Mesa Redonda colaborativa entre 6 agentes (Facilitador, PO, Requirements Analyst, Systems Architect, Expert Developer, Frontend Specialist) que produz colaborativamente os 4 documentos SDD (spec, plan, tasks, progress) em consenso unanime dentro de 15 minutos. Apos consenso, executa branch automation (Step 3.5, base por tipo de ISSUE) e implementacao roteada por IMPACTO."
+---
+
+# Goal
+
+Orquestrar o workflow sdd-simple: uma Mesa Redonda colaborativa onde 6 agentes especialistas debatem ate alcancarem consenso, escrevem juntos os 4 documentos SDD oficiais, e a partir dai o fluxo prossegue com branch automation + implementacao + aprovacao final.
+
+Diferenca conceitual vs basic: em vez de uma cadeia sequencial de agentes (Step 1 → 2 → 3 → ...), o workflow comeca com uma **reuniao colaborativa** em rounds, com voto final unanime exigido.
+
+## Bootstrap
+
+Antes de iniciar qualquer step:
+
+1. Consultar os caminhos cadastrados no Portal (CONTEXTO DA SESSAO). O catalogo de workflows vem da API (`GET /api/workflows`, RIC-110), nao do arquivo.
+2. Resolver caminhos:
+   - agentes: `.ai/_shared/agents/`
+   - instrucoes: `.ai/_shared/instructions/`
+   - guardrails: `.ai/_shared/guardrails/`
+   - artefatos de saida: `data/{slug}/out`
+   - projetos: caminhos cadastrados no Portal (CONTEXTO DA SESSAO)
+   - templates SDD: `.ai/_shared/templates/sdd/spec-template.md`, `plan-template.md`, `progress-template.md`, `tasks-template.md`
+   - skill de branch: `.ai/<slug>/skills/git-branch-setup/`
+3. Definir pasta de saida: `data/{slug}/out/{ISSUE}/`
+4. Criar pasta de saida se nao existir.
+5. Criar subpasta `{output_path}/handoffs/` (usada apos a Mesa Redonda).
+
+## Coleta Inicial
+
+Esta etapa pressupoe que o gate `AGENTS.md §5.0` ja coletou a ISSUE e o objetivo. Se nao houver ISSUE em contexto, perguntar usando `AskUserQuestion`:
+
+1. **ISSUE**: codigo da issue no tracker do projeto (ex.: `{ISSUE}`)
+
+Se ISSUE faltar, nao prosseguir.
+
+## Agentes Participantes da Mesa Redonda
+
+Agentes em `.ai/_shared/agents/`:
+
+| Papel | Agent ID | Arquivo |
+|---|---|---|
+| Facilitador da reuniao | `roundtable_facilitator_sdd_simple` | `./.ai/_shared/agents/sdd-simple/roundtable-facilitator.agent.md` |
+| Product Owner | `product_owner_sdd_simple` | `./.ai/_shared/agents/sdd-simple/product-owner.agent.md` |
+| Requirements Analyst | `requirements_analyst_sdd_simple` | `./.ai/_shared/agents/sdd-simple/requirements-analyst.agent.md` |
+| Systems Architect | `systems_architect_sdd_simple` | `./.ai/_shared/agents/sdd-simple/systems-architect.agent.md` |
+| Expert Developer (backend) | `expert_developer_sdd_simple` | `./.ai/_shared/agents/sdd-simple/expert-developer.agent.md` |
+| Frontend Specialist | `frontend_specialist_sdd_simple` | `./.ai/_shared/agents/sdd-simple/frontend-specialist.agent.md` |
+
+Agente extra (entra apenas no Step 4 final, nao participa da Mesa Redonda):
+
+| Papel | Agent ID | Arquivo |
+|---|---|---|
+| Product Owner Final | `product_owner_final_sdd_simple` | `./.ai/_shared/agents/sdd-simple/product-owner-final.agent.md` |
+
+Antes de invocar cada agente, carregar trio (`agent.md` + `instructions.md` + `guardrails.md`) + `global.guardrails.md`.
+
+## Workflow Steps
+
+### Regra global — Especificacao SDD + Gates HITL dinamicos
+
+**Especificacao OBRIGATORIA em SDD.** Toda especificacao de negocio e tecnica deste workflow
+vive nos 4 arquivos SDD em `{output_path}/`: `spec.md`, `plan.md`, `tasks.md`, `progress.md`
+(templates em `.ai/_shared/templates/sdd/`). Os documentos numerados legados (`00-*`, `02-*`,
+`03-*`, `04-*`, `06-*`) NAO sao mais produzidos. `tasks.md` DECLARA as tarefas (sem checkbox);
+o `progress.md` e a FONTE UNICA de andamento/conclusao. Cada agente ainda gera seu documento
+de resultado em `{output_path}/results/` a partir do template correspondente em
+`.ai/_shared/templates/agents/result/` — e ele o objeto do gate HITL.
+
+**Gates HITL dinamicos (POR STEP, na base).** TODO gate deste workflow segue o procedimento
+unico de [`hitl-documentation-gate.md`](../../templates/condition/hitl-documentation-gate.md):
+antes de cada gate, consultar o flag `requiresApproval` do step na base via
+`ma-hooks workflow_gates --workflow sdd-simple` (leitura fresca — o usuario liga/desliga
+no builder do portal a qualquer momento). Flag desligado = gate pulado (registrar no chat);
+flag ligado = apresentar o documento de resultado e perguntar `Continuar`/`Ajustar`/`Cancelar`
+(equivalem a `Aprovar`/`Ajustar`/`Cancelar` nos blocos de gate abaixo). Falha na consulta =
+FAIL-SAFE: gate ligado.
+
+### Template obrigatorio do `--output-summary`
+
+**TODA** chamada de `end-step` deve usar o template abaixo no `--output-summary`.
+A timeline do Portal Admin parseia esses rotulos e renderiza como **secoes**,
+deixando o registro legivel pelo operador.
+
+Sintaxe (markdown leve com rotulos em negrito + `:`):
+
+```
+**O que fez:** <1 frase no preterito perfeito, sem prefixo do papel>
+**Decisao:** <(opcional) o que escolheu/aprovou/recusou + razao curta>
+**Hand-off:** <(opcional) quem recebe e o que recebe>
+```
+
+Regras:
+
+- **Sem prefixo redundante** — nao escreva "Round 1 / SystemsArchitect:" ou
+  "ProductOwner —" no inicio. A UI ja mostra o papel e o `step-order`.
+- **Frases curtas e objetivas**. Maximo 3 linhas por secao.
+- **Decisao** so quando ha decisao tomada (voto APROVO/AJUSTAR/REPROVO,
+  IMPACTO/PROJECTS declarados, branch criada, etc).
+- **Hand-off** so quando o produto vai para outro agente (ex.: spec.md pronto
+  -> Architect).
+- Para o **Bash** funcionar com newlines, escape com `\n` literal ou use
+  here-doc:
+
+```bash
+SUMMARY=$(cat <<'EOF'
+**O que fez:** Apresentou contexto da {ISSUE} (objetivo curto).
+**Decisao:** IMPACTO=FRONTEND+BACKEND, 8 CAs, 10 cenarios Gherkin.
+**Hand-off:** Mesa pronta para Round 1 (Requirements Analyst abre).
+EOF
+)
+python ... end-step --output-summary "$SUMMARY" ...
+```
+
+### Step 1 — Mesa Redonda Colaborativa
+
+O Roundtable Facilitator conduz uma reuniao colaborativa para produzir o SDD em consenso. Esta etapa substitui os Steps 1-3 do workflow basic.
+
+#### Setup (antes da primeira rodada)
+
+1. Orquestrador registra timestamp de inicio: `meeting_started_at = now()`.
+2. Cria `{output_path}/00-ata-reuniao.md` com cabecalho:
+
+   ```markdown
+   # Ata da Mesa Redonda — {ISSUE}
+
+   **Inicio:** {timestamp ISO 8601}
+   **Fim:** (a preencher ao encerrar)
+   **Participantes:** roundtable_facilitator_sdd_simple, product_owner_sdd_simple, requirements_analyst_sdd_simple, systems_architect_sdd_simple, expert_developer_sdd_simple, frontend_specialist_sdd_simple
+   **Time-budget:** 15 minutos
+
+   ---
+   ```
+
+#### Convencao de step-order na Mesa Redonda
+
+Cada agente invocado dentro da Mesa Redonda eh um step rastreado individualmente. Convencao:
+
+- `step-order=1.0` → Round 0 (PO apresenta contexto)
+- `step-order=1.{R}{P}` → Round R, posicao P na sequencia de falas
+  - `1.11` = Round 1, Requirements Analyst (1ª fala)
+  - `1.12` = Round 1, Systems Architect (2ª fala)
+  - `1.13` = Round 1, Expert Developer (3ª fala)
+  - `1.14` = Round 1, Frontend Specialist (4ª fala)
+  - `1.15` = Round 1, Roundtable Facilitator (sintese)
+  - `1.21..1.25` = Round 2, mesma sequencia
+  - ... ate `1.5x` (max 5 rounds)
+- `step-order=1.99` → encerramento da Mesa Redonda (apos validacao do consensus hook)
+
+`--agent-id` recebe o id real do agente (ex.: `product_owner_sdd_simple`). A combinacao agent-id + step-order permite reconstruir round + posicao no tracking.
+
+#### Round 0 — Apresentacao do contexto pelo PO
+
+1. **Tracking start-step:**
+
+   ```
+   "${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+          --issue {ISSUE} \
+          --agent-id product_owner_sdd_simple \
+          --step-order 1.0
+   ```
+
+2. Invocar `runSubagent` com `product_owner_sdd_simple`.
+3. Prompt:
+   - ISSUE
+   - Instrucao para usar a skill de tracker configurada no agente (ex.: `jira-connector`) e buscar contexto completo (titulo, descricao, comentarios, anexos, links)
+   - Instrucao para apresentar o contexto **em formato de fala de reuniao**, em 5-10 linhas
+   - Instrucao para identificar e listar todos os anexos + links
+4. Coletar output. Anexar a ata como secao:
+
+   ```markdown
+   ### Round 0 — Apresentacao do contexto (Product Owner)
+
+   {output do PO}
+   ```
+
+5. **Tracking end-step** (com summary de 1-2 linhas + tokens reportados pela Agent tool):
+
+   ```
+   "${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+          --issue {ISSUE} \
+          --agent-id product_owner_sdd_simple \
+          --step-order 1.0 \
+          --output-summary "**O que fez:** Apresentou contexto da {ISSUE} ({objetivo curto}).\n**Hand-off:** Mesa pronta para Round 1." \
+          --tokens <subagent_tokens> \
+          --model claude-opus-4-8
+   ```
+
+#### Rounds 1-N — Discussao colaborativa
+
+Para cada round (maximo 5 rounds), na sequencia abaixo. **Cada agente** deve ser cercado por `start-step` + `end-step` usando o `step-order` `1.{R}{P}` conforme a convencao acima.
+
+1. **Requirements Analyst** opina sobre o entendimento funcional (3-5 linhas) — `step-order=1.{R}1`
+2. **Systems Architect** propoe direcao tecnica + identifica IMPACTO (FRONTEND / BACKEND / FULLSTACK) e PROJECTS — `step-order=1.{R}2`
+3. **Expert Developer** comenta viabilidade backend, riscos — `step-order=1.{R}3`
+4. **Frontend Specialist** comenta viabilidade frontend, riscos — `step-order=1.{R}4`
+5. **Roundtable Facilitator** sintetiza pontos de divergencia e propoe ajuste — `step-order=1.{R}5`
+
+Para **cada uma das 5 falas acima**, executar o ciclo de tracking:
+
+```
+# Antes de invocar o agente
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+       --issue {ISSUE} \
+       --agent-id <id_do_agente> \
+       --step-order 1.{R}{P}
+
+# Invocar runSubagent + coletar fala
+# Anexar fala a ata
+
+# Apos coletar a fala
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+       --issue {ISSUE} \
+       --agent-id <id_do_agente> \
+       --step-order 1.{R}{P} \
+       --output-summary "**O que fez:** {1 frase do que apresentou}.\n**Decisao:** {APROVO|AJUSTAR|REPROVO} — {razao curta. Para Architect: IMPACTO + PROJECTS}.\n**Hand-off:** {proximo agente ou 'Mesa fecha round'}" \
+       --tokens <subagent_tokens> \
+       --model claude-opus-4-8
+```
+
+Anexar a ata o bloco consolidado do round apos as 5 falas:
+
+```markdown
+### Round {N} — Discussao
+
+**Requirements Analyst:** {fala}
+**Systems Architect:** {fala} (IMPACTO: {...}, PROJECTS: {...})
+**Expert Developer:** {fala}
+**Frontend Specialist:** {fala}
+**Roundtable Facilitator (sintese):** {fala + pontos de ajuste}
+```
+
+> **Por que tracking por agente?** Permite ver depois quanto cada papel contribuiu (tokens, tempo, retentativas) e detectar agente que esta consistentemente travando a Mesa Redonda. O espelho local em `data/{slug}/out/{ISSUE}/tracking.json` mantem tudo mesmo se a API cair.
+
+#### Votacao Final
+
+Apos cada round que o Facilitador julgar que ha alinhamento suficiente, ele chama a votacao:
+
+1. Cada agente vota: `APROVO` / `NAO APROVO` / `ABSTENCAO`
+2. Anexar a ata:
+
+   ```markdown
+   ## Votacao Final
+   - roundtable_facilitator: APROVO
+   - product_owner: APROVO
+   - requirements_analyst: APROVO
+   - systems_architect: APROVO (IMPACTO: BACKEND, PROJECTS: <repo-backend>)
+   - expert_developer: APROVO
+   - frontend_specialist: APROVO
+
+   **Fim:** {timestamp ISO 8601}
+   ```
+
+#### Hook de validacao do consenso
+
+Apos a votacao, **executar obrigatoriamente** o hook:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" meeting_consensus \
+       --ata {output_path}/00-ata-reuniao.md \
+       --participants roundtable_facilitator,product_owner,requirements_analyst,systems_architect,expert_developer,frontend_specialist \
+       --time-budget-min 15
+```
+
+Resultados:
+
+- **exit 0** → consenso unanime + dentro do tempo → prosseguir para escrita do SDD
+- **exit 1** → falha. Apresentar relatorio ao usuario via `AskUserQuestion`:
+  - `Rodar mais um round` (re-iniciar discussao com pontos pendentes — voltar para `step-order=1.{R+1}1`)
+  - `Encerrar com consenso parcial` (sob risco do usuario — escrever SDD com restricoes documentadas)
+  - `Cancelar workflow`
+
+#### Encerramento da Mesa Redonda (tracking)
+
+**Apos exit 0 do `meeting_consensus`** (consenso valido), registrar o encerramento da Mesa Redonda como um marco no tracking — separado dos rounds individuais — para consolidar duracao total + decisao final. Usar `agent-id=roundtable_facilitator_sdd_simple` (papel responsavel pelo encerramento) e `step-order=1.99` (marco fixo de fim da Mesa Redonda, conforme convencao):
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+       --issue {ISSUE} \
+       --agent-id roundtable_facilitator_sdd_simple \
+       --step-order 1.99
+
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+       --issue {ISSUE} \
+       --agent-id roundtable_facilitator_sdd_simple \
+       --step-order 1.99 \
+       --output-summary "**O que fez:** Encerrou a Mesa apos {N_rounds} round(s) com consenso unanime em {MM}min.\n**Decisao:** IMPACTO={IMPACTO}, PROJECTS={PROJECTS}.\n**Hand-off:** Step 2 (Escrita do SDD)." \
+       --tokens 0 \
+       --model claude-opus-4-8
+```
+
+> Esse marco eh o que aparece no dashboard como "Mesa Redonda — {ISSUE} (Xmin, N rounds)". Sem ele, o tracking mostraria so os 5N+1 steps individuais sem agrupamento. `--tokens 0` porque eh um marco do orquestrador, nao um subagente.
+
+**Se o usuario escolheu `Encerrar com consenso parcial` no Gate:** registrar o mesmo marco mas com `output-summary` indicando "consenso parcial — N votos APROVO, divergencia em <ponto>". Permite auditoria depois.
+
+#### Gate de aprovacao da Mesa Redonda (via Portal Admin)
+
+Apos `step-order 1.99` (encerramento da Mesa Redonda), antes de iniciar o Step 2 (Escrita do SDD), **registrar um gate de aprovacao** no Portal. O hook bloqueia ate o operador decidir:
+
+```bash
+# Detalhes do gate: payload livre que aparece na timeline da Activity
+DETAILS=$(python -c "import json; print(json.dumps({
+  'rounds': 3,
+  'votes_round_3': {
+    'requirements_analyst': 'APROVO',
+    'systems_architect':    'APROVO',
+    'expert_developer':     'APROVO',
+    'frontend_specialist':  'APROVO',
+    'product_owner':        'APROVO',
+    'product_owner_final':  'APROVO'
+  },
+  'impacto_declarado': 'BACKEND',
+  'next_step': 'Escrita do SDD (Step 2)'
+}))")
+
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity request-approval \
+  --issue {ISSUE} \
+  --gate mesa-redonda \
+  --details "$DETAILS" \
+  --timeout 1800
+# Exit codes: 0=approved/aprovou, 1=rejected, 2=outro verdict, 3=timeout, 4=cancelled, 9=erro
+```
+
+O hook fica em **polling** (default 3s) e so retorna quando o operador clica "Aprovar/Ajustar/Rejeitar" na timeline da Activity (Portal Admin). Se receber `verdict=approved` -> exit 0, continua para Step 2. Se `rejected` -> exit 1, encerrar workflow. Se `adjust` -> exit 2, voltar a rodada anterior com o `comment` como diretiva.
+
+> O **`--issue`** e a chave do espelho local (mesma usada no `start-activity`), nao precisa ser Guid. O hook resolve o `executionId` lendo `data/{slug}/out/{ISSUE}/tracking.json`.
+
+#### Rotulagem do Projeto pai (apos consenso da Mesa Redonda)
+
+**Quando aplicavel** apos o `step-order 1.99`. Se o operador NAO passou `--project-name` no `start-activity` do Bootstrap (caso multi-project ou indefinicao no inicio), o orquestrador deve rotular agora que o Architect declarou em qual produto a atividade vive:
+
+```bash
+EXEC_ID=$(python -c "import json; print(json.load(open('data/{slug}/out/{ISSUE}/tracking.json'))['execution_id'])")
+TOKEN=$(python -c "import json,os; print(json.load(open(f\"{os.environ['USERPROFILE']}/.peoplebudget/token-local.json\"))['token'])")
+
+# Substitua <NOME-DO-PROJETO> pelo nome do Projeto pai declarado pelo Architect
+# (case-insensitive, deve existir na collection `projects` do workflow-ai).
+# {ApiBaseUrl} = base URL da API de tracking (TRACKING_BASE_URL / env PEOPLEBUDGET_BASE_URL).
+curl -X PATCH "{ApiBaseUrl}/api/executions/$EXEC_ID/project" \
+     -H "Content-Type: application/json" \
+     -H "Authorization: Bearer $TOKEN" \
+     -d '{"projectName": "<NOME-DO-PROJETO>"}'
+```
+
+> **Multi-project:** o orquestrador nao assume projeto default. O nome vem da declaracao do Architect (ou do `--project-name` do `start-activity`). Nome desconhecido na collection `projects` retorna HTTP 400.
+
+**Subprojetos** sao rotulados por step individual via `--sub-project-name` no `start-step` (ex.: `--sub-project-name Management` quando o agente esta atuando no backend, `--sub-project-name UI` no frontend). O nome bate por case-insensitive na collection `sub_projects`.
+
+### Step 2 — Escrita Colaborativa do SDD
+
+Apos consenso, os 6 agentes contribuem para escrever os 4 documentos SDD oficiais, seguindo **a risca os templates**:
+
+| Documento | Template oficial | Quem lidera | Contribuintes | `step-order` no tracking |
+|---|---|---|---|---|
+| `spec.md` | `.ai/_shared/templates/sdd/spec-template.md` | Product Owner | Requirements Analyst | `2.1` |
+| `plan.md` | `.ai/_shared/templates/sdd/plan-template.md` | Systems Architect | Expert Developer, Frontend Specialist | `2.2` |
+| `tasks.md` | `.ai/_shared/templates/sdd/tasks-template.md` | Systems Architect | Expert Developer, Frontend Specialist | `2.3` |
+| `progress.md` | `.ai/_shared/templates/sdd/progress-template.md` | Roundtable Facilitator | todos (estado inicial) | `2.4` |
+
+**Tracking obrigatorio por documento**: para cada uma das 4 invocacoes do agente lider, cercar com `start-step` + `end-step` usando `--agent-id <id_do_agente_lider>` e `--step-order` da tabela. O `output-summary` deve indicar qual doc foi gerado + tamanho aproximado. Exemplo para `spec.md`:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+       --issue {ISSUE} --agent-id product_owner_sdd_simple --step-order 2.1
+
+# runSubagent produz spec.md
+
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+       --issue {ISSUE} --agent-id product_owner_sdd_simple --step-order 2.1 \
+       --output-summary "**O que fez:** Gerou spec.md ({size_kb} KB, {N_requisitos} requisitos).\n**Hand-off:** Architect escreve plan.md (Step 2.2)." \
+       --tokens <subagent_tokens> --model claude-opus-4-8
+```
+
+Salvar **todos** em `{output_path}/`:
+
+- `{output_path}/spec.md`
+- `{output_path}/plan.md`
+- `{output_path}/tasks.md`
+- `{output_path}/progress.md`
+
+Cada doc deve:
+
+- Substituir `<ISSUE>` pelo codigo real
+- Substituir `<Titulo>` pelo titulo curto da issue
+- Substituir `<AGENTE>` pelo agente lider do doc
+- Substituir `<DD/MM/AAAA>` pela data
+- Preencher TODAS as secoes obrigatorias do template
+- NAO deixar placeholders nao preenchidos
+
+#### Hook de validacao de completude do SDD
+
+Apos escrita, **executar obrigatoriamente** o hook:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" sdd_completeness \
+       --issue {ISSUE} \
+       --output-dir data/{slug}/out/{ISSUE}
+```
+
+Resultados:
+
+- **exit 0** → SDD completo → prosseguir
+- **exit 1** → SDD incompleto. Apresentar relatorio ao usuario via `AskUserQuestion`:
+  - `Rodar mais 1 round na Mesa Redonda` (voltar ao Step 1 com foco nos gaps)
+  - `Cancelar workflow`
+
+### Gate SDD — Aprovacao Humana
+
+Apos consenso + SDD completo, mostrar resumo dos 4 docs ao usuario:
+
+1. Apresentar:
+   - Trecho do `spec.md` (Resumo Executivo + Requisitos Funcionais)
+   - IMPACTO declarado
+   - Lista de PROJECTS impactados
+   - Numero de tarefas no `tasks.md`
+2. Perguntar com `AskUserQuestion`:
+   - header: "Gate SDD — Aprovacao Humana do SDD"
+   - question: "Voce aprova o SDD produzido pela Mesa Redonda (spec + plan + tasks + progress) para prosseguir com a criacao das branches?"
+   - options: ["Aprovar", "Ajustar", "Cancelar"]
+3. Tratamento:
+   - `Aprovar`: prosseguir para Step 3.5
+   - `Ajustar`: coletar feedback, voltar ao Step 1 (mais 1 round na Mesa Redonda)
+   - `Cancelar`: encerrar workflow
+
+### Step 3.5 — Branch Setup
+
+Apos Gate SDD aprovado, o `systems_architect_sdd_simple` invoca a skill `git-branch-setup` com a lista de PROJECTS extraida do SDD. **`step-order=3.5` no tracking**, cercado por `start-step` + `end-step`:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+       --issue {ISSUE} --agent-id systems_architect_sdd_simple --step-order 3.5
+```
+
+1. Payload:
+   ```json
+   {
+     "issue": "{ISSUE}",
+     "issueType": <tipo da ISSUE no tracker: Story, Manutencao...>,
+     "projects": <lista PROJECTS do spec.md / plan.md>
+   }
+   ```
+2. Skill cria branches `{ISSUE}` em paralelo nos repos, a partir de `origin/master` quando a ISSUE e Manutencao e de `origin/<branch de desenvolvimento>` nos demais tipos.
+3. Hook `validate_branches` valida automaticamente:
+   ```
+   "${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" validate_branches \
+          --issue {ISSUE} \
+          --projects <lista> \
+          --pattern '{ISSUE}' \
+          --base <base usada no branch setup: master para Manutencao; branch de desenvolvimento para o resto>
+   ```
+4. Em caso de falha, perguntar via `AskUserQuestion`: Tentar novamente / Continuar / Cancelar.
+5. Gerar handoff `{output_path}/handoffs/sdd-to-implementation.md` com:
+   - Resumo do SDD (3-5 linhas)
+   - Decisoes-chave de arquitetura
+   - IMPACTO + PROJECTS + Branches criadas (com a base de cada uma, que e o destino do PR)
+   - Pontos em aberto (se houver)
+   - O que o agente de implementacao deve entregar
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+       --issue {ISSUE} --agent-id systems_architect_sdd_simple --step-order 3.5 \
+       --output-summary "**O que fez:** Criou branches {ISSUE} em {N} repos: {lista}.\n**Hand-off:** Gerou sdd-to-implementation.md para Step 4 (impl)." \
+       --tokens 0 --model claude-opus-4-8
+```
+
+### Step 4 — Implementacao (roteamento por IMPACTO)
+
+Os agentes invocados sao os `_sdd_simple`:
+
+- `IMPACTO: FRONTEND` → invocar `frontend_specialist_sdd_simple` (`step-order=4`)
+- `IMPACTO: BACKEND` → invocar `expert_developer_sdd_simple` (`step-order=4`)
+- `IMPACTO: FULLSTACK` → `expert_developer_sdd_simple` (`step-order=4.1`, Gate 4a) → handoff `step-4a-to-step-4b.md` → `frontend_specialist_sdd_simple` (`step-order=4.2`, Gate 4b)
+
+Acao (para cada agente invocado):
+
+1. **Tracking start-step:**
+
+   ```
+   "${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+          --issue {ISSUE} --agent-id <id_do_agente> --step-order <4|4.1|4.2>
+   ```
+
+2. Invocar `runSubagent` com o agente escolhido.
+3. Passar no prompt:
+   - ISSUE
+   - **Handoff de entrada**: `{output_path}/handoffs/sdd-to-implementation.md` + os 4 docs SDD em `{output_path}/`
+   - Instrucao de CITAR ao menos **1 decisao** + **1 restricao** dos artefatos de entrada antes de produzir
+   - Instrucao para implementar conforme o `tasks.md`
+   - **Branch alvo**: nome da branch (extrair do handoff)
+   - Instrucao para atualizar `progress.md` apos cada tarefa concluida do `tasks.md`
+   - Instrucao para rodar build/test localmente antes de finalizar
+4. Coletar output. Validar citacao. Re-invocar se faltar.
+5. Gerar handoff `step-4-to-step-5.md` (ou `step-4a-to-step-4b.md` / `step-4b-to-step-5.md` em FULLSTACK).
+6. **Tracking end-step:**
+
+   ```
+   "${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+          --issue {ISSUE} --agent-id <id_do_agente> --step-order <4|4.1|4.2> \
+          --output-summary "Step 4: <N_tasks_concluidas>/<N_tasks_total> do tasks.md. Build/test verde. Handoff gerado." \
+          --tokens <subagent_tokens> --model claude-opus-4-8
+   ```
+
+Em caso de `Ajustar` no Gate 4: registrar retry e reinvocar (`step-order` mesmo do agente).
+
+Gate 4 (por agente invocado):
+
+1. Apresentar resumo da implementacao + estado atualizado do `progress.md`.
+2. Perguntar com `AskUserQuestion`:
+   - header: "Gate 4 - Implementacao ({Frontend|Backend})"
+   - question: "Voce aprova a implementacao realizada?"
+   - options: ["Aprovar", "Ajustar", "Cancelar"]
+
+### Pre-Step 5 — Entrega (Commit + Push + PR)
+
+Apos o Gate 4 aprovado, antes de invocar o Product Owner Final, executar a entrega tecnica em **cada repositorio impactado**. A orquestracao usa a skill [`git-pr-open`](../git-pr-open/SKILL.md). Sequencia obrigatoria:
+
+#### Pre-Step 5.1 — Validacao de escopo de arquivos (HARD)
+
+Para cada repo em `PROJECTS`, comparar `git diff --name-only origin/<branch de destino>...HEAD` (branch de destino = base registrada no Step 3.5: `master` para Manutencao, branch de desenvolvimento para o resto) contra os 3 docs SDD (`spec.md`, `plan.md`, `tasks.md` em `{output_path}/`). Se algum arquivo alterado nao for citado nesses docs, **PARAR** e perguntar via `AskUserQuestion`:
+
+- options: `["Atualizar SDD e reiniciar Step 4", "Reverter arquivo fora do escopo", "Aprovar excecao (justificar)"]`
+
+Nao silenciar. Nao commitar mesmo assim. A skill `git-pr-open` repete a verificacao antes do commit como ultima linha de defesa.
+
+#### Pre-Step 5.2 — Gerar descricao do PR
+
+Para cada repo, gerar a descricao do PR com a skill correspondente:
+
+| PROJECTS contem... | Skill | Template |
+|---|---|---|
+| repo frontend do projeto ativo | [`frontend-pr-description`](../frontend-pr-description/SKILL.md) | API `GET /api/devops/pr-context/{repoKey}` -> `prTemplateName` |
+| repos backend do projeto ativo | [`backend-pr-description`](../backend-pr-description/SKILL.md) | API `GET /api/devops/pr-context/{repoKey}` -> `prTemplateName` |
+
+Saida default: `data/{slug}/out/{ISSUE}/pr-description-{backend|frontend}.md` (ou sufixo `-<repo-curto>` quando ha multiplos backends).
+
+Checkboxes (feature flag / env vars / migrations / hotfix) so podem ser `Sim` com evidencia no diff/config.
+
+#### Pre-Step 5.3 — Commit + Push + Abrir PR
+
+**Tracking start-step** (`step-order=4.5`, agent-id = `systems_architect_sdd_simple` por ser o papel responsavel pela entrega):
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+       --issue {ISSUE} --agent-id systems_architect_sdd_simple --step-order 4.5
+```
+
+Invocar a skill [`git-pr-open`](../git-pr-open/SKILL.md) passando:
+
+```text
+ISSUE: {ISSUE}
+projects: {lista de PROJECTS}
+outputPath: {output_path}
+docPaths: [{output_path}/spec.md, {output_path}/plan.md, {output_path}/tasks.md]
+impacto: {BACKEND|FRONTEND|FULLSTACK}
+```
+
+A skill executa em cada repo:
+
+1. Valida escopo (mesma verificacao do 5.1, com diagnostico detalhado por arquivo).
+2. Faz `git add` dos arquivos documentados, `git commit -n` com mensagem Conventional Commits incluindo `{ISSUE}`.
+3. `git push -u origin {ISSUE}`.
+4. `az repos pr create --target-branch <branch de destino>` com a descricao gerada no 5.2.
+5. Grava `{output_path}/05-entrega.md` com hash do commit + URL do PR de cada repo.
+
+Em FULLSTACK abrir 1 PR por repositorio impactado (nao combinar).
+
+**Tracking end-step:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+       --issue {ISSUE} --agent-id systems_architect_sdd_simple --step-order 4.5 \
+       --output-summary "Entrega: {N} PR(s) aberto(s) em dev — {lista de URLs curtas}" \
+       --tokens 0 --model claude-opus-4-8
+```
+
+#### Gate Entrega
+
+Apos a skill terminar, apresentar ao usuario o resumo:
+
+- Lista de PRs abertos (1 link por repo)
+- Hash do commit em cada repo
+- Arquivos contemplados (saida final do `git diff`)
+
+Perguntar via `AskUserQuestion`:
+
+- header: "Gate Entrega - PRs abertos"
+- question: "PRs criados conforme abaixo. Prosseguir para Step 5 (Product Owner Final)?"
+- options: ["Prosseguir", "Ajustar PR", "Cancelar"]
+
+Se "Ajustar PR": pedir qual repo + qual ajuste (titulo / descricao / reverter arquivo) e re-executar a skill apenas para o repo afetado.
+
+### Step 5 — Product Owner Final (identico ao basic)
+
+**Tracking start-step** (`step-order=5`):
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+       --issue {ISSUE} --agent-id product_owner_final_sdd_simple --step-order 5
+```
+
+1. Invocar `runSubagent` com `product_owner_final_sdd_simple`.
+2. Prompt inclui:
+   - ISSUE
+   - Handoff de entrada (`step-4-to-step-5.md` ou `step-4b-to-step-5.md` em FULLSTACK)
+   - Cadeia completa de handoffs + os 4 docs SDD
+   - Instrucao de CITAR 1 decisao + 1 restricao do handoff
+   - Validar criterios de aceite **do spec.md** (fonte canonica em TODOS os workflows desde a adocao do SDD obrigatorio)
+   - Emitir parecer: `ENTREGUE` ou `AJUSTAR`
+   - Criar `results/product-owner-final.executive-report.md` + `results/product-owner-final.final-checklist.md` (templates em `.ai/_shared/templates/agents/result/`)
+   - **Publicar Ata Final no tracker** via skill de tracker configurada no agente (ex.: `jira-connector`) — mesmo template do basic, com mencao explicita ao processo SDD
+
+**Tracking end-step:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+       --issue {ISSUE} --agent-id product_owner_final_sdd_simple --step-order 5 \
+       --output-summary "PO Final: parecer={ENTREGUE|AJUSTAR}. {N_atendidos}/{N_total} CAs do spec.md atendidos. Ata Final publicada no Jira." \
+       --tokens <subagent_tokens> --model claude-opus-4-8
+```
+
+### Gate Final — Encerrar ou Reabrir
+
+1. Apresentar parecer final ao usuario.
+2. Perguntar com `AskUserQuestion`:
+   - header: "Gate Final - Conclusao"
+   - question: "Workflow concluido com parecer {PARECER}. Deseja finalizar ou reabrir algum step?"
+   - options: ["Finalizar", "Reabrir step"]
+3. Tratamento:
+   - `Finalizar`: gerar artefatos finais (proxima secao) e encerrar com sucesso.
+   - `Reabrir step`: perguntar qual etapa (Mesa Redonda / Step 4 / Step 5).
+
+#### Artefatos obrigatorios ao Finalizar
+
+1. **Relatorio de Finalizacao** — `{output_path}/workflow-finalization-report.md`
+2. **Licoes Aprendidas** — `data/{slug}/out/{ISSUE}-lessons-learned.md` (template em `.ai/_shared/templates/lessons-learned.md`)
+
+Nao chamar "Finalizar" sem os dois arquivos em disco.
+
+## Publicacao da Ata Final no Tracker
+
+Identico ao workflow-basic (skill de tracker configurada no agente, ex.: `jira-connector`), com 2 ajustes:
+
+1. Cabecalho do comentario: `# Ata Final — {ISSUE} (processo SDD)`
+2. Secao adicional **Processo SDD seguido**:
+
+   ```markdown
+   ## Processo SDD Seguido
+
+   - Mesa Redonda colaborativa com 6 agentes especialistas
+   - Consenso unanime alcancado em {N} round(s)
+   - Documentos SDD produzidos (todos seguem o template oficial):
+     - spec.md ({size_kb} KB)
+     - plan.md ({size_kb} KB)
+     - tasks.md ({N_tasks} tarefas)
+     - progress.md (estado final: {N_completed}/{N_total} tarefas concluidas)
+   ```
+
+Demais regras criticas (linguagem acessivel, sem stack traces, fallback em disco se o tracker falhar) sao identicas aos outros workflows.
+
+## Visibilidade de Progresso
+
+Usar `manage_todo_list` para manter visibilidade:
+
+```
+1. Mesa Redonda: Round 0 — Apresentacao do contexto (PO)
+2. Mesa Redonda: Rounds 1-N — Discussao colaborativa
+3. Mesa Redonda: Votacao Final
+4. Hook: validacao de consenso
+5. Escrita do SDD: spec.md + plan.md + tasks.md + progress.md
+6. Hook: validacao de completude SDD
+7. Gate SDD: Aprovacao Humana
+8. Step 3.5: Branch Setup (git-branch-setup + validate_branches)
+9. Step 4: Implementacao ({Frontend|Backend|Fullstack})
+10. Gate 4: Aprovacao HI
+11. Step 5: Product Owner Final + Ata no tracker
+12. Gate Final: Conclusao
+```
+
+## Tratamento de Falhas
+
+- **Mesa Redonda nao alcanca consenso em 5 rounds**: encerrar com consenso parcial (sob decisao humana via Gate) ou cancelar workflow.
+- **Time-budget de 15min estourado**: hook de consenso falha; oferecer encerrar ou cancelar.
+- **SDD incompleto apos N rounds**: cancelar workflow ou voltar com 1 round adicional focado nos gaps.
+- **Branch setup falha**: perguntar Tentar / Continuar / Cancelar.
+- **Subagente trava**: oferecer re-tentar ou cancelar.
+- **Usuario cancela em qualquer Gate**: registrar ponto de parada no `progress.md` e em log local.
+
+
+
+## Tracking de Atividades (obrigatorio, {ApiBaseUrl})
+
+Toda execucao deste workflow eh rastreada pela API .NET do Orchestrator
+(`PeopleBudget.Orchestrator.API`), acessada pela base URL **`{ApiBaseUrl}`** —
+emitida pelo hook `ensure_tracking_api` (ultima linha do STDOUT:
+`TRACKING_BASE_URL=...`) ou definida via env `PEOPLEBUDGET_BASE_URL`.
+
+### Bootstrap (antes do Step 1)
+
+**Antes** de invocar qualquer agente, executar **obrigatoriamente** o hook:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" ensure_tracking_api
+```
+
+Comportamento:
+- Resolve o ambiente via env `PEOPLEBUDGET_ENV` (local / hml / prod) e a base URL `{ApiBaseUrl}` via env `PEOPLEBUDGET_BASE_URL` (quando definida).
+- Em `local`: faz health check em `{ApiBaseUrl}`. Se nao responder, sobe a API via `dotnet run` em background e aguarda ate `startup_timeout_seconds`.
+- Em `hml` / `prod`: faz health check na `{ApiBaseUrl}` do ambiente. Se falhar, exit 1.
+
+Se exit != 0, **NAO iniciar o workflow** — tracking eh obrigatorio.
+
+A ultima linha do STDOUT contem `TRACKING_BASE_URL=...` que o orquestrador deve usar nas chamadas subsequentes.
+
+
+### Sessao do usuario (apos garantir API rodando)
+
+A API de tracking exige Bearer JWT. Desde a RIC-136 o hook **nao autentica**: quem autentica e o
+Portal, que grava a sessao do usuario logado em ``~/.peoplebudget/sessions/{userId}.env``. Para
+conferir antes de comecar:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" auth_status
+```
+
+Comportamento:
+- Exit 0: ha sessao valida — mostra usuario, validade e o arquivo lido.
+- Exit 1: nao ha sessao. **NAO prosseguir**; faca login no Portal e repita.
+- A sessao usada e a informada pelo orquestrador em ``PEOPLEBUDGET_SESSION_USER`` (spawn pelo
+  Portal) ou, em terminal aberto a mao, a apontada por ``sessions/current``. Nunca "a mais recente".
+
+``auth_login`` continua aceito como alias e imprime o mesmo diagnostico.
+
+Nao existem mais ``PEOPLEBUDGET_USER`` / ``PEOPLEBUDGET_PASS``: senha de conta em variavel de
+ambiente saiu junto com o login automatico. Token expirado exige **novo login no Portal**.
+
+Os hooks ``ma-hooks track_activity`` carregam automaticamente o token da sessao para todas as
+chamadas a API.
+
+### Identidade das acoes
+
+Toda acao de tracking sai com a identidade do usuario logado no Portal — nao ha usuario padrao
+nem credencial compartilhada. Detalhes de operacao local em
+`src/backend/README-operacao-local.md`.
+
+### Registro de eventos via `ma-hooks track_activity`
+
+Para cada momento-chave do workflow, executar:
+
+**Pre-requisito — a Activity precisa existir ANTES do `start-activity`.**
+
+`start-activity` NAO cria a Activity: ele abre uma EXECUCAO de uma Activity ja cadastrada e
+por isso exige `--activity-id` (Guid). Sem esse parametro o comando aborta com
+`[ERRO] --activity-id obrigatorio`. Crie a Activity primeiro, por um dos dois caminhos:
+
+- **Portal Admin** (recomendado): tela de Activities do projeto, botao de nova atividade. O
+  Guid aparece na URL da atividade criada.
+- **API**, quando o Portal nao estiver a mao:
+
+```
+curl -X POST "{ApiBaseUrl}/api/activities" \
+     -H "Content-Type: application/json" \
+     -H "Authorization: Bearer $TOKEN" \
+     -d '{"code": "{ISSUE}", "name": "<titulo curto>", "projectId": "<guid do projeto>"}'
+```
+
+> O `code` tem indice UNICO na collection `activities`. Repetir um code ja existente responde
+> `409 Conflict` dizendo qual campo colidiu — nesse caso reutilize a Activity existente (pegue
+> o Guid dela) em vez de criar outra.
+
+**Imediatamente apos Bootstrap e antes do Step 1:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-activity \
+       --activity-id <GUID da Activity ja cadastrada> \
+       --issue {ISSUE} \
+       --workflow <basic|sdd-simple> \
+       --projects <lista CSV se ja conhecida, senao vazio>
+```
+
+STDOUT retorna `TRACKING_EXECUTION_ID={id}` — guardar para uso nas chamadas seguintes (o hook persiste tambem em `data/{slug}/out/{ISSUE}/tracking.json`).
+
+**Antes de invocar cada agente:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity start-step \
+       --issue {ISSUE} \
+       --agent-id <id_do_agente> \
+       --step-order <N>
+```
+
+**Apos coletar output do agente:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-step \
+       --issue {ISSUE} \
+       --agent-id <id_do_agente> \
+       --step-order <N> \
+       --output-summary "<3-5 linhas do que o agente entregou>" \
+       --tokens <soma dos subagent_tokens do step> \
+       --model claude-opus-4-8
+```
+
+> `--tokens` e `--model` alimentam `totalTokens`/`totalCostUsd` da execucao. Use a soma dos `subagent_tokens` reportados pela Agent tool no step (aproximacao por subagente — nao inclui a thread orquestradora). O custo e estimado pela taxa de INPUT do modelo (preco em `llm_providers`). `--model` deve casar com o `name` do modelo na collection (ex.: `claude-opus-4-8`).
+
+**A cada `Ajustar` num Gate (loop de retentativa):**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity retry \
+       --issue {ISSUE} \
+       --agent-id <id_do_agente> \
+       --step-order <N> \
+       --reason "<motivo do Ajustar dado pelo usuario>"
+```
+
+**No Gate Final ao escolher Finalizar:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-activity \
+       --issue {ISSUE} \
+       --status completed \
+       --final-verdict "ENTREGUE|AJUSTAR"
+```
+
+**Em caso de Cancelar / falha:**
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" track_activity end-activity \
+       --issue {ISSUE} \
+       --status failed \
+       --final-verdict "motivo do cancelamento ou falha"
+```
+
+### O que fica rastreado
+
+- **Inicio + fim de cada atividade** com duracao total
+- **Cada step** com agente responsavel, timestamp inicio/fim, duracao, output summary
+- **Contagem de retentativas** por agente (loop de Ajustar) e total da atividade
+- **Status final** (completed / failed / cancelled) + parecer
+
+Espelho local sempre persistido em `data/{slug}/out/{ISSUE}/tracking.json`, mesmo se a API ficar offline durante a execucao.
+
+## Hooks de Qualidade (obrigatorios em cada Step)
+
+Para garantir que cada agente cumpriu sua tarefa antes da passagem de bastao, **3 hooks de validacao** sao executados nos pontos abaixo:
+
+### 1. `step_completion` — apos cada agente concluir o output
+
+Disparado **antes de gerar o handoff** ao fim de cada Step:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" step_completion \
+       --agent-id <id_do_agente> \
+       --issue {ISSUE} \
+       --output-dir data/{slug}/out/{ISSUE} \
+       --workflow sdd-simple
+```
+
+Valida:
+- Artefatos declarados no catalogo de agentes da API (Agent.outputs[], filtrados pela variante do workflow) existem e tem conteudo minimo (>= 300 chars)
+- Cabecalho de cada artefato menciona a ISSUE
+
+Se exit 1 → re-invocar o agente pedindo para completar o que esta faltando. NAO gerar handoff. NAO chamar proximo agente.
+
+### 2. `handoff_quality` — apos gerar cada handoff
+
+Disparado **logo apos** escrever `{output_path}/handoffs/step-N-to-step-N+1.md`:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" handoff_quality \
+       --handoff data/{slug}/out/{ISSUE}/handoffs/step-N-to-step-N+1.md
+```
+
+Valida:
+- Os 6 blocos obrigatorios estao presentes e preenchidos (Resumo executivo, Decisoes tomadas, Artefatos produzidos, Restricoes e premissas, Pontos em aberto, O que o proximo agente DEVE entregar)
+- `Decisoes tomadas` tem pelo menos 1 bullet
+- `Artefatos produzidos` tem pelo menos 1 item (tabela ou bullet)
+- Tamanho total >= 400 chars
+
+Se exit 1 → orquestrador (nao o agente) reescreve o handoff com os blocos faltantes. NAO invocar proximo agente sem handoff valido.
+
+### 3. `lessons_learned_quality` — antes do Gate Final aceitar `Finalizar`
+
+Disparado **apos** o PO Final escrever `data/{slug}/out/{ISSUE}-lessons-learned.md`:
+
+```
+"${CLAUDE_PROJECT_DIR}/.ai/hooks/bin/ma-hooks.dll" lessons_learned_quality \
+       --issue {ISSUE}
+```
+
+Valida:
+- Tamanho minimo (>= 1500 chars)
+- Cabecalho menciona ISSUE
+- Secoes obrigatorias presentes: Resumo da Implementacao, Criterios de Aceite, O Que Funcionou Bem, O Que Nao Funcionou
+- Criterios de Aceite com status IMPLEMENTADO/PARCIAL/NAO IMPLEMENTADO
+- Sem placeholders criticos do template
+
+Se exit 1 → NAO permitir `Finalizar`. PO Final deve revisar e completar.
+
+### Resumo do ciclo de qualidade por Step
+
+```
+agente produz output
+  → step_completion (artefatos OK?)
+    → orquestrador escreve handoff
+      → handoff_quality (6 blocos OK?)
+        → invocar proximo agente
+```
+
+E no fim do workflow:
+
+```
+PO Final escreve lessons-learned.md
+  → lessons_learned_quality (template OK?)
+    → liberar Gate Final para Finalizar
+```
+
+## Regras Inegociaveis
+
+- Sempre iniciar pela Mesa Redonda — NAO executar agentes especialistas isoladamente sem reuniao previa.
+- Sempre carregar trio (`agent.md` + `instructions.md` + `guardrails.md`) do papel + `global.guardrails.md`.
+- Mesa Redonda NUNCA pode ser encerrada sem **consenso unanime** + **hook de consenso OK** + **hook de completude SDD OK**.
+- Time-budget de 15 minutos eh meta, nao limite rigido — se estourado, abrir decisao humana (nao silenciar).
+- Os 4 documentos SDD (spec, plan, tasks, progress) devem seguir os templates em `.ai/_shared/templates/sdd/` **a risca** — placeholders criticos como `<ISSUE>` e `<Titulo>` DEVEM ser substituidos.
+- Step 4 NUNCA pode ser invocado sem:
+  - SDD completo em disco
+  - Branches criadas (validacao do Step 3.5)
+  - Handoff `sdd-to-implementation.md` em disco
+- Step 5 NUNCA pode encerrar sem **publicar a Ata Final no tracker** via skill de tracker configurada no agente (ex.: `jira-connector`), com fallback em `{output_path}/ata-final-tracker.md` se falhar.
+- A Ata Final deve mencionar explicitamente que o processo seguido foi o SDD (workflow-sdd-simple).
+- Output salvo sempre em `data/{slug}/out/{ISSUE}/` (sem `sprint{N}`).
+- Apos cada Step e ANTES de gerar handoff, executar `step_completion` com o agent_id correspondente. Se exit 1, NAO gerar handoff — re-invocar agente.
+- Apos gerar cada handoff, executar `handoff_quality` apontando para o arquivo. Se exit 1, reescrever o handoff (responsabilidade do orquestrador, nao do agente).
+- Apos PO Final escrever `lessons-learned.md` e ANTES de aceitar `Finalizar` no Gate Final, executar `lessons_learned_quality`. Se exit 1, NAO permitir Finalizar — pedir PO Final para completar.
+- Bootstrap NUNCA pode pular `ma-hooks ensure_tracking_api`. Se a API nao responder (local nem auto-start funcionou, hml/prod offline), workflow nao inicia.
+- TODO step deve ser cercado por `start-step` e `end-step` via `ma-hooks track_activity`.
+- TODO `Ajustar` num Gate deve registrar `retry` antes de re-invocar o agente.
+- Gate Final `Finalizar` deve chamar `end-activity --status completed` ANTES de declarar o workflow concluido.
+- Manter coleta continua de metricas (timestamps, rounds, votos, tarefas do `progress.md`) durante TODO o workflow.
+
+Ao realizar um commit autorizado neste projeto, use obrigatoriamente `git commit -n -m "..."` (`-n` equivale a `--no-verify`). Omitir `-n` aciona pre-commit/pretty-quick, pode repetir validacoes demoradas e alterar o diff. Execute build, testes e revisoes exigidos antes do commit; `-n` nao comprova nem dispensa essas validacoes. Preserve o commit_no_verify_enforcer e os demais controles do orquestrador; nao os desative para contornar esta regra.
+
+### Aprovacao humana do plan.md e escopo dos CAs
+Esta regra substitui a exigencia de conferir todos os CAs originais quando existe escopo parcial
+aprovado pelo humano. ExpertDeveloper: apos criar/ler o plan.md e definir os criterios no item 2,
+marque acceptance-plan com evidencia e consulte o retorno de checklist_check/checklist_get.
+Se acceptanceScope.approvedAt estiver vazio, PARE esta chamada e devolva um resumo do plano pronto
+para aprovacao humana. Nao implemente nem marque outros CAs, nao avalie o item 3 nem os seguintes.
+O runtime abre o gate apos o item 2, dentro da etapa. Este gate nao e o handoff para CodeReviewer.
+
+Somente o usuario humano escolhe os CAs no Portal e aprova o escopo. O gate registra o usuario,
+data, versao do plano e os IDs escolhidos. Se quatro de cinco CAs foram implementados e o humano
+aprovar esses quatro, somente eles entram na conferencia do diff do item 3 e nas revisoes seguintes.
+O quinto continua visivel e pendente, fora do escopo desta aprovacao. Nao o marque como sucesso,
+nao aplicavel ou entregue, e nao o retome automaticamente para tentar liberar a etapa.
+Se o humano incluir um CA ainda pendente na aprovacao, desenvolva-o e registre evidencia antes do diff.
+
+Na retomada, leia acceptanceScope.approvedCriterionIds e items.inApprovedScope em checklist_get e
+o plan.md sincronizado. Preserve o trabalho validado. Os gates de passagem entre agentes continuam
+obrigatorios. CodeReviewer e ProductOwnerFinal conferem o escopo que o humano aprovou, e preservam
+as pendencias excluidas nos resumos de entrega, PR e tracker. Nao declare toda a ISSUE atendida
+quando o humano aprovou somente parte dos CAs. Qualquer ampliacao de escopo exige nova decisao humana.

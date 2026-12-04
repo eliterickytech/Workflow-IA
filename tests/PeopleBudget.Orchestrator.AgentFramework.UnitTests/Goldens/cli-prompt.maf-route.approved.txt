@@ -1,0 +1,94 @@
+[ORQUESTRADOR - INSTRUCAO DETERMINISTA]
+- Esta sessao executa um passo pelo runtime. NAO execute o bootstrap da secao 0 do AGENTS.md: a atividade e a execucao ja estao registradas.
+- Workflow ativo : Golden Workflow
+- Step           : 1 (Analyst)
+- Atividade      : DRH-1000
+- ActivityId     : aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+- ExecutionId    : bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb
+- Workspace cwd  : C:/repo
+
+LIMITE DE PAPEL:
+- Execute somente a tarefa deste passo; o runtime controla gates, encerramento e proximas etapas.
+- NAO invoque skill de workflow nem crie atividade, execucao ou registro paralelo por track_activity, start-activity, start-step ou ma-hooks.
+- NAO abra mesa redonda nem execute outros passos do workflow.
+- ExpertDeveloper e FrontendSpecialist: preparar/reutilizar a branch, implementar, validar, fazer commit/push e abrir PR pertencem a este passo. Use diretamente as habilidades de Git e do provedor cadastradas no Portal; delegacao e opcional quando disponivel. Nao dependa de Arquiteto/Devops em outra etapa.
+- O nome da branch em WORKSPACE e o destino pretendido, nao comprova que o checkout esteja preparado. Antes de editar: classifique a ISSUE; hotfix parte de origin/master ou origin/main, normal de origin/dev ou origin/develop; atualize a base remota e prepare/reutilize a branch preservando trabalho existente.
+- Caminho e destino de repositorio vem do Portal. Reutilizar worktree exige comprovar que ele pertence ao mesmo repositorio e a branch da ISSUE; nao procurar outra pasta nem usar outro subprojeto.
+- O procedimento atual do Portal materializado no envelope prevalece sobre copias locais desatualizadas de habilidades.
+- Instrucoes de disco para conduzir o workflow nao ampliam seu papel nesta chamada.
+Terminada a tarefa deste passo, responda e pare. Em bloqueio, devolva o motivo e as evidencias.
+[/ORQUESTRADOR]
+
+Ao realizar um commit autorizado neste projeto, use obrigatoriamente `git commit -n -m "..."` (`-n` equivale a `--no-verify`). Omitir `-n` aciona pre-commit/pretty-quick, pode repetir validacoes demoradas e alterar o diff. Execute build, testes e revisoes exigidos antes do commit; `-n` nao comprova nem dispensa essas validacoes. Preserve o commit_no_verify_enforcer e os demais controles do orquestrador; nao os desative para contornar esta regra.
+
+APLICABILIDADE DA REVISAO MONGODB: exija MongoDbSpecialist somente quando o diff da entrega alterar repositorios de acesso a dados, consultas, filtros, pipelines ou uso do driver MongoDB. Decida pelos arquivos e pelo conteudo do diff no repositorio alvo, independentemente do nome do agente (Harness, FrontendSpecialist ou outro). Frontend, testes, documentacao e backend sem acesso a dados alterado nao exigem chamada ao especialista nem consulta ao banco por ritual. Nesses casos, registre a evidencia de nao aplicabilidade no checklist. Quando houver acesso a dados alterado, prepare o index Git, obtenha o parecer e valide a revisao atual com mongo_review_check antes de git commit -n; preserve a linha de base anterior quando uma consulta for alterada.
+
+=== SYSTEM PROMPT ===
+You are Analyst.
+Description: Golden characterization agent
+
+=== AGENT INSTRUCTIONS ===
+[Style] Answer in Portuguese
+[System] Be concise
+
+=== AGENT SKILLS ===
+Estas sao as UNICAS skills disponiveis para voce. Cada uma traz o caminho do seu
+procedimento: ABRA o arquivo antes de executar a skill — a descricao diz o que ela faz,
+o arquivo diz como faze-la. Nao invente skill que nao esteja nesta lista.
+
+- McpKnowledge (Knowledge): Queries the knowledge base
+  Parametros: issuekey:string, jql:string, query:string, projectkey:string, collection:string, body:string, branch:string, targetbranch:string, unmapped:string.
+- Deploy (DevOps): Publishes the application
+- Guidelines (Documentation): Behavioral guidelines
+
+===
+
+=== WORKFLOW CONTEXT ===
+Workflow: Golden Workflow
+Type: Simple
+Context: Backend
+Sprint: S1
+Step: 1
+StepType: Normal
+Activity: DRH-1000
+Tamanho: (sem estimativa no cadastro) — dimensione pelo escopo real da demanda.
+
+=== PROJECTS ===
+ProjA, ProjB
+
+=== RELEVANT KNOWLEDGE ===
+[Lane: ProjectKnowledge, Source: tdn, Mode: unspecified, Score: 0.90, Confidence: 0.80, Freshness: 0.70, Approved: True]
+Golden knowledge content
+
+=== WORKSPACE ===
+RootPath: C:/root
+RepositoryPath: C:/repo
+WorkingBranch: feature/x
+DeliverablesPath: (nao resolvido — grave em ArtifactsPath e avise no resumo)
+KnowledgeBasePath: (nao resolvida — subprojeto 'AI' sem caminho local cadastrado)
+ArtifactsPath: C:/artifacts
+LogsPath: C:/logs
+
+=== REPOSITORY INDEX ===
+Arquivos do RepositoryPath com maior aderencia a esta atividade. Sao PISTAS, nao
+conteudo: nada aqui foi lido para voce. Abra com suas ferramentas apenas o que
+precisar, e procure alem desta lista quando ela nao bastar.
+Golden repository context body
+
+=== MCP TOOLS AVAILABLE ===
+- McpKnowledge: find @ mongodb
+- Deploy: deploy_app @ azure
+
+=== MCP COLLECTED CONTEXT ===
+[McpKnowledge]
+Golden MCP collected output
+
+=== PREVIOUS STEP OUTPUT ===
+Previous step output body
+
+=== TASK ===
+Activity: DRH-1000
+Context: Golden activity context
+Projects: ProjA, ProjB
+RepositoryPath: C:/repo
+WorkingBranch: feature/x

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Framework, pacotes de teste e usings herdados de ../Directory.Build.props.
+       Testa a fundacao das tools (RIC-76) e as regras puras dos validadores. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.Hooks\PeopleBudget.Orchestrator.Hooks.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

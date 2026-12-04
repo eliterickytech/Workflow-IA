@@ -1,0 +1,158 @@
+var array = db.getCollection("CostCenterGroup").aggregate([
+  // 1. Filtro inicial
+  {
+    $match: {
+      CompanyGroupId: CSUUID("2CD1D1F5-7CF3-4960-98C7-A870D769094E"),
+      Active: true
+    }
+  },
+  // 2. Lookup para vínculos CostCenterGroupCostCenter
+  {
+    $lookup: {
+      from: "CostCenterGroupCostCenter",
+      let: { groupId: "$_id" },
+      pipeline: [
+        {
+          $match: {
+            $expr: {
+              $and: [
+                { $eq: ["$CostCenterGroupId", "$$groupId"] },
+                { $eq: ["$Active", true] }
+              ]
+            }
+          }
+        }
+      ],
+      as: "GroupCostCenters"
+    }
+  },
+  // 3. Lookup para CostCenters
+  {
+    $lookup: {
+      from: "CostCenter",
+      localField: "GroupCostCenters.CostCenterId",
+      foreignField: "_id",
+      as: "CostCenters"
+    }
+  },
+  // 4. Explode para 1 linha por CC (ou manter null se não tiver)
+  { $unwind: { path: "$CostCenters", preserveNullAndEmptyArrays: true } },
+  // 5. Lookup para pegar o nome do nível pai
+  {
+    $lookup: {
+      from: "CostCenterGroup",
+      localField: "ParentGroupId",
+      foreignField: "_id",
+      as: "ParentGroup"
+    }
+  },
+  { $unwind: { path: "$ParentGroup", preserveNullAndEmptyArrays: true } },
+  // 6. Lookup Employer para pegar CNPJ
+  {
+    $lookup: {
+      from: "Employer",
+      localField: "CostCenters.EmployerId",
+      foreignField: "_id",
+      as: "Employer"
+    }
+  },
+  { $unwind: { path: "$Employer", preserveNullAndEmptyArrays: true } },
+  // 7. Lookup Approvers → Employee
+  {
+    $lookup: {
+      from: "Employee",
+      localField: "ApproverIds",
+      foreignField: "_id",
+      as: "ApproversEmployees"
+    }
+  },
+  // 8. Lookup Approvers → Person
+  {
+    $lookup: {
+      from: "Person",
+      localField: "ApproversEmployees.PersonId",
+      foreignField: "_id",
+      as: "ApproversPersons"
+    }
+  },
+  // 9. Monta campos finais
+  {
+    $addFields: {
+      TIPO: {
+        $switch: {
+          branches: [
+            { case: { $eq: ["$ParentGroupId", null] }, then: 0 },
+            { case: { $ifNull: ["$CostCenters._id", false] }, then: 2 }
+          ],
+          default: 1
+        }
+      },
+      NOME: "$Name",
+      "NOME DO NIVEL PAI": "$ParentGroup.Name",
+      "CODIGO CENTRO DE CUSTO": { $ifNull: ["$CostCenters.Code", ""] },
+      "DESCRICAO CENTRO DE CUSTO": { $ifNull: ["$CostCenters.Name", ""] },
+      "CNPJ DA EMPRESA": { $ifNull: ["$Employer.Identification.Number", ""] },
+      // junta aprovadores em string única (se mais de 1, separados por vírgula)
+      APROVADOR: {
+        $cond: [
+          { $gt: [{ $size: "$ApproversPersons" }, 0] },
+          { $reduce: {
+              input: "$ApproversPersons",
+              initialValue: "",
+              in: {
+                $concat: [
+                  "$$value",
+                  { $cond: [{ $eq: ["$$value", ""] }, "", ", "] },
+                  "$$this.Name"
+                ]
+              }
+          }},
+          ""
+        ]
+      }
+    }
+  },
+  // 10. Projeção final
+  {
+    $project: {
+      _id: 0,
+      TIPO: 1,
+      NOME: 1,
+      "NOME DO NIVEL PAI": 1,
+      "CODIGO CENTRO DE CUSTO": 1,
+      "DESCRICAO CENTRO DE CUSTO": 1,
+      APROVADOR: 1,
+      "CNPJ DA EMPRESA": 1
+    }
+  },
+  // 11. Ordenação
+  {
+	$sort: { 
+	  NOME: 1, 
+	  "CODIGO CENTRO DE CUSTO": 1 
+	}
+  }
+]).toArray();
+var fs = require('fs');
+var path = require('path');
+if (array.length > 0) {
+var json = array;
+var fields = Object.keys(json[0]);
+var replacer = function (key, value) { return value === null ? '' : value };
+var csv = json.map(function (row) {
+return fields.map(function (fieldName) {
+return JSON.stringify(row[fieldName], replacer);
+}).join(';');
+});
+csv.unshift(fields.join(';')); // adiciona o header
+csv = csv.join('\r\n');
+// Define o diretório e o nome do arquivo
+var directory = 'C:\\Fontes'; // Defina o caminho do diretório
+var filePath = path.join(directory, 'arvore_centro_custo.csv'); // Cria o caminho completo do arquivo
+// Salva o CSV no diretório especificado
+fs.writeFileSync(filePath, csv);
+print(`CSV salvo com sucesso no arquivo '${filePath}'.`);
+}
+else {
+print("Result is Empty");
+}

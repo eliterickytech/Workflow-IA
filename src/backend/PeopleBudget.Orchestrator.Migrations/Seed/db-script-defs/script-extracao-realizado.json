@@ -1,0 +1,60 @@
+{
+  "legacy": "Realized/script extracao realizado.js",
+  "name": "Extracao do realizado contabil",
+  "description": "Realizado contabil do ciclo na competencia informada, uma linha por lancamento contabil (conta) de cada alocacao, ignorando lancamentos com conta contabil vazia (GUID zerado). Colaborador opcional. CSV com Empresa, Matricula, CC, item e classe do lancamento, conta contabil, descricao da conta e valor realizado com virgula decimal.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo orcamentario" },
+    { "name": "YearMonth", "type": "int", "required": true, "label": "Competencia (AAAAMM)" },
+    { "name": "EmployeeId", "type": "guid", "required": false, "label": "Colaborador (opcional)" }
+  ],
+  "steps": [
+    {
+      "id": "realizado",
+      "kind": "aggregate",
+      "collection": "BudgetAllocation",
+      "pipeline": [
+        { "$match": {
+            "BudgetCycleId": { "$param": "BudgetCycleId" },
+            "EmployeeId": { "$optional": "EmployeeId", "value": { "$param": "EmployeeId" } },
+            "YearMonth": { "$param": "YearMonth" }
+        } },
+        { "$lookup": { "from": "Employee", "localField": "EmployeeId", "foreignField": "_id", "as": "Employee" } },
+        { "$unwind": "$Employee" },
+        { "$lookup": { "from": "Employer", "localField": "Employee.EmployerId", "foreignField": "_id", "as": "Employer" } },
+        { "$unwind": "$Employer" },
+        { "$lookup": { "from": "CostCenter", "localField": "CostCenterId", "foreignField": "_id", "as": "CostCenter" } },
+        { "$unwind": { "path": "$CostCenter", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "AccountingItem", "localField": "AccountingItemId", "foreignField": "_id", "as": "AccountingItem" } },
+        { "$unwind": { "path": "$AccountingItem", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "ValueClass", "localField": "ValueClassId", "foreignField": "_id", "as": "ValueClass" } },
+        { "$unwind": { "path": "$ValueClass", "preserveNullAndEmptyArrays": true } },
+        { "$unwind": { "path": "$Accountings", "preserveNullAndEmptyArrays": true } },
+        { "$match": { "Accountings.LedgerAccountId": { "$ne": { "$binary": { "base64": "AAAAAAAAAAAAAAAAAAAAAA==", "subType": "03" } } } } },
+        { "$lookup": { "from": "LedgerAccount", "localField": "Accountings.LedgerAccountId", "foreignField": "_id", "as": "LedgerAccount" } },
+        { "$unwind": { "path": "$LedgerAccount", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "_id": 0,
+            "Empresa": "$Employer.LegalName",
+            "Matrícula": "$Employee.Registration",
+            "CC Lançamento": "$CostCenter.Code",
+            "Item Lançamento": "$AccountingItem.Number",
+            "Classe Lançamento": "$ValueClass.Number",
+            "Conta Contábil": { "$ifNull": ["$LedgerAccount.Code", ""] },
+            "Descrição Conta Contábil": { "$ifNull": ["$LedgerAccount.Name", ""] },
+            "Valor realizado": {
+              "$replaceAll": {
+                "input": { "$toString": "$Accountings.Money.Value" },
+                "find": ".",
+                "replacement": ","
+              }
+            }
+        } },
+        { "$sort": { "_id": 1, "Matrícula": 1, "Conta Contábil": 1 } }
+      ],
+      "columns": ["Empresa", "Matrícula", "CC Lançamento", "Item Lançamento", "Classe Lançamento", "Conta Contábil",
+        "Descrição Conta Contábil", "Valor realizado"]
+    }
+  ]
+}

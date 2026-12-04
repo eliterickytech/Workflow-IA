@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PeopleBudget.Orchestrator.Hooks · Workflow AI</title><meta name="description" content="Executavel e contratos da integracao das sessoes CLI com o harness."><link rel="stylesheet" href="../assets/guide.css"><script defer src="../assets/search-index.js"></script><script defer src="../assets/guide.js"></script></head>
+<body data-guide="tecnica" data-search-root="../"><a class="skip" href="#conteudo">Ir para o conteudo</a><header class="toolbar"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">W</span><span>Workflow AI<small>Documentacao tecnica</small></span></a><div class="toolbar-actions"><a href="../manual/index.html">Guia do usuario</a><a href="index.html">Documento tecnico</a><button type="button" data-theme aria-label="Alternar tema">Tema</button><button type="button" data-print>Imprimir</button></div></header>
+<div class="layout"><aside class="sidebar"><form role="search" class="search-form"><label for="doc-search">Buscar nos dois guias</label><input id="doc-search" type="search" placeholder="Modulo, classe, metodo..." autocomplete="off"><button type="submit">Buscar</button></form><div id="search-results" aria-live="polite" hidden></div><nav aria-label="Navegacao do guia"><a href="index.html">Inicio deste guia</a><h3>Guias</h3><a href="guia-skills-agentes-tools.html" >Skills, agentes e tools</a><h3>Processos</h3><a href="processo-liberacao-usuario.html">Liberacao de usuario e escopo</a><a href="processo-configuracao-pessoal.html">Configuracao pessoal, provedores e credenciais</a><a href="processo-sincronizacao.html">Sincronizacao do Ambiente e do Catalogo</a><a href="processo-pergunte-para-a-ia.html">Pergunte para IA e evidencia recuperada</a><a href="processo-analise-de-negocio.html">Analise de negocio da ISSUE</a><a href="processo-analise-tecnica.html">Analise tecnica, codigo e tarefas com aceite</a><a href="processo-rag.html">RAG: fontes, embeddings, BM25 e isolamento</a><a href="processo-execucao-de-atividade.html">Execucao da atividade: Harness e servidor</a><a href="processo-code-review.html">CodeReviewer fullstack e template central</a><a href="processo-mongo-review.html">Gate MongoDB e metrica de eficiencia</a><a href="processo-scripts-de-banco.html">Scripts de banco: placeholders, execucao em background e dry-run</a><a href="processo-gateway-mcp.html">Gateway MCP: ponte do harness, paridade com o Portal e banco de controle</a><a href="processo-diagnostico.html">Observabilidade, diagnostico e verificacao</a><h3>Projetos e classes</h3><a href="classes.html">Indice de todos os tipos</a><a href="projeto-api.html">API</a><a href="projeto-agentframework.html">AgentFramework</a><a href="projeto-analyzers.html">Analyzers</a><a href="projeto-application.html">Application</a><a href="projeto-domain.html">Domain</a><a href="projeto-hooks.html">Hooks</a><a href="projeto-infrastructure.html">Infrastructure</a><a href="projeto-migrations.html">Migrations</a><a href="projeto-rag.html">RAG</a><a href="projeto-rag-api.html">RAG.Api</a><a href="projeto-shared.html">Shared</a><a href="projeto-web.html">Web</a><a href="projeto-worker.html">Worker</a><a href="frontend.html">Frontend: componentes e hooks</a><a href="endpoints.html">Endpoints e contratos HTTP</a></nav></aside>
+<main id="conteudo" class="article"><nav class="breadcrumb" aria-label="Trilha"><a href="index.html">Documento tecnico</a><span aria-hidden="true">/</span><span>PeopleBudget.Orchestrator.Hooks</span></nav><p class="eyebrow">Revisao 30/10/2026 · HTML local · fontes do checkout</p><h1>PeopleBudget.Orchestrator.Hooks</h1><p class="lead">Executavel e contratos da integracao das sessoes CLI com o harness.</p><details class="page-toc" open><summary>Nesta pagina · 5 secoes</summary><nav aria-label="Secoes desta pagina"><a href="#secao-1">O que e e para que serve</a><a href="#secao-2">Quem utiliza</a><a href="#secao-3">Dependencias de projeto</a><a href="#secao-4">Namespaces e responsabilidades</a><a href="#secao-5">Classe a classe, contrato a contrato</a></nav></details><section><h2 id="secao-1">O que e e para que serve</h2><p>Implementa contexto da sessao, ferramentas e verificacoes aplicaveis quando o modo esta ligado.</p><p>Com harness desligado, a sessao nao deve chamar esses mecanismos para simular rastreamento.</p><div class="stats"><div><strong>266</strong><span>tipos declarados</span></div><div><strong>701</strong><span>metodos explicitos</span></div><div><strong>168</strong><span>arquivos fonte</span></div></div></section><section><h2 id="secao-2">Quem utiliza</h2><ul><li>Chat no editor/CLI: integra eventos e ferramentas da sessao quando o harness esta ligado.</li><li>MAF: este tipo nao substitui o motor de passos do servidor.</li><li>Portal: fornece contexto e configuracao consumidos pela integracao.</li></ul></section><section><h2 id="secao-3">Dependencias de projeto</h2><ul><li>PeopleBudget.Orchestrator.Shared</li></ul></section><section><h2 id="secao-4">Namespaces e responsabilidades</h2><ul><li>PeopleBudget.Orchestrator.Hooks.Application</li><li>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</li><li>PeopleBudget.Orchestrator.Hooks.Application.Hooks</li><li>PeopleBudget.Orchestrator.Hooks.Application.Services</li><li>PeopleBudget.Orchestrator.Hooks.Application.Tools</li><li>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</li><li>PeopleBudget.Orchestrator.Hooks.Domain</li><li>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</li><li>PeopleBudget.Orchestrator.Hooks.Domain.Guards</li><li>PeopleBudget.Orchestrator.Hooks.Domain.Harness</li><li>PeopleBudget.Orchestrator.Hooks.Domain.Scope</li><li>PeopleBudget.Orchestrator.Hooks.Domain.Shell</li><li>PeopleBudget.Orchestrator.Hooks.Domain.Tools</li><li>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.Api</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.Build</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.Files</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.Git</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.Harness</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.Jira</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.McpGateway</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.Protocol</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.ReferenceBaseExport</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.State</li><li>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</li></ul></section><section><h2 id="secao-5">Classe a classe, contrato a contrato</h2><p>Cada nome abre uma pagina propria com propriedades, construcao, metodos, condicoes, operacoes chamadas e referencias de origem. Classes parciais e tipos homonimos mantem a identificacao de fonte.</p><div class="table-wrap"><table><thead><tr><th scope="col">Tipo</th><th scope="col">Declaracao</th><th scope="col">Namespace</th><th scope="col">Responsabilidade</th><th scope="col">Fonte</th></tr></thead><tbody><tr><td><a href="classes/hooks/harnessmoderesolver.html"><code>HarnessModeResolver</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application</td><td>Modo do harness da sessao em curso.
+Sessao disparada pelo Portal ou por uma etapa de workflow no Worker e sempre harness
+ ligado, e nao pergunta: ela chega com o token e o papel do agente no ambiente do processo. Sem
+ essa regra o agente de uma etapa pararia esperando uma resposta que ninguem vai dar.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/HarnessModeResolver.cs:17</code></td></tr><tr><td><a href="classes/hooks/hookpayload.html"><code>HookPayload</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application</td><td>Payload do evento de hook ja tipado e NEUTRO de provider — a Infrastructure
+ parseia o JSON do stdin de qualquer CLI (Claude Code, Codex, Gemini e
+ Copilot) para este DTO.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/HookPayload.cs:8</code></td></tr><tr><td><a href="classes/hooks/hookrunner.html"><code>HookRunner</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application</td><td>Caso de uso transversal: executa um hook com telemetria. Hook que lanca
+ excecao NUNCA bloqueia o agente - vira Allow + telemetria de erro.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/HookRunner.cs:10</code></td></tr><tr><td><a href="classes/hooks/ihook.html"><code>IHook</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application</td><td>Caso de uso de um hook: recebe o payload do evento e devolve a decisao do
+ dominio. O nome e o MESMO do .py original (a telemetria/painel agrega na
+ mesma serie) e e o subcomando do exe (ma-hooks.dll &lt;name&gt;).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/IHook.cs:10</code></td></tr><tr><td><a href="classes/hooks/notelemetry.html"><code>NoTelemetry</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application</td><td>Telemetria desligada, para sessao sem harness. A telemetria vai para a API do orquestrador;
+ sem harness a API nao esta no ar, e cada evento pagaria uma tentativa de conexao a toa.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/NoTelemetry.cs:9</code></td></tr><tr><td><a href="classes/hooks/iactiveprojectstore.html"><code>IActiveProjectStore</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Projeto ativo da sessao, gravado no estado local para que TODO o resto do sistema
+ resolva os caminhos por slug.
+Existe porque a informacao ja era descoberta e jogada fora: o
+  session_context  pergunta ao banco qual e o projeto ativo a cada SessionStart,
+ injeta no contexto e esquece. Quem precisa do slug depois —  data/{slug}/out ,
+  data/{slug}/memory ,  .ai/{slug}  — caia num default COMPILADO
+ ( hr-peoplebudget ), e por isso trabalho do orquestrador nascia nas pastas do
+ produto mesmo com a sessao logada no projeto certo.
+Gravar e barato e resolve o circulo: a sessao vive num caminho fixo e conhecido,
+ o projeto e descoberto a partir dela, e o slug fica disponivel para quem vier depois
+ sem precisar de nova chamada de API nem de variavel de ambiente definida a mao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IActiveProjectStore.cs:18</code></td></tr><tr><td><a href="classes/hooks/edeliverycoveragestatus.html"><code>EDeliveryCoverageStatus</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Resultado do gate de cobertura da entrega.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IDeliveryCoverage.cs:4</code></td></tr><tr><td><a href="classes/hooks/deliverycoverageverdict.html"><code>DeliveryCoverageVerdict</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Veredito do gate com a instrucao pronta para o agente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IDeliveryCoverage.cs:38</code></td></tr><tr><td><a href="classes/hooks/ideliverycoverage.html"><code>IDeliveryCoverage</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Gate de cobertura da entrega, compartilhado pelo hook de fim de turno
+ ( delivery_coverage_gate ) e pelo  ma-hooks track_activity end-activity : as duas
+ pontas aplicam a MESMA regra e a MESMA mensagem.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IDeliveryCoverage.cs:77</code></td></tr><tr><td><a href="classes/hooks/iexecutionstate.html"><code>IExecutionState</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Porta para o estado da execucao ativa do workflow (implementada na
+ Infrastructure lendo/escrevendo ~/.peoplebudget/active-execution.json,
+ que o ma-hooks track_activity mantem).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IExecutionState.cs:8</code></td></tr><tr><td><a href="classes/hooks/igitclient.html"><code>IGitClient</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Porta de operacoes git locais usadas pelos hooks (diff pos-merge, diff
+ pos-subagente). Toda falha degrada para vazio/null — hook nunca quebra.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IGitClient.cs:7</code></td></tr><tr><td><a href="classes/hooks/basecandidate.html"><code>BaseCandidate</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Base candidata da branch: a ref remota e quantos commits a branch tem desde o
+ merge-base com ela. A menor distancia e a base mais proxima.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IGitClient.cs:34</code></td></tr><tr><td><a href="classes/hooks/branchchanges.html"><code>BranchChanges</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Alteracoes da branch: a base usada (ref e merge-base) e os arquivos tocados, mais o
+ estado de entrega (branch, origem registrada pelo git, push e working tree).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IGitClient.cs:40</code></td></tr><tr><td><a href="classes/hooks/iharnessmodestore.html"><code>IHarnessModeStore</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Resposta da pergunta &quot;Deseja utilizar o harness?&quot;, guardada por sessao da CLI.
+A chave e o id da sessao que toda CLI manda no payload dos hooks ( session_id  ou
+  sessionId ). Com ela, desligar o harness numa janela nao desliga o de outra aberta ao
+ mesmo tempo. Sessao sem id cai na chave  default , a mesma para o comando e para o hook.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IHarnessModeStore.cs:12</code></td></tr><tr><td><a href="classes/hooks/ihooksbuild.html"><code>IHooksBuild</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Carimbos de tempo do binario ma-hooks EM EXECUCAO e do fonte mais recente do
+ projeto de hooks (RIC-180). O binario e publicado a mao em  .ai/hooks/bin/
+ (gitignored): quando alguem entrega mudanca de hook sem republicar, o harness
+ segue rodando a versao antiga e o sintoma aparece longe da causa — foi o que
+ aconteceu com o gate de workflow, que continuou lendo  workflows.catalog
+ do config.json depois que a RIC-110 moveu o catalogo para a API e removeu a
+ secao do arquivo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IHooksBuild.cs:12</code></td></tr><tr><td><a href="classes/hooks/jiraissuesnapshot.html"><code>JiraIssueSnapshot</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Issue do Jira reduzida ao que o closure validator precisa.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IJiraGateway.cs:4</code></td></tr><tr><td><a href="classes/hooks/trackercomment.html"><code>TrackerComment</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Comentario da ISSUE com as datas que o gate de entrega confere.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IJiraGateway.cs:14</code></td></tr><tr><td><a href="classes/hooks/trackercommentsquery.html"><code>TrackerCommentsQuery</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Comentarios da ISSUE: a lista so vale quando Verified.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IJiraGateway.cs:21</code></td></tr><tr><td><a href="classes/hooks/ijiragateway.html"><code>IJiraGateway</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Porta do Jira (validacao do relatorio executivo publicado e comentario de entrega do gate),
+ servida pela API do orquestrador com a credencial do usuario no banco. O ma-hooks nao le token
+ do tracker. GetIssue devolve null em qualquer falha OU sem sessao do harness — o
+ hook cai no fallback local; GetComments devolve o motivo da falha.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IJiraGateway.cs:34</code></td></tr><tr><td><a href="classes/hooks/imessagetemplates.html"><code>IMessageTemplates</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Porta dos templates de mensagem dos hooks. Fonte UNICA =
+  .ai/_shared/templates/hooks/{hook}/{key}.md , editavel sem republicar o exe.
+Nao ha fallback embutido de proposito. Texto duplicado entre o .md e uma constante
+ no C# diverge — foi o que aconteceu: os templates ja apontavam para  ma-hooks  enquanto
+ as constantes ainda mandavam executar um script Python de  .ai/_shared/tools/ , apagado
+ na RIC-76. Duas fontes para a mesma frase e uma delas mentindo.
+Template ausente devolve um aviso curto que aponta o arquivo faltando: o guardrail
+ nunca fica mudo, mas tambem nao inventa instrucao. O teste
+  MessageTemplateInventoryTests  garante que todo  Load  tem .md correspondente,
+ entao a ausencia quebra o build antes de chegar na tela.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IMessageTemplates.cs:17</code></td></tr><tr><td><a href="classes/hooks/imodelcallcounter.html"><code>IModelCallCounter</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Contador de chamadas de modelo por sessao de harness, zerado a cada prompt do usuario.
+ Cada disparo de hook e um processo novo, entao a contagem precisa viver fora dele.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IModelCallCounter.cs:7</code></td></tr><tr><td><a href="classes/hooks/mongobaselinecheck.html"><code>MongoBaselineCheck</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Situacao da linha de base devolvida pela API, ou consulta nao verificada.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IMongoBaselineGateway.cs:8</code></td></tr><tr><td><a href="classes/hooks/mongobaselinegapview.html"><code>MongoBaselineGapView</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Consulta alterada sem evidencia completa.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IMongoBaselineGateway.cs:21</code></td></tr><tr><td><a href="classes/hooks/imongobaselinegateway.html"><code>IMongoBaselineGateway</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Linha de base MongoDB pelo orquestrador ( GET /api/mongo-reviews/baseline ), nunca por
+ arquivo local: o parecer e as capturas vivem no banco. Toda falha vira
+ MongoBaselineCheck.Unverified, nunca excecao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IMongoBaselineGateway.cs:28</code></td></tr><tr><td><a href="classes/hooks/mongoreviewgateresult.html"><code>MongoReviewGateResult</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Estrutura tipada MongoReviewGateResult, utilizada para transportar os campos declarados entre os consumidores desta fonte. Propriedades e parametros posicionais compoem seu contrato; nao e um processo executado isoladamente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IMongoReviewGateClient.cs:3</code></td></tr><tr><td><a href="classes/hooks/imongoreviewgateclient.html"><code>IMongoReviewGateClient</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Contrato IMongoReviewGateClient declarado no namespace PeopleBudget.Orchestrator.Hooks.Application.Abstractions. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IMongoReviewGateClient.cs:4</code></td></tr><tr><td><a href="classes/hooks/executionsnapshot.html"><code>ExecutionSnapshot</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Snapshot da execucao no portal (GET /api/executions/{id}).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:4</code></td></tr><tr><td><a href="classes/hooks/agentoutputspec.html"><code>AgentOutputSpec</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Spec de artefato de saida de um agente (Agent.outputs[], RIC-73).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:11</code></td></tr><tr><td><a href="classes/hooks/workflowgateinfo.html"><code>WorkflowGateInfo</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Flag de gate HITL de um step do workflow (WorkflowStep.requiresApproval).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:14</code></td></tr><tr><td><a href="classes/hooks/workflowcatalogentry.html"><code>WorkflowCatalogEntry</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Entrada de catalogo de um workflow (RIC-110): title que ANTES vivia em
+ config.json -&gt; workflows.catalog. Consumida pelo gate de workflow.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:18</code></td></tr><tr><td><a href="classes/hooks/eworkflowcatalogfailure.html"><code>EWorkflowCatalogFailure</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Por que o catalogo de workflows nao pode ser lido (RIC-180). Sem isto,
+ erro de infraestrutura e catalogo legitimamente vazio produziam a MESMA mensagem
+ no gate (&quot;catalogo vazio&quot;), escondendo token vencido e API fora do ar.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:23</code></td></tr><tr><td><a href="classes/hooks/workflowcatalogresult.html"><code>WorkflowCatalogResult</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Resultado da leitura do catalogo (RIC-180): a lista E o motivo de falha.
+ EWorkflowCatalogFailure.None com Entries vazio
+ significa catalogo realmente vazio — informacao que o  null  anterior
+ nao carregava.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:43</code></td></tr><tr><td><a href="classes/hooks/workspaceinfo.html"><code>WorkspaceInfo</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Workspace do usuario no projeto ativo (RIC-219): o subprojeto PADRAO do
+ projeto e onde ele fica NESTA maquina.  Path  null = o usuario ainda nao
+ cadastrou o caminho em Configuracao pessoal.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:58</code></td></tr><tr><td><a href="classes/hooks/sessionproject.html"><code>SessionProject</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Projeto acessivel na sessao (GET /api/users/me/session-context).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:66</code></td></tr><tr><td><a href="classes/hooks/sessionsubproject.html"><code>SessionSubProject</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Subprojeto do projeto ativo somado ao caminho local. Path
+ null = caminho nao cadastrado nesta maquina.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:70</code></td></tr><tr><td><a href="classes/hooks/sessionworkflow.html"><code>SessionWorkflow</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Workflow oferecivel na sessao, ja recortado pelo projeto ativo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:74</code></td></tr><tr><td><a href="classes/hooks/sessionbootstrapfile.html"><code>SessionBootstrapFile</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Arquivo de bootstrap do projeto ativo no banco (RIC-280): versao e hash canonico da
+ renderizacao corrente, para o hook comparar com o arquivo em disco sem baixar o texto.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:78</code></td></tr><tr><td><a href="classes/hooks/sessioncontext.html"><code>SessionContext</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Contexto de bootstrap da sessao (RIC-236): o retrato do usuario que o
+  AGENTS.md  antes tinha hardcoded.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:84</code></td></tr><tr><td><a href="classes/hooks/esessioncontextfailure.html"><code>ESessionContextFailure</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Por que o contexto de sessao nao pode ser lido. Reaproveita a mesma disciplina da
+ RIC-180: falha de infraestrutura NUNCA vira &quot;contexto vazio&quot;, senao o agente
+ apresentaria uma lista de projetos inexistente como se fosse a verdade do banco.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:100</code></td></tr><tr><td><a href="classes/hooks/sessioncontextresult.html"><code>SessionContextResult</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Resultado da leitura do contexto: o dado E o motivo da falha. Nunca
+ null — quem consome precisa distinguir &quot;usuario sem projeto&quot; de &quot;nao consegui
+ perguntar ao banco&quot;.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:119</code></td></tr><tr><td><a href="classes/hooks/agentoutputsfailure.html"><code>AgentOutputsFailure</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Por que a leitura do contrato de saida do agente falhou. Sem isso, &quot;API fora do ar&quot;,
+ &quot;voce nao tem permissao&quot; e &quot;esse agente nao declara outputs&quot; viram a mesma mensagem — e
+ o operador tenta consertar a coisa errada (RIC-227).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:135</code></td></tr><tr><td><a href="classes/hooks/iorchestratorapi.html"><code>IOrchestratorApi</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Porta de leitura da API do orquestrador. Null em QUALQUER falha (offline,
+ sem token, timeout, 4xx/5xx) — os hooks degradam silenciosamente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IOrchestratorApi.cs:162</code></td></tr><tr><td><a href="classes/hooks/remotepullrequest.html"><code>RemotePullRequest</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Pull Request como a API o devolve.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IPullRequestGateway.cs:10</code></td></tr><tr><td><a href="classes/hooks/pullrequestquery.html"><code>PullRequestQuery</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Resultado da consulta: a lista so vale quando Verified.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IPullRequestGateway.cs:17</code></td></tr><tr><td><a href="classes/hooks/ipullrequestgateway.html"><code>IPullRequestGateway</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>PRs de uma branch pelo orquestrador ( GET /api/devops/pull-requests ). O ma-hooks nao le
+ PAT nem token de provedor: a API consulta com a credencial do usuario guardada no banco. Toda
+ falha vira PullRequestQuery.Unverified, nunca excecao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IPullRequestGateway.cs:29</code></td></tr><tr><td><a href="classes/hooks/externalsteprunreport.html"><code>ExternalStepRunReport</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Acumulado de uma etapa conduzida pela CLI, no formato de
+  PUT /api/executions/{id}/step-runs . Sempre o TOTAL ate agora: o servidor grava com
+ semantica de set, entao reenviar o mesmo acumulado nao duplica nada.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IStepRunReporter.cs:23</code></td></tr><tr><td><a href="classes/hooks/isteprunreporter.html"><code>IStepRunReporter</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Porta de envio da etapa para a API do orquestrador. Contrato: NUNCA lanca; devolve false em
+ qualquer falha (sem token, API fora, timeout, 4xx/5xx).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IStepRunReporter.cs:44</code></td></tr><tr><td><a href="classes/hooks/iusagesessionregistry.html"><code>IUsageSessionRegistry</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Numera as sessoes do harness dentro de uma execucao (1, 2...). A mesma ISSUE pode ser
+ conduzida por varias sessoes da CLI (retomada no dia seguinte, outra janela); cada uma vira
+ uma etapa propria, e sem a numeracao a segunda sobrescreveria o acumulado da primeira.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IStepRunReporter.cs:58</code></td></tr><tr><td><a href="classes/hooks/usagesessionsource.html"><code>UsageSessionSource</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Sessao do harness numa execucao: ordem da etapa e de onde ler o consumo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IStepRunReporter.cs:85</code></td></tr><tr><td><a href="classes/hooks/itelemetrysink.html"><code>ITelemetrySink</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Porta de telemetria de hooks (RIC-51/HOOKS-2). Implementacao na Infrastructure
+ (POST na API do orquestrador). Contrato: NUNCA lancar — falha silenciosa.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/ITelemetrySink.cs:7</code></td></tr><tr><td><a href="classes/hooks/toolapprovalquery.html"><code>ToolApprovalQuery</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Consulta normalizada ao gate de approval (a partir do payload PreToolUse da CLI).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IToolApprovalClient.cs:4</code></td></tr><tr><td><a href="classes/hooks/toolapprovaloutcome.html"><code>ToolApprovalOutcome</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Veredito do gate. FAIL-CLOSED: na duvida, Allowed = false.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IToolApprovalClient.cs:11</code></td></tr><tr><td><a href="classes/hooks/itoolapprovalclient.html"><code>IToolApprovalClient</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Ponte sincrona do hook da CLI para o servico de approval do orquestrador
+ (POST /internal/approvals/tool). Bloqueia ate a decisao humana/policy ou o deadline.
+ Contrato: NUNCA lanca; qualquer erro/timeout/rede vira Deny (fail-closed universal).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IToolApprovalClient.cs:18</code></td></tr><tr><td><a href="classes/hooks/configsnapshot.html"><code>ConfigSnapshot</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Snapshot tipado do .ai/config.json (o que os hooks consomem). Reduzido
+ na RIC-110: workflows (path/trigger/catalog) saiu do arquivo — control-plane vem
+ da API. So resta a checagem de que o arquivo e JSON valido.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IWorkspace.cs:6</code></td></tr><tr><td><a href="classes/hooks/iworkspace.html"><code>IWorkspace</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Abstractions</td><td>Porta do filesystem do workspace (raiz do repo, docs de escopo, config,
+ memoria do harness). Toda falha degrada para null/vazio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Abstractions/IWorkspace.cs:14</code></td></tr><tr><td><a href="classes/hooks/asciimarkdownguardhook.html"><code>AsciiMarkdownGuardHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PostToolUse:Write|Edit|MultiEdit — delega a regra pura AsciiMarkdownRule.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/AsciiMarkdownGuardHook.cs:8</code></td></tr><tr><td><a href="classes/hooks/branchnameguardhook.html"><code>BranchNameGuardHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PreToolUse:Bash — resolve a ISSUE e o AGENTE ativos (portas) e delega a regra
+ pura, que decide tanto o nome quanto o direito de criar a branch.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/BranchNameGuardHook.cs:9</code></td></tr><tr><td><a href="classes/hooks/checkhooksbuildhook.html"><code>CheckHooksBuildHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>SessionStart — avisa quando o  ma-hooks.dll  em execucao e mais ANTIGO que
+ os fontes do projeto de hooks (RIC-180): sinal de que alguem entregou mudanca de
+ hook sem republicar o binario. Sem este aviso o desvio e silencioso e o sintoma
+ aparece longe da causa (o gate de workflow ficou 5 dias anunciando &quot;catalogo
+ vazio&quot; porque o binario publicado era anterior a RIC-110 e ainda lia uma secao
+ do config.json que a propria RIC-110 removeu).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/CheckHooksBuildHook.cs:14</code></td></tr><tr><td><a href="classes/hooks/checkworkspacehook.html"><code>CheckWorkspaceHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>SessionStart — verifica se a sessao enxerga o hub do orquestrador ( CLAUDE.md  +
+  .ai/ ). Se nao, injeta o aviso como contexto da sessao.
+Ate a RIC-272 a verificacao era o nome da pasta: o cwd precisava conter
+  hr-workflow-ai . Um clone com outro nome — este repositorio mora em
+  Workflow-IA  — recebia o aviso &quot;sessao fora do workspace do orquestrador&quot; estando
+ dentro dele, e a sessao comecava com uma instrucao falsa. O que importa nao e o nome, e se
+ os marcadores do hub estao ao alcance, a mesma regra do
+ Shared.IO.RepositoryRootLocator que o resto do sistema ja usa.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/CheckWorkspaceHook.cs:17</code></td></tr><tr><td><a href="classes/hooks/commitnoverifyenforcerhook.html"><code>CommitNoVerifyEnforcerHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PreToolUse:Bash — delega a regra pura CommitNoVerifyRule.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/CommitNoVerifyEnforcerHook.cs:8</code></td></tr><tr><td><a href="classes/hooks/configjsonvalidatorhook.html"><code>ConfigJsonValidatorHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PostToolUse:Edit|Write|MultiEdit — valida .ai/config.json e trio de agente (RIC-53 / H6).
+ - .ai/config.json: JSON parseavel (workflows.path saiu do arquivo na RIC-110 — convencao).
+ - .agent.md: avisa se o trio (instructions/ + guardrails/) do papel nao existir.
+ Nao bloqueia (PostToolUse ja executou) — avisa.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/ConfigJsonValidatorHook.cs:12</code></td></tr><tr><td><a href="classes/hooks/deliverycoveragegatehook.html"><code>DeliveryCoverageGateHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>Stop (Claude Code, Codex), agentStop (GitHub Copilot), AfterAgent (Gemini CLI): impede o
+ agente de encerrar o turno com tarefa do tecnico.md sem implementacao ou sem parecer valido
+ do CodeReviewer. A regra mora em IDeliveryCoverage, a mesma do
+  track_activity end-activity .
+Bloquear o fim do turno faz a CLI abrir outro turno com a instrucao como prompt: o
+ agente continua sozinho. So avalia com execucao ativa e com trabalho iniciado em algum
+ repositorio do tecnico.md, para nao prender conversa de refinamento.
+PR nao verificavel (API ou provedor fora do ar) so avisa aqui: bloquear o turno por
+ falta de rede prenderia o agente sem acao possivel. O end-activity recusa, com override.
+Anti-loop: no maximo MaxBlocks bloqueios para o mesmo conjunto de
+ pendencias (hash). Depois so avisa; o encerramento pelo end-activity continua recusando.
+Entrega completa (PR e comentario no tracker) nao libera em silencio: enquanto a execucao
+ estiver aberta no Portal, o fim do turno e bloqueado com a instrucao de concluir a atividade, com
+ o mesmo anti-loop. O estado vem da API (IOrchestratorApi.GetExecution): execucao
+ concluida por  workflow_api_complete_execution  libera mesmo com o estado local ainda
+ presente. Sem resposta da API vale o estado local, que diz que ha execucao ativa.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/DeliveryCoverageGateHook.cs:29</code></td></tr><tr><td><a href="classes/hooks/executionstatesynchook.html"><code>ExecutionStateSyncHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>SessionStart — sincroniza o estado local da atividade com o portal (RIC-53 / H2): injeta o
+ status real, detecta ZUMBI (portal Completed com estado local vivo) e EXPIRA o estado
+ abandonado. Fallback silencioso se a API estiver offline.
+Ate a RIC-282 o hook tambem rodava no Stop, comparando o step aberto a mao
+ ( track_activity start-step ) com o do portal. O registro manual de steps saiu: step so
+ existe na execucao do MAF, que o grava ela mesma, e nao ha mais step local para divergir.
+ Abandono agora expira, nao so reclama.  Ate 07/09/2026 o hook apenas avisava
+ &quot;sem update ha N horas&quot; e seguia tratando a execucao como ativa. Uma execucao aberta em
+ 30/08, sem um step sequer, continuou bloqueando os guardrails por OITO DIAS enquanto o
+ aviso aparecia em toda sessao — texto que ninguem le duas vezes. Aviso que se repete sem
+ consequencia vira ruido; passado o limite, o estado sai.
+A janela de aviso existe para o caso legitimo: trabalho retomado no dia seguinte.
+ Alem do limite de expiracao, a chance de ser retomada e menor que a de estar esquecida —
+ e o custo de errar e baixo, porque reabrir a atividade custa um comando.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/ExecutionStateSyncHook.cs:26</code></td></tr><tr><td><a href="classes/hooks/filescopeguardhook.html"><code>FileScopeGuardHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PreToolUse:Edit|Write|MultiEdit|Bash — bloqueia edits fora do escopo da ISSUE ativa
+ (memoria file_scope_hard_rule).
+ - Sem execucao ativa: passa (modo livre).
+ - Com execucao: arquivo deve estar citado em data/{slug}/out/{ISSUE}/spec|plan|tasks|progress.
+   Repos irmaos sao resolvidos subindo ate .git; matching nos dois formatos
+   (repo-relativo e prefixado com o nome do repo), exigindo &gt;= 2 segmentos.
+ - Excecoes: data/{slug}/out/{ISSUE}/** e arquivos de memoria do harness.
+O  Bash  entrou na cobertura na RIC-254: enquanto o guard so via
+  Write / Edit , bloquear a escrita nao impedia nada — bastava gravar o mesmo
+ arquivo com  cat &gt; arquivo . Os alvos de escrita da linha saem do
+ ShellWriteTargets; leitura passa livre.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/FileScopeGuardHook.cs:23</code></td></tr><tr><td><a href="classes/hooks/gatedecisionreminderhook.html"><code>GateDecisionReminderHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>Stop — lembra gate AwaitingApproval pendente no portal (RIC-53 / H4).
+ Dedupe (HOOKS-3): 1x por gate (por step corrente).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/GateDecisionReminderHook.cs:10</code></td></tr><tr><td><a href="classes/hooks/issueclosurevalidatorhook.html"><code>IssueClosureValidatorHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>Stop — checklist de 5 criterios obrigatorios antes de fechar a ISSUE.
+ Dispara com execucao ativa proxima do fechamento (currentStepOrder &gt;= 5 OU
+ readyToClose=true). Criterios: cadastrada no portal; &gt;=1 subprojeto;
+ relatorio executivo (Jira preferido, fallback local); licoes aprendidas;
+ memoria da ISSUE. SOFT (avisa, nao bloqueia). HOOKS-3: nao repete o
+ checklist se nada mudou desde o ultimo Stop (hash).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/IssueClosureValidatorHook.cs:17</code></td></tr><tr><td><a href="classes/hooks/mcpgatewayonlyhook.html"><code>McpGatewayOnlyHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PreToolUse em toda ferramenta - delega a regra pura McpGatewayOnlyRule.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/McpGatewayOnlyHook.cs:9</code></td></tr><tr><td><a href="classes/hooks/memoryupdatereminderhook.html"><code>MemoryUpdateReminderHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>Stop — lembra de persistir memoria/licoes da ISSUE via skill &#39;update-project-memory&#39;.
+ SOFT (nao bloqueia). HOOKS-3: no maximo 1x por step.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/MemoryUpdateReminderHook.cs:10</code></td></tr><tr><td><a href="classes/hooks/modelcallbudgethook.html"><code>ModelCallBudgetHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>BeforeModel (Gemini) conta e barra chamadas de modelo acima do teto; UserPromptSubmit zera a
+ contagem (RIC-271, item 2.3). A regra fica em ModelCallBudgetRule.
+Nos harnesses sem  BeforeModel  o hook so recebe o  UserPromptSubmit  e zera
+ um contador que ninguem incrementa: inofensivo, e evita um plano de eventos por harness.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/ModelCallBudgetHook.cs:17</code></td></tr><tr><td><a href="classes/hooks/mongoreviewguardhook.html"><code>MongoReviewGuardHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>Tipo MongoReviewGuardHook do projeto Hooks, declarado em src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/MongoReviewGuardHook.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/MongoReviewGuardHook.cs:10</code></td></tr><tr><td><a href="classes/hooks/noinlinecommentshook.html"><code>NoInlineCommentsHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PreToolUse:Write|Edit|MultiEdit — bloqueia comentario inline em codigo
+ C#. Delega a regra pura NoInlineCommentRule.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/NoInlineCommentsHook.cs:9</code></td></tr><tr><td><a href="classes/hooks/noinlineissueidhook.html"><code>NoInlineIssueIdHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PostToolUse:Write|Edit — delega a regra pura InlineIssueIdRule.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/NoInlineIssueIdHook.cs:8</code></td></tr><tr><td><a href="classes/hooks/prettierpollutiondetectorhook.html"><code>PrettierPollutionDetectorHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PostToolUse:Bash — apos `git merge origin/dev`, avisa sobre arquivos fora do
+ escopo (memoria merge_prettier_pollution: pretty-quick reformata fora do escopo).
+ HOOKS-1: o merge acontece no REPO IRMAO — usa o cwd do payload como repo do
+ diff, e so diffa se origin/dev existir naquele repo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/PrettierPollutionDetectorHook.cs:15</code></td></tr><tr><td><a href="classes/hooks/pushguardhook.html"><code>PushGuardHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PreToolUse:Bash — delega a regra pura PushRule (RIC-53 / H3).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/PushGuardHook.cs:8</code></td></tr><tr><td><a href="classes/hooks/secretscanhook.html"><code>SecretScanHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PostToolUse:Write|Edit|MultiEdit — delega a regra pura SecretScanRule.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/SecretScanHook.cs:8</code></td></tr><tr><td><a href="classes/hooks/sessioncontexthook.html"><code>SessionContextHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>SessionStart — injeta o contexto do usuario vindo do banco (RIC-236): equipes,
+ projetos acessiveis, qual esta ativo, subprojetos com o caminho local de cada um e
+ os workflows que ele pode escolher.
+Existe porque o bootstrap era estatico: a lista de produtos vivia hardcoded no
+  AGENTS.md  secao 0 e crescia por edicao manual a cada produto novo, enquanto o
+ catalogo de workflows chegava numa chamada separada e sem recorte por projeto. Com o
+ contexto injetado, o  AGENTS.md  passa a perguntar a partir de dado, e produto
+ novo aparece na sessao sem tocar em arquivo nenhum.
+Desde a RIC-280 o bloco tambem diz se o  AGENTS.md  em disco e a versao que o
+ banco tem para o projeto ativo. O hook so COMPARA (hash canonico local x hash do banco) e
+ avisa; quem escreve o arquivo e a Sincronizacao do Ambiente, por acao da pessoa. Um hook
+ que escrevesse em disco seria exatamente a sincronizacao automatica que a RIC-264 e a
+ RIC-280 proibiram.
+Falha NAO vira silencio nem lista vazia (disciplina da RIC-180): sem sessao ou
+ com a API fora, o bloco injetado diz o MOTIVO e manda perguntar. O contrario seria
+ pior que nao injetar nada — o agente ofereceria &quot;voce nao tem projeto nenhum&quot; como se
+ fosse a verdade do banco.
+Tambem faz a primeira pergunta da sessao: &quot;Deseja utilizar o harness?&quot;. A pergunta vem
+ com o id da sessao ja nos dois comandos ( harness on  e  harness off ), porque so o
+ hook recebe esse id da CLI; o modelo nao tem outro jeito de saber qual e. Sessao disparada pelo
+ Portal ou pelo Worker nao pergunta: ela ja e harness ligado. Enquanto a pergunta esta aberta o
+ hook so pergunta, sem chamar a API: o contexto do banco chega com o  harness on , que roda
+ este hook de novo ja no modo ligado. Com o harness desligado o hook nao
+ chama a API e injeta so o aviso de sessao sem orquestrador, em todo SessionStart: sem bloco
+ nenhum, uma sessao retomada ou compactada leria no AGENTS.md que falta o token e pararia.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/SessionContextHook.cs:39</code></td></tr><tr><td><a href="classes/hooks/skillmirrorguardhook.html"><code>SkillMirrorGuardHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>PreToolUse:Write|Edit|MultiEdit — delega a regra pura SkillMirrorRule.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/SkillMirrorGuardHook.cs:8</code></td></tr><tr><td><a href="classes/hooks/stackdocmirrorhook.html"><code>StackDocMirrorHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>SessionStart — acusa documento de stack que ESPELHA a estrutura do codigo (RIC-235).
+Documentacao que copia a arvore de assemblies apodrece sozinha, e sem aviso. O
+ subprojeto Library tinha 16 arquivos batizados com o nome de cada projeto
+ ( HR.PeopleBudget.Library.Domain.md  e afins). Quando conferimos, a solucao ja tinha 17
+ projetos e um deles nunca fora documentado; outro trazia o nome errado no plural. Nao houve
+ desleixo — e o destino de todo documento que duplica o que o compilador ja sabe.
+O custo nao e so o desvio. Aqueles 16 arquivos somavam 51 KB com SETE linhas de conteudo
+ proprio cada; o resto era preenchimento de template. Eles disputavam com as regras de negocio
+ as poucas vagas que a busca de conhecimento injeta por prompt — ruido empurrando sinal para
+ fora.
+O hook nao le o repositorio de destino: basta o NOME. Documento cujo titulo tem forma de
+ assembly ( Algo.Outra.Coisa , segmentos em PascalCase) esta descrevendo estrutura, e
+ estrutura o agente le no codigo — sempre atualizada, nunca defasada.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/StackDocMirrorHook.cs:25</code></td></tr><tr><td><a href="classes/hooks/toolapprovalgatehook.html"><code>ToolApprovalGateHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>Bridge PreToolUse -&gt; gate de approval do orquestrador (RIC-88 T12). Consulta o
+ IToolApprovalClient (que bloqueia ate a decisao humana/policy) e traduz para a
+ decisao do hook: Allow libera, Block (exit 2 + motivo no stderr) nega. FAIL-CLOSED em duas
+ camadas: o client ja devolve Deny em qualquer falha, e o Execute captura tudo para NUNCA lancar
+ (o HookRunner converteria excecao em Allow — fail-open — o que aqui e inaceitavel).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/ToolApprovalGateHook.cs:13</code></td></tr><tr><td><a href="classes/hooks/usagetrackerhook.html"><code>UsageTrackerHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>Stop, SubagentStop e SessionEnd — reporta ao Portal os tokens, as voltas e as ferramentas da
+ sessao do harness, para a execucao conduzida pela CLI aparecer com consumo e etapas como uma
+ execucao do MAF. Vale para as quatro CLIs, cada uma pelo arquivo que ela mesma grava
+ (CliTranscriptReader): transcript do Claude Code, rollout do Codex, chat do Gemini
+ e events.jsonl do Copilot.
+Cada evento manda o ACUMULADO, lido do arquivo inteiro, e o servidor grava com semantica
+ de set: reenviar e idempotente, e um envio perdido e corrigido pelo seguinte.
+  Stop e SessionEnd: a sessao principal (agente ativo do estado, ou  Harness ), com
+ as linhas de subagente excluidas.
+  SubagentStop: uma etapa por subagente, com o transcript proprio dele e o
+  agent_type  como agente, sem misturar com a principal.
+  PreToolUse de shell: nao envia nada, so guarda de onde ler a sessao
+ (IUsageSessionRegistry.RememberSource). E por ai que o  end-activity , que
+ roda como comando de shell e nao como hook, acha o arquivo para mandar o ultimo turno antes
+ de concluir a execucao.
+Sem arquivo da sessao, ou com o arquivo ainda sem consumo, a etapa vai como &quot;nao medido&quot;
+ (tokens desconhecidos, nunca zero): nada e estimado. Custo fica sempre nao reportado, porque
+ nenhuma das quatro CLIs grava dolar.
+Nunca bloqueia: falha de envio vira aviso na telemetria e a sessao segue.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/UsageTrackerHook.cs:41</code></td></tr><tr><td><a href="classes/hooks/verifywithgitdiffhook.html"><code>VerifyWithGitDiffHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>SubagentStop — injeta `git diff --stat` no contexto antes do gate.
+ Memoria subagent_report_verify_with_git_diff: relatorio do subagente e
+ intencao, nao verdade — o diff real obriga validacao.
+ HOOKS-3: usa o cwd do subagente (repo onde ele trabalhou).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/VerifyWithGitDiffHook.cs:12</code></td></tr><tr><td><a href="classes/hooks/workflowtriggergatehook.html"><code>WorkflowTriggerGateHook</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Hooks</td><td>Gate do AGENTS.md §5.0 por software (RIC-53 / H1), em DOIS eventos e duas naturezas.
+ UserPromptSubmit  — dispara quando o prompt indica inicio de atividade
+ (chave de ISSUE, ex.: DRHOPERACAO-558, ou verbo de inicio proximo de um objeto de
+ trabalho) e nao ha execucao ativa. Injeta contexto mandando perguntar a ISSUE e assumi-la
+ pela sessao do harness (workflow Harness, sem escolha de workflow) ANTES de qualquer acao.
+ PreToolUse  — BLOQUEIA a primeira acao que muda alguma coisa (escrever
+ arquivo, mexer no git) enquanto nao houver execucao registrada. Existe porque
+  UserPromptSubmit  so existe no Claude: nas outras tres CLIs o gate nao dispararia
+ nunca, e um gate que nao dispara nao protege nada. Alem disso, contexto injetado e
+ sugestao — o agente pode seguir sem ela;  exit 2  ele nao tem como ignorar.
+Nao consulta a API: a sessao do harness nao escolhe workflow, entao o catalogo que o gate
+ listava deixou de ser pergunta. O MAF com workflow do catalogo fica no Portal.
+O bloqueio de  PreToolUse  NAO se aplica quando o projeto ativo e o proprio
+ orquestrador (RIC-254): e o modo  Workflow , que o AGENTS.md secao 5.0 manda rodar
+ sem gate. O gate de  UserPromptSubmit  segue disparando — la o custo de um contexto
+ a mais e zero, e o texto ja instrui a ignora-lo nesse modo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Hooks/WorkflowTriggerGateHook.cs:30</code></td></tr><tr><td><a href="classes/hooks/clisessionlocator.html"><code>CliSessionLocator</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Acha o arquivo em que a CLI grava a sessao, quando o payload do hook nao traz o caminho.
+Claude Code manda  transcript_path  em todo evento. Codex e Gemini tambem mandam nas
+ versoes com hooks, mas o Copilot nao manda caminho nenhum, so o  sessionId . Nesses casos o
+ arquivo e procurado onde a propria CLI grava, pelo id da sessao:
+  Copilot:  $COPILOT_HOME|~/.copilot/session-state/&lt;id&gt;/events.jsonl  (ou
+  &lt;id&gt;.jsonl  nas versoes antigas).
+  Codex:  $CODEX_HOME|~/.codex/sessions/**/rollout-*-&lt;id&gt;.jsonl .
+  Gemini:  ~/.gemini/tmp/*/chats/session-*-&lt;8 primeiros do id&gt;.json[l] , conferindo
+ o id dentro do arquivo.
+Nunca lanca: sem arquivo, devolve nulo e a etapa vai como &quot;nao medido&quot;.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/CliSessionLocator.cs:20</code></td></tr><tr><td><a href="classes/hooks/clitranscriptreader.html"><code>CliTranscriptReader</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Le o consumo de uma sessao de QUALQUER uma das quatro CLIs do harness a partir do arquivo que a
+ propria CLI grava em disco, reconhecendo o formato pelo conteudo:
+  Claude Code: transcript JSONL (TranscriptUsageReader).
+  Codex: rollout JSONL em  ~/.codex/sessions  (CodexRolloutUsageReader).
+  Gemini CLI: gravacao do chat em  ~/.gemini/tmp/&lt;projeto&gt;/chats  (GeminiChatUsageReader).
+  Copilot CLI:  ~/.copilot/session-state/&lt;sessao&gt;/events.jsonl  (CopilotEventsUsageReader).
+Ate aqui so o Claude Code era lido; as outras tres iam ao Portal com zero tokens, que a
+ tela mostrava como se a sessao nao tivesse gasto nada.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/CliUsageReaders.cs:19</code></td></tr><tr><td><a href="classes/hooks/eclitranscriptformat.html"><code>ECliTranscriptFormat</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Formato do arquivo de sessao de cada CLI.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/CliUsageReaders.cs:158</code></td></tr><tr><td><a href="classes/hooks/codexrolloutusagereader.html"><code>CodexRolloutUsageReader</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Consumo do rollout do Codex ( ~/.codex/sessions/AAAA/MM/DD/rollout-...-&lt;sessao&gt;.jsonl ).
+O Codex grava um evento  event_msg  do tipo  token_count  a cada resposta do
+ modelo, com  info.total_token_usage  ja ACUMULADO da sessao. Vale o ultimo: somar os
+ eventos contaria a sessao varias vezes. No padrao OpenAI a entrada inclui os tokens de cache;
+ aqui ela e separada para a soma dos quatro contadores bater com  total_tokens .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/CliUsageReaders.cs:181</code></td></tr><tr><td><a href="classes/hooks/geminichatusagereader.html"><code>GeminiChatUsageReader</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Consumo da gravacao do chat do Gemini CLI ( ~/.gemini/tmp/&lt;projeto&gt;/chats/session-*.jsonl ,
+ ou  .json  nas versoes antigas).
+Cada mensagem do modelo ( type=gemini ) traz  tokens  com  input  (inclui o
+ cache),  output ,  cached ,  thoughts ,  tool  e  total . No JSONL a
+ mesma mensagem pode reaparecer atualizada (linhas  $set ), por isso vale a ultima versao
+ de cada  id . Raciocinio conta como saida, que e como o provedor cobra.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/CliUsageReaders.cs:244</code></td></tr><tr><td><a href="classes/hooks/copiloteventsusagereader.html"><code>CopilotEventsUsageReader</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Consumo do  events.jsonl  do Copilot CLI ( ~/.copilot/session-state/&lt;sessao&gt;/ ).
+Tres fontes, todas reais, de versoes diferentes da CLI:
+   session.usage_checkpoint :  accountingSnapshot.modelMetrics  ACUMULADO da sessao,
+ gravado a cada chamada nas versoes 1.0.10x.
+   session.usage_record : uma linha por chamada ao modelo, somada sem repetir o
+  usageId .
+   session.shutdown :  modelMetrics  do trecho da sessao, gravado so no
+ encerramento (versoes antigas, e a unica fonte delas).
+Cada uma e um piso do consumo real (o checkpoint pode estar uma chamada atras; os
+ registros nao existem nas versoes antigas; o encerramento so cobre trechos fechados), entao
+ vale a MAIOR. Nos tres,  inputTokens  ja inclui o cache lido e gravado; aqui ele e
+ separado. Custo em dolar o Copilot nao informa (cobra por premium request).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/CliUsageReaders.cs:341</code></td></tr><tr><td><a href="classes/hooks/tally.html"><code>Tally</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Acumulador de uma das fontes.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/CliUsageReaders.cs:421</code></td></tr><tr><td><a href="classes/hooks/deliverycoverage.html"><code>DeliveryCoverage</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Gate de cobertura da entrega (servico unico do hook  delivery_coverage_gate  e do
+  track_activity end-activity ).
+Nasceu da DRHOPERACAO-941: o tecnico.md tinha T01..T04 em hr-peoplebudget-ui e
+ hr-peoplebudget-management, o agente fez so o front, concluiu por conta propria que o backend
+ nao precisava e encerrou. Nenhum guard cruzava as tarefas com o diff.
+  Le  data/{slug}/out/{ISSUE}/tecnico.md  (TechnicalPlan) e o
+  nao-aplicavel.md  da mesma pasta (NotApplicableRegistry).
+  Localiza cada repositorio citado por  .ai/{slug}/config.json  -&gt;  projects.path
+ e le o diff contra a base da branch, mais staged e untracked
+ (IGitClient.ChangesAgainstBase).
+  Pendencia de cobertura vira instrucao: quem implementa (papel inferido por
+ DeliveryRoleRule) e se delega a subagente da CLI ou implementa na propria sessao.
+  Quando o diff de um repositorio Backend altera acesso ao MongoDB (MongoAccessRule),
+ exige a revisao do MongoDbSpecialist e, para cada consulta alterada, capturas antes e depois
+ comparaveis, consultadas pela API (IMongoBaselineGateway).  no-impact  libera.
+  Cobertura completa exige o parecer do CodeReviewer em  code-review.md , gravado
+ DEPOIS da ultima alteracao do diff (mtime).
+  Com codigo e parecer ok, cada repositorio alterado precisa estar commitado, com push e
+ com PR ativo ou concluido da branch da ISSUE para a MESMA base de onde ela saiu
+ (DeliveryRule). A base vem do  branch-base.md  da ISSUE
+ (BranchBaseRegistry), com fallback no merge-base mais proximo; o PR e consultado
+ pela API (IPullRequestGateway), nunca com PAT local.
+  Com os PRs verificados, a ISSUE precisa de um comentario no tracker, feito depois da
+ abertura do PR, que cite cada PR e traga um resumo minimo (TrackerCommentRule). O
+ tracker e lido pela API (IJiraGateway), com a credencial do usuario no banco.
+ Tudo cumprido vira EDeliveryCoverageStatus.DeliveryComplete: falta so concluir a
+ atividade no Portal.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/DeliveryCoverage.cs:43</code></td></tr><tr><td><a href="classes/hooks/usageflushresult.html"><code>UsageFlushResult</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Resultado do envio do acumulado antes de encerrar a execucao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/HarnessUsageFlusher.cs:11</code></td></tr><tr><td><a href="classes/hooks/iusageflusher.html"><code>IUsageFlusher</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Envia o consumo acumulado das sessoes da execucao. Nunca lanca.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/HarnessUsageFlusher.cs:14</code></td></tr><tr><td><a href="classes/hooks/harnessusageflusher.html"><code>HarnessUsageFlusher</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Envia o ultimo acumulado de cada sessao do harness ANTES do  end-activity  concluir a
+ execucao.
+Sem isso o ultimo turno se perdia: o Stop desse turno chega depois do encerramento, e a
+ API recusa etapa de execucao terminada (com razao: um Stop atrasado nao pode reabrir etapa de
+ atividade encerrada). O SessionEnd tambem nao ajudava, porque o estado da execucao ativa ja
+ tinha sido apagado. Aqui o  end-activity  le o mesmo arquivo que o hook leria, achado pelo
+ que o  usage_tracker  guardou no PreToolUse do proprio comando, e grava o acumulado com a
+ execucao ainda aberta.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/HarnessUsageFlusher.cs:36</code></td></tr><tr><td><a href="classes/hooks/harnessusagereports.html"><code>HarnessUsageReports</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Monta o acumulado de uma sessao do harness a partir do arquivo da CLI, para o hook
+  usage_tracker  e para o  end-activity  mandarem a MESMA etapa, com o mesmo criterio.
+Tres saidas possiveis, nunca uma estimativa:
+  Consumo medido: tokens, quebra, voltas, ferramentas e a fonte lida.
+  &quot;Nao medido&quot;: nao ha arquivo da sessao, ou ele ainda nao traz consumo. Tokens desconhecidos,
+ gravados com o marcador, e nao como zero.
+  Nulo: o arquivo foi informado mas nao pode ser lido. Nada e enviado, para nao apagar com
+ zero o acumulado bom ja gravado.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/HarnessUsageReports.cs:20</code></td></tr><tr><td><a href="classes/hooks/scopedocs.html"><code>ScopeDocs</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Le os docs do workflow em data/{slug}/out/{issue}/ (fallback data/out/{issue}/) e junta os paths citados
+ (servico compartilhado por file_scope_guard e prettier_pollution_detector).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/ScopeDocs.cs:10</code></td></tr><tr><td><a href="classes/hooks/transcriptusage.html"><code>TranscriptUsage</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Consumo de uma sessao (ou de um subagente) lido do transcript JSONL da CLI.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/TranscriptUsageReader.cs:24</code></td></tr><tr><td><a href="classes/hooks/transcriptusagereader.html"><code>TranscriptUsageReader</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Services</td><td>Le o consumo de tokens e as ferramentas usadas a partir do transcript JSONL do Claude Code.
+So as linhas  type=assistant  contam consumo. O Claude grava UMA linha por bloco de
+ conteudo da mesma resposta, todas com o mesmo  usage : somar linha a linha multiplicaria
+ o gasto pelo numero de blocos. Por isso o uso e agrupado por  message.id  (ou
+  requestId ), guardando o maior valor de cada contador, e so entao somado.
+Funcao pura sobre as linhas; a leitura do arquivo e tolerante a falha e a escrita
+ concorrente da CLI. Linha malformada (a ultima, ainda sendo escrita) e ignorada.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Services/TranscriptUsageReader.cs:83</code></td></tr><tr><td><a href="classes/hooks/arglist.html"><code>ArgList</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Parser minimo de argumentos estilo  argparse  para as tools:
+  --flag valor ,  --switch  (booleana sem valor) e posicionais
+ (ex.: o subcomando  start-step  de  track_activity ). Tolerante:
+ nunca lanca — valor ausente vira null e o proprio tool decide se e erro de uso.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/ArgList.cs:9</code></td></tr><tr><td><a href="classes/hooks/auditactivitiestool.html"><code>AuditActivitiesTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Auditor de activities (porta de  audit_activities.py ): para cada activity
+ aplica as regras A-E de AuditRules — cadastro, subprojetos,
+ execucao linkada, linha do tempo e coincidencia (denormalizacao). Coleta os
+ dados via IApiClient (Bearer): GET  /api/activities  paginado,
+ GET  /api/executions/{id}  por activity e, so com  --fix-denorm ,
+ PUT  /api/activities/{id}/resync-from-execution . Imprime relatorio,
+ opcionalmente grava CSV. Args:  --report  (default se nada),  --csv [path] ,
+  --fix-denorm . Exit: 0 ok, 1 sem activities (API offline), 2 sem token/config.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/AuditActivitiesTool.cs:18</code></td></tr><tr><td><a href="classes/hooks/authstatustool.html"><code>AuthStatusTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Diagnostico da sessao do usuario (RIC-136). Substitui o antigo  auth_login , que
+ autenticava com usuario e senha de variavel de ambiente e caia num admin padrao.
+ Hoje quem autentica e o Portal; esta tool so RESPONDE &quot;quem sou eu, de onde veio essa
+ resposta e ate quando vale&quot; — as tres perguntas que se faz quando o tracking falha.
+ O nome  auth_login  continua registrado como alias porque skills e guias antigos
+ o invocam; a saida explica que o login mudou de lugar.
+ Exit: 0 ha sessao valida, 1 nao ha.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/AuthStatusTool.cs:18</code></td></tr><tr><td><a href="classes/hooks/backfillactivitiestool.html"><code>BackfillActivitiesTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Concilia o Portal com o Jira: cadastra a atividade que falta, com data de inicio e de fim
+ historicas, e conclui a execucao que segue aberta no Portal quando a issue ja esta fechada no Jira.
+ Os endpoints de criacao e de execucao ja aceitam as datas ( startedAt  ao abrir a execucao,
+  endedAt  ao concluir); o que faltava era quem as calculasse. Sem  --apply  so lista o que
+ faria (dry-run).
+Datas, na ordem: inicio = primeiro comentario do  --author  (ou o primeiro de todos)
+ e fim = comentario de expedicao (ou o ultimo comentario); sem comentarios, o periodo da sprint
+ (&quot;Sprint 25: 02/03 a 06/03/2026&quot;). Sem nenhum dos dois a issue fica de fora, nunca com a data de
+ hoje.
+Workflow: artefatos de SDD na pasta ( 00-  a  06-*.md  ou  *-sdd.md ) indicam
+ &quot;SDD - Fullstack&quot;; qualquer outra coisa e Harness, o workflow de quem conduz pela sessao.
+Uso:  backfill_activities --issues arquivo.txt --project-id GUID [--out dir] [--author Nome]
+ [--apply] , uma ISSUE por linha. Exit: 0 ok, 1 alguma issue falhou, 2 uso/token.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/BackfillActivitiesTool.cs:27</code></td></tr><tr><td><a href="classes/hooks/backfillplan.html"><code>BackfillPlan</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Estrutura tipada BackfillPlan, utilizada para transportar os campos declarados entre os consumidores desta fonte. Propriedades e parametros posicionais compoem seu contrato; nao e um processo executado isoladamente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/BackfillActivitiesTool.cs:292</code></td></tr><tr><td><a href="classes/hooks/decidegatetool.html"><code>DecideGateTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Decide um gate de aprovacao (porta do  decide_gate.py ). POST
+  /api/executions/{id}/gates/{gateId}/decide . Exit: 0 decidido,
+ 1 falha HTTP/API, 2 uso/config/token.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/DecideGateTool.cs:12</code></td></tr><tr><td><a href="classes/hooks/ensuretrackingapitool.html"><code>EnsureTrackingApiTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Garante que a API de tracking responde antes do workflow (porta do
+  ensure_tracking_api.py ). Em  local , sobe a API ( dotnet run )
+ se o health falhar, matando processo zumbi na porta antes. Emite
+  TRACKING_BASE_URL/ENV/STATUS . Exit: 0 respondendo, 1 nao respondeu,
+ 2 config.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/EnsureTrackingApiTool.cs:13</code></td></tr><tr><td><a href="classes/hooks/getexecutiontool.html"><code>GetExecutionTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Consulta uma execucao por ID (porta do  get_execution.py ). GET
+  /api/executions/{id} ;  --summary  imprime resumo humano em vez do
+ JSON. Exit: 0 encontrada, 1 nao encontrada/HTTP, 2 uso/config/token.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/GetExecutionTool.cs:13</code></td></tr><tr><td><a href="classes/hooks/handoffqualitytool.html"><code>HandoffQualityTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Valida um handoff entre agentes (porta do  handoff_quality.py ). Exit:
+ 0 valido (pode ter WARN), 1 blocos faltando/vazios, 2 arquivo nao encontrado.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/HandoffQualityTool.cs:10</code></td></tr><tr><td><a href="classes/hooks/itool.html"><code>ITool</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Caso de uso de uma tool imperativa (substitui os scripts de .ai/_shared/tools/*.py).
+ Diferente de  IHook : a tool NAO le stdin JSON — recebe os argumentos de
+ linha de comando (tudo apos o nome do subcomando) e escreve seu relatorio no
+ Console, devolvendo o exit code. O Name e o subcomando do exe
+ (ma-hooks &lt;name&gt;) e casa com o nome-base do .py original.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/ITool.cs:10</code></td></tr><tr><td><a href="classes/hooks/lessonslearnedqualitytool.html"><code>LessonsLearnedQualityTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Valida a qualidade do documento de Licoes Aprendidas do PO Final (porta do
+  lessons_learned_quality.py ). Exit: 0 valido (pode ter WARN),
+ 1 documento incompleto/reprovado, 2 arquivo nao encontrado ou uso invalido.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/LessonsLearnedQualityTool.cs:11</code></td></tr><tr><td><a href="classes/hooks/listexecutionstool.html"><code>ListExecutionsTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Lista execucoes com filtros/paginacao (porta do  list_executions.py ).
+ GET  /api/executions?... ;  --table  imprime tabela compacta.
+ Exit: 0 ok (mesmo vazio), 1 falha HTTP, 2 uso/config/token.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/ListExecutionsTool.cs:12</code></td></tr><tr><td><a href="classes/hooks/meetingconsensustool.html"><code>MeetingConsensusTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Valida o consenso da Mesa Redonda do workflow-sdd-simple (porta do
+  meeting_consensus.py ). Exit: 0 consenso unanime dentro do tempo,
+ 1 voto ausente / NAO APROVO / time-budget estourado, 2 ata nao encontrada.
+O time-budget e medido em tempo EFETIVO (RIC-254): as duracoes vem dos stepRuns do
+ espelho de tracking, resolvido por  --tracking , por  --issue  ou pelo
+  tracking.json  irmao da ata. Sem nenhuma dessas fontes o budget nao e avaliado.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/MeetingConsensusTool.cs:16</code></td></tr><tr><td><a href="classes/hooks/referencebaseexportrequest.html"><code>ReferenceBaseExportRequest</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Pedido de extracao: modelo, tipo, pacote (so no tipo Pacote) e periodo opcional.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/ReferenceBaseExporter.cs:7</code></td></tr><tr><td><a href="classes/hooks/referencebaseslicereport.html"><code>ReferenceBaseSliceReport</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Uma fatia de centros de custo processada, com o total esperado e o obtido.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/ReferenceBaseExporter.cs:15</code></td></tr><tr><td><a href="classes/hooks/referencebaseexportresult.html"><code>ReferenceBaseExportResult</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Resultado da extracao: linhas do CSV (cabecalho incluso) e numeros de conferencia.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/ReferenceBaseExporter.cs:18</code></td></tr><tr><td><a href="classes/hooks/referencebaseexporter.html"><code>ReferenceBaseExporter</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Reproduz, em processo unico e em ordem deterministica, o fluxo da exportacao da Base de
+ Referencia do worker-product: fatias de 50 centros de custo (a primeira com o filtro cru, as
+ seguintes com o filtro restrito pela permissao, como no worker), contagem por fatia e paginas
+ de 100 linhas. Diferente do worker, so termina depois da ultima fatia, e as partes saem na
+ ordem fatia 1..N, pagina 1..M.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/ReferenceBaseExporter.cs:42</code></td></tr><tr><td><a href="classes/hooks/referencebaseexporttool.html"><code>ReferenceBaseExportTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Extracao da Base de Referencia direto do banco do produto, com a mesma consulta e o mesmo
+ layout de CSV do worker-product, para quando a exportacao pela tela sai incompleta.
+ Registrada tres vezes, uma por exportacao: massa salarial, pacote &quot;Gente&quot; e pacote &quot;Beneficios&quot;.
+Args:  --template-export &lt;id&gt;  (ExportQueue cujo ciclo, permissao e filtro serao
+ reaproveitados; Guid ou base64 do binario legado),  --out &lt;pasta&gt; , opcionais
+  --start yyyy-MM  e  --end yyyy-MM  (sobrepoem o periodo do modelo) e
+  --mongo-env PROD  (prefixo das variaveis  MONGO_{AMBIENTE}_* ).
+So le o banco. Exit: 0 ok e conferido; 1 falha ou total divergente; 2 erro de uso.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/ReferenceBaseExportTool.cs:18</code></td></tr><tr><td><a href="classes/hooks/sddcompletenesstool.html"><code>SddCompletenessTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Valida os 4 docs SDD (porta do  sdd_completeness.py ). Exit: 0 completo
+ (pode ter WARN), 1 algum doc reprovou, 2 output-dir inexistente/uso.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/SddCompletenessTool.cs:10</code></td></tr><tr><td><a href="classes/hooks/stepcompletiontool.html"><code>StepCompletionTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Valida que um agente cumpriu seu Step antes do handoff (porta do
+  step_completion.py ). Os outputs esperados vem do catalogo de agentes da API
+ (Agent.outputs[] filtrados pela variante do workflow), fonte UNICA desde a RIC-101 — o
+  agent_outputs  saiu do config.json. Exit: 0 sucesso (pode ter WARN), 1 algum artefato
+ reprovou ou outputs indisponiveis, 2 uso invalido ou output-dir inexistente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/StepCompletionTool.cs:14</code></td></tr><tr><td><a href="classes/hooks/trackactivitytool.html"><code>TrackActivityTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Ferramenta da ponte local que registra operacoes da atividade e apresenta o retorno a sessao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/TrackActivityTool.cs:45</code></td></tr><tr><td><a href="classes/hooks/trackingsupport.html"><code>TrackingSupport</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Apoio comum as tools de tracking: preflight de autenticacao (paridade com o
+ &quot;token ausente -&gt; exit 2&quot; dos .py, mas ciente do retry 401 do
+ IApiClient) e helpers de leitura/impressao de JSON.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/TrackingSupport.cs:13</code></td></tr><tr><td><a href="classes/hooks/validatebranchestool.html"><code>ValidateBranchesTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Valida que as branches criadas pela skill  git-branch-setup  estao no
+ padrao acordado (porta do  validate_branches.py ): nome exato
+  {ISSUE} , criada a partir de  origin/&lt;base&gt; , working tree limpa e
+ branch em checkout. A base vem de  --base : a branch de desenvolvimento do projeto para
+ Story e demais tipos (padrao  dev ) ou  master  para ISSUE de manutencao. Le as chaves de projeto em  .ai/config.json  -&gt;
+  projects.path , roda git via IProcessRunner e delega a
+ interpretacao a BranchValidationRule. Exit: 0 tudo passa (pode
+ ter WARN por divergencia/working tree suja), 1 alguma branch reprovada, 2
+ erro de uso (pattern com placeholder, lista de projetos vazia, args ausentes).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/ValidateBranchesTool.cs:18</code></td></tr><tr><td><a href="classes/hooks/validatorsupport.html"><code>ValidatorSupport</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Apoio comum aos validadores: resolucao de caminho e leitura tolerante.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/ValidatorSupport.cs:6</code></td></tr><tr><td><a href="classes/hooks/workflowgatestool.html"><code>WorkflowGatesTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools</td><td>Tangibiliza para o orquestrador/agentes o gate HITL configurado POR STEP no
+ workflow da base (WorkflowStep.requiresApproval, editavel no builder do
+ portal). Leitura FRESCA a cada invocacao — o usuario pode ligar/desligar o
+ flag com a execucao em andamento. Exit: 0 sucesso, 1 API indisponivel ou
+ workflow inexistente (o gate do template condition trata como fail-safe =
+ gate LIGADO), 2 uso invalido.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/WorkflowGatesTool.cs:14</code></td></tr><tr><td><a href="classes/hooks/activeexecutionsnapshot.html"><code>ActiveExecutionSnapshot</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Dados minimos da execucao ativa gravados no estado local.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IActiveExecutionWriter.cs:10</code></td></tr><tr><td><a href="classes/hooks/iactiveexecutionwriter.html"><code>IActiveExecutionWriter</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Escrita do estado da execucao ativa em  ~/.peoplebudget/active-execution.json  —
+ o arquivo que TODOS os guardrails de workflow consultam.
+Existe porque o contrato estava partido (RIC-237): o  track_activity  gravava
+ apenas o espelho em  data/{slug}/out/{ISSUE}/tracking.json , enquanto os hooks liam
+ este outro arquivo — que nenhum codigo escrevia. Com  HasActiveExecution  sempre
+ falso, seis hooks decidiam &quot;nao faco nada&quot; a cada disparo, em silencio, e uma atividade
+ corretamente registrada na API seguia invisivel para os guardrails.
+A leitura vive na mesma implementacao: um caminho de arquivo, um parser, uma nocao
+ de merge. Separar as duas metades foi justamente o que produziu a divergencia.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IActiveExecutionWriter.cs:29</code></td></tr><tr><td><a href="classes/hooks/apiresponse.html"><code>ApiResponse</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Resposta crua de uma chamada HTTP a API do orquestrador.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IApiClient.cs:6</code></td></tr><tr><td><a href="classes/hooks/iapiclient.html"><code>IApiClient</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Cliente HTTP unico das tools de tracking (substitui os  api_call
+ duplicados nos .py). Resolve base URL e Bearer do nucleo comum; em 401
+ re-autentica com credenciais de ambiente e repete uma vez (DT-09) — retry que
+ os .py nao tinham. Nunca lanca: falha de rede vira ApiResponse
+ com  Status = 0  e  Error  preenchido.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IApiClient.cs:32</code></td></tr><tr><td><a href="classes/hooks/iclock.html"><code>IClock</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Relogio e espera injetaveis — permitem testar o polling de gate e os
+ calculos de duracao/timeout sem depender do relogio real.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IClock.cs:7</code></td></tr><tr><td><a href="classes/hooks/ilocalmirror.html"><code>ILocalMirror</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Espelho local da execucao em  ~/.peoplebudget/tracking/{ISSUE}.json  — mantido pelo
+  track_activity  como fallback offline (o workflow nao aborta se a API cair).
+ Substitui  load_local_state / save_local_state  do .py.
+O escopo e o USUARIO, o mesmo do estado da execucao ativa (RIC-240). Antes o espelho
+ vivia sob a raiz do repositorio, e a divergencia de escopo quebrava toda atividade
+ conduzida em worktree: iniciada numa raiz, continuada em outra, o espelho sumia no
+ caminho.
+A implementacao ADOTA, na leitura, o espelho legado em
+  {root}/data/{slug}/out/{ISSUE}/tracking.json  quando o novo ainda nao existir — e
+ so por isso a porta ainda depende da raiz do projeto. Essa adocao e temporaria: sai quando
+ nao houver mais atividade viva iniciada antes da mudanca.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/ILocalMirror.cs:20</code></td></tr><tr><td><a href="classes/hooks/procresult.html"><code>ProcResult</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Resultado da execucao de um processo externo (git, dotnet, ...).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IProcessRunner.cs:4</code></td></tr><tr><td><a href="classes/hooks/iprocessrunner.html"><code>IProcessRunner</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Execucao de processos externos (git, dotnet) e gestao de porta local —
+ usada por  validate_branches  (git) e  ensure_tracking_api
+ (health + subir/matar a API). Isola o  subprocess  cross-platform dos
+ .py. Nunca lanca: falha de spawn vira ProcResult com
+  ExitCode = -1 .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IProcessRunner.cs:16</code></td></tr><tr><td><a href="classes/hooks/iprojectpaths.html"><code>IProjectPaths</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Raiz do repositorio resolvida (CLAUDE_PROJECT_DIR ou marcador .ai/).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IProjectPaths.cs:4</code></td></tr><tr><td><a href="classes/hooks/ireferencebaseexportsource.html"><code>IReferenceBaseExportSource</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Leitura, somente leitura, do banco do produto (tenant do PeopleBudget) para reproduzir a
+ exportacao da Base de Referencia do worker-product. Cada metodo espelha uma consulta do
+ worker: mesmas colecoes, mesmos filtros, mesmos pipelines.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IReferenceBaseExportSource.cs:10</code></td></tr><tr><td><a href="classes/hooks/usersession.html"><code>UserSession</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Sessao do usuario logado no Portal, lida do disco.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IUserSessionReader.cs:4</code></td></tr><tr><td><a href="classes/hooks/usersessionresolution.html"><code>UserSessionResolution</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Resultado da tentativa de resolver a sessao — inclui o PORQUE da falha, porque um
+ hook que so devolve &quot;sem token&quot; obriga quem opera a adivinhar se faltou login, se o
+ arquivo sumiu ou se o token venceu.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IUserSessionReader.cs:21</code></td></tr><tr><td><a href="classes/hooks/iusersessionreader.html"><code>IUserSessionReader</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Le a sessao do usuario logado (RIC-136). O hook NAO autentica mais: quem autentica e
+ o Portal, que materializa  ~/.peoplebudget/sessions/{userId}.env  no login.
+ Antes disso o hook fazia login sozinho com usuario e senha de variavel de ambiente,
+ caindo num admin padrao — senha exposta no ambiente e auditoria cega, com todas as
+ acoes saindo com a mesma identidade.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/IUserSessionReader.cs:34</code></td></tr><tr><td><a href="classes/hooks/apisettings.html"><code>ApiSettings</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Bloco  tracking.api  do config.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/TrackingConfig.cs:4</code></td></tr><tr><td><a href="classes/hooks/trackingconfig.html"><code>TrackingConfig</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Application.Tools.Abstractions</td><td>Config de tracking lida de  .ai/config.json -&gt; tracking  — fonte unica
+ que substitui os  load_tracking_config / base_url  duplicados nos
+ .py. BaseUrl resolve  endpoints[environment]  (corrige o
+ DT-06: o  audit_activities.py  lia  tracking.base_url , chave
+ inexistente, e sempre caia no default). Dado puro (sem IO) — vive na
+ Application; a leitura de arquivo fica no  ConfigLoader  (Infrastructure).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Application/Tools/Abstractions/TrackingConfig.cs:19</code></td></tr><tr><td><a href="classes/hooks/ehookaction.html"><code>EHookAction</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain</td><td>Enumeracao EHookAction, com os discriminadores declarados nesta fonte. Os valores explicitos e implicitos estao listados abaixo; o tipo por si so nao define a representacao no banco.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/HookDecision.cs:3</code></td></tr><tr><td><a href="classes/hooks/hookdecision.html"><code>HookDecision</code></a></td><td>RecordStructDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain</td><td>Decisao de um guard — value object PURO do dominio (sem exit code, sem IO;
+ o mapeamento para o protocolo do CLI e responsabilidade da Infrastructure).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/HookDecision.cs:20</code></td></tr><tr><td><a href="classes/hooks/hookdecisionmerge.html"><code>HookDecisionMerge</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain</td><td>Combina as decisoes dos hooks de um evento numa unica resposta ao harness (RIC-261).
+Existe porque o harness passou a receber UMA resposta por evento, e nao uma por
+ hook. Antes, cada processo respondia por si e o proprio harness fazia essa combinacao;
+ trazer a regra para ca a torna explicita e testavel — e ela tem sutilezas que, erradas,
+ desligam guardrail em silencio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/HookDecisionMerge.cs:13</code></td></tr><tr><td><a href="classes/hooks/plannedhook.html"><code>PlannedHook</code></a></td><td>RecordStructDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain</td><td>Um hook dentro do plano de um evento, com a ferramenta a que se aplica.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/HookEventPlan.cs:11</code></td></tr><tr><td><a href="classes/hooks/hookeventplan.html"><code>HookEventPlan</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain</td><td>Quais hooks rodam em cada evento — a lista que antes vivia espalhada nos quatro
+ arquivos de harness (RIC-261).
+Ela saiu de la por CUSTO. Cada entrada de config virava um processo: um
+  PreToolUse  de  Bash  subia CINCO instancias do binario, cada uma relendo
+ o payload e reconstruindo tudo. Com .dll framework-dependent isso passaria de 1,9s por
+ tool call. Agora o harness chama uma vez por evento e o despacho acontece aqui dentro,
+ num processo so.
+Ha um ganho que nao e de performance: o casamento por ferramenta virou regra de
+ dominio testavel. Enquanto morava no campo  matcher  de quatro JSONs distintos,
+ nada impedia que Codex e Gemini divergissem do Claude em silencio — e divergir aqui
+ significa guardrail que nao dispara, cujo sintoma e a ausencia de mensagem.
+A ORDEM importa e e preservada: guards de bloqueio antes dos de conteudo, para
+ que a recusa por falta de atividade registrada apareca antes de uma reclamacao sobre
+ comentario inline no mesmo arquivo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/HookEventPlan.cs:43</code></td></tr><tr><td><a href="classes/hooks/templatetext.html"><code>TemplateText</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain</td><td>Substituicao de placeholders {{NOME}} em templates de mensagem — PURO
+ (string -&gt; string). Os templates vem de .ai/_shared/templates/hooks/ (via porta na
+ Application) ou dos fallbacks embutidos nas regras/hooks.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/TemplateText.cs:8</code></td></tr><tr><td><a href="classes/hooks/branchbase.html"><code>BranchBase</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Base de onde a branch da ISSUE saiu num repositorio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/BranchBaseRegistry.cs:10</code></td></tr><tr><td><a href="classes/hooks/branchbaseregistry.html"><code>BranchBaseRegistry</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Registro da base de origem da branch da ISSUE por repositorio, em
+  data/{slug}/out/{ISSUE}/branch-base.md . O destino do PR e esta base.
+Formato, uma linha por repositorio (o  base_branch  e o  base_sha  que a skill
+ git-branch-setup devolve):
+ - hr-peoplebudget-management: master 1a2b3c4
+ - hr-peoplebudget-ui: develop
+Quem escreve: a sessao, com a saida do git-branch-setup, ou o proprio gate, que grava a
+ primeira vez que le no reflog da branch a criacao feita pelo  git checkout -b {ISSUE}
+ --no-track origin/&lt;base&gt;  da skill (&quot;branch: Created from origin/master&quot;). Gravar cedo
+ importa: o reflog e local e expira, o arquivo nao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/BranchBaseRegistry.cs:28</code></td></tr><tr><td><a href="classes/hooks/edeliveryrole.html"><code>EDeliveryRole</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Camada de quem implementa o repositorio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/CoverageRule.cs:4</code></td></tr><tr><td><a href="classes/hooks/deliveryrolerule.html"><code>DeliveryRoleRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Papel que implementa um repositorio. O hook nao chama a API para decidir se bloqueia, entao
+ o cadastro do subprojeto (stackKey) nao e consultado: a inferencia e local e documentada.
+  Nome do repositorio com segmento  ui ,  front ,  frontend ,  web
+ ou  portal  (ex.:  hr-peoplebudget-ui ,  hr-peoplebudget-ui-test ): Frontend.
+  Raiz com  angular.json , ou com  package.json  e sem  .sln : Frontend.
+  Qualquer outro (servico .NET, worker, migrations, library): Backend.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/CoverageRule.cs:23</code></td></tr><tr><td><a href="classes/hooks/repochanges.html"><code>RepoChanges</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>O que o diff mostra de um repositorio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/CoverageRule.cs:54</code></td></tr><tr><td><a href="classes/hooks/ecoveragependingkind.html"><code>ECoveragePendingKind</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Motivo de uma pendencia de cobertura.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/CoverageRule.cs:57</code></td></tr><tr><td><a href="classes/hooks/coveragepending.html"><code>CoveragePending</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Pendencia de cobertura: uma tarefa (ou o repositorio inteiro, quando ele nao tem
+ tarefa) sem implementacao no diff.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/CoverageRule.cs:73</code></td></tr><tr><td><a href="classes/hooks/coveragerule.html"><code>CoverageRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Cruza o tecnico.md com o diff real. PURO.
+Pendencia e (1) repositorio citado sem nenhuma alteracao: cada tarefa dele fica
+ pendente; (2) tarefa cujos arquivos citados nao aparecem no diff do repositorio dela: NENHUM
+ deles foi tocado (basta um tocado para a tarefa contar como iniciada, porque tarefa costuma
+ citar tambem o arquivo de apoio que so e lido); (3) repositorio citado e nao localizado.
+ Tarefa ou repositorio no NotApplicableRegistry nao gera pendencia. Tarefa sem
+ arquivo e sem repositorio (validacao manual) nao entra.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/CoverageRule.cs:89</code></td></tr><tr><td><a href="classes/hooks/edeliverypendingkind.html"><code>EDeliveryPendingKind</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Motivo de uma pendencia de entrega (push e PR).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/DeliveryRule.cs:4</code></td></tr><tr><td><a href="classes/hooks/deliverypending.html"><code>DeliveryPending</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Pendencia de entrega num repositorio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/DeliveryRule.cs:29</code></td></tr><tr><td><a href="classes/hooks/resolvedbase.html"><code>ResolvedBase</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Base resolvida de um repositorio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/DeliveryRule.cs:39</code></td></tr><tr><td><a href="classes/hooks/repodelivery.html"><code>RepoDelivery</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Estado de entrega de um repositorio, ja lido do git e da API.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/DeliveryRule.cs:48</code></td></tr><tr><td><a href="classes/hooks/pullrequestview.html"><code>PullRequestView</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Um PR como a regra o enxerga.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/DeliveryRule.cs:56</code></td></tr><tr><td><a href="classes/hooks/deliveryrule.html"><code>DeliveryRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Regra da entrega (PURA): o PR de cada repositorio alterado tem que existir, ativo ou concluido,
+ da branch da ISSUE para a MESMA base de onde ela saiu. Hotfix criado de master vai para master;
+ branch criada de develop vai para develop.
+Base: o registro (BranchBaseRegistry) manda; sem registro vale a base mais
+ proxima pelo merge-base. Registro que nao esta entre as bases mais proximas e divergencia
+ explicita, e empate sem registro e base indeterminada: o destino do PR nao se adivinha.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/DeliveryRule.cs:67</code></td></tr><tr><td><a href="classes/hooks/emongobaselinependingkind.html"><code>EMongoBaselinePendingKind</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Motivo de uma pendencia da linha de base MongoDB.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/MongoAccessRule.cs:6</code></td></tr><tr><td><a href="classes/hooks/mongobaselinepending.html"><code>MongoBaselinePending</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Pendencia da linha de base MongoDB num repositorio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/MongoAccessRule.cs:30</code></td></tr><tr><td><a href="classes/hooks/mongoaccessrule.html"><code>MongoAccessRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Regra (PURA) de &quot;o diff alterou acesso ao MongoDB&quot; e das pendencias da linha de base.
+Heuristica, por arquivo alterado contra a base (conteudo atual em disco):
+  So  .cs  fora de projetos/pastas de teste ( *.Tests ,  tests/ ,  *Tests.cs ) e fora de
+  Migrations  (indice e dado, nao consulta da aplicacao).
+  Usa o driver diretamente:  IMongoCollection ,  IMongoDatabase ,  Builders&lt; ,
+  FilterDefinition ,  UpdateDefinition ,  SortDefinition ,  ProjectionDefinition ,
+  PipelineDefinition ,  IAggregateFluent ,  IFindFluent ,  AsQueryable( ; ou
+  e arquivo de repositorio/consulta (pasta ou nome  Repository / Repositories / Query / Queries / Dao )
+ e chama operacao de leitura ou agregacao:  .Find( ,  .FindAsync( ,  .Aggregate( ,
+  .CountDocuments ,  .Distinct( ,  Filter. .
+E a mesma fronteira que o MongoReview ja usa para o repositorio (Backend, nao frontend), so
+ que restrita aos arquivos: um diff Backend sem acesso ao MongoDB nao exige linha de base.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/MongoAccessRule.cs:55</code></td></tr><tr><td><a href="classes/hooks/notapplicableregistry.html"><code>NotApplicableRegistry</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Tarefas e repositorios que a sessao declarou fora da entrega, com a justificativa, lidos de
+  data/{slug}/out/{ISSUE}/nao-aplicavel.md .
+Formato, uma linha por item (acento e caixa indiferentes):
+ - T03: nao aplicavel - o calculo ja acontece no worker, ver PR 123
+ - hr-peoplebudget-management: nao aplicavel - so o front muda nesta ISSUE
+A justificativa precisa de MinJustificationChars caracteres: &quot;n/a&quot; sozinho
+ e exatamente a leitura apressada que o gate existe para pegar. Linha com justificativa curta e
+ ignorada e a tarefa continua pendente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/NotApplicableRegistry.cs:20</code></td></tr><tr><td><a href="classes/hooks/plannedfile.html"><code>PlannedFile</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Arquivo ou pasta citado no tecnico.md, com o repositorio (subprojeto) dono.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/TechnicalPlan.cs:9</code></td></tr><tr><td><a href="classes/hooks/plannedtask.html"><code>PlannedTask</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Tarefa  Tnn  do tecnico.md com os repositorios e arquivos que ela cita.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/TechnicalPlan.cs:20</code></td></tr><tr><td><a href="classes/hooks/technicalplan.html"><code>TechnicalPlan</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>O que o tecnico.md manda fazer, lido de forma deterministica: os subprojetos e caminhos de
+  ## Onde alterar  e as tarefas de  ## Tarefas , no formato do template
+  .ai/_shared/templates/spec-assistant/result/tecnico.md  (o mesmo que o
+ SddCompletenessRule cobra).
+Formato reconhecido:
+ ## Onde alterar
+ - **hr-peoplebudget-management** - `Pasta/Arquivo.cs`
+ ## Tarefas
+ - **T01** - Fazer X em `Arquivo.cs`. Aceite: ...
+A tarefa cita arquivo por caminho (`a/b.cs`), por nome (`b.cs`) ou pelo nome do tipo
+ sem extensao (`ClasseX`): os dois ultimos sao resolvidos contra os caminhos de &quot;Onde alterar&quot;,
+ que dizem o repositorio. Nome de repositorio no texto da tarefa tambem a liga ao repositorio.
+ Documento legado, sem as duas secoes, devolve plano vazio e a cobertura nao se aplica.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/TechnicalPlan.cs:46</code></td></tr><tr><td><a href="classes/hooks/deliveredpullrequest.html"><code>DeliveredPullRequest</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>PR exigido e verificado pelo gate, como o comentario no tracker precisa citar.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/TrackerCommentRule.cs:11</code></td></tr><tr><td><a href="classes/hooks/issuecomment.html"><code>IssueComment</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Comentario da ISSUE reduzido ao que a regra le.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/TrackerCommentRule.cs:21</code></td></tr><tr><td><a href="classes/hooks/trackercommentcheck.html"><code>TrackerCommentCheck</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Resultado da regra.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/TrackerCommentRule.cs:29</code></td></tr><tr><td><a href="classes/hooks/trackercommentrule.html"><code>TrackerCommentRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Coverage</td><td>Regra do comentario de entrega no tracker (PURA). Depois do PR verificado, a ISSUE precisa de UM
+ comentario que:
+  foi escrito (criado ou editado) depois da abertura do ultimo PR exigido; quando a data de
+ algum PR nao chega, vale o inicio da execucao como referencia minima;
+  cita cada PR exigido: a URL devolvida pela API ou, por robustez a variacoes de host
+ (dev.azure.com e visualstudio.com), o trecho  pullrequest/{id} ;
+  tem resumo de pelo menos MinSummaryChars caracteres alem das URLs (espacos
+ seguidos contam como um), para nao valer um comentario so com links.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Coverage/TrackerCommentRule.cs:44</code></td></tr><tr><td><a href="classes/hooks/activityregistrationrule.html"><code>ActivityRegistrationRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Regra: comecar a TRABALHAR sem atividade registrada e bloqueado.
+O gate do AGENTS.md secao 5.0 so tinha enforcement no Claude, porque so ele expoe
+  UserPromptSubmit . Nas outras tres CLIs o gate simplesmente nao existia — e o que
+ nao dispara nao protege.  PreToolUse  e o unico evento comum as quatro, entao e ali
+ que o gate precisa acontecer para valer em todas.
+A diferenca de natureza importa: no prompt o gate INJETA contexto (sugestao, que o
+ agente pode ignorar); na ferramenta ele BLOQUEIA (exit 2, que o agente nao tem como
+ ignorar). Sem execucao registrada nao ha o que medir depois — nem tempo, nem tokens, nem
+ contagem de atividades no mes.
+Ler nunca e bloqueado: ninguem deve precisar abrir atividade para inspecionar
+ codigo. O gatilho e a primeira acao que MUDA alguma coisa — escrever arquivo ou mexer no
+ git — porque e ali que o trabalho comeca de fato.
+No shell, &quot;mudar alguma coisa&quot; nao e so git: ate a RIC-254 a regra so olhava
+ mutacao git, entao gravar arquivo com  cat &gt; arquivo  passava batido pelo mesmo
+ gate que bloqueava o  Write . Os alvos de escrita da linha vem do
+ ShellWriteTargets.
+PURA: (toolName, filePath, command) -&gt; HookDecision.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/ActivityRegistrationRule.cs:29</code></td></tr><tr><td><a href="classes/hooks/asciimarkdownrule.html"><code>AsciiMarkdownRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Regra: trecho recem-escrito em .md nao pode ter diacriticos (memoria
+ markdown_no_diacritics: Write corrompe multibyte; docs PT em ASCII).
+ HOOKS-3: analisa apenas o texto escrito NESTE turno, nao o arquivo inteiro.
+ O sample sai como codepoints U+XXXX (ASCII) — evita `??????` no console Windows.
+ PURA: (filePath, editedText) -&gt; HookDecision.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/AsciiMarkdownRule.cs:12</code></td></tr><tr><td><a href="classes/hooks/branchnamerule.html"><code>BranchNameRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Regra: `git checkout -b X` / `git switch -c X` e bloqueado quando X nao e a ISSUE ativa,
+ OU quando quem executa nao e o agente autorizado a criar branch.
+ A convencao de nome vem do ponto unico em Contracts (RIC-227, Frente 10): a mesma regra
+ que GERA o nome tambem o valida, entao o guard nao pode mais divergir do resolvedor de
+ workspace — divergencia que chegou a fazer o sistema bloquear o nome que ele proprio
+ injetava no prompt.
+ Quem cria a branch e o agente que detem a skill de branch setup (o Systems Architect):
+ os demais recebem o repositorio ja preparado. Ate a Frente 13 a atribuicao da skill estava
+ certa no cadastro, mas nada impedia outro agente de rodar o comando na mao.
+ PURA: (comando, issue, agente) -&gt; HookDecision. Sem IO — unit-testavel direto.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/BranchNameRule.cs:21</code></td></tr><tr><td><a href="classes/hooks/commitnoverifyrule.html"><code>CommitNoVerifyRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Regra: `git commit` sem -n / --no-verify e bloqueado.
+ Memoria commit_always_no_verify: todo commit nos repos do ecossistema usa -n
+ para pular pre-commit/pretty-quick.
+ HOOKS-3 (precisao): o comando e quebrado em segmentos respeitando aspas, e so
+ validamos o segmento cujo PRIMEIRO token e `git` com subcomando `commit`.
+ Assim `echo &quot;git commit&quot;` nao bloqueia. O -n/--no-verify e procurado apenas em
+ tokens FORA de aspas — `git commit -m &quot;usar -n aqui&quot;` continua sendo bloqueado.
+ PURA: string -&gt; HookDecision. Sem IO — unit-testavel direto.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/CommitNoVerifyRule.cs:19</code></td></tr><tr><td><a href="classes/hooks/inlineissueidrule.html"><code>InlineIssueIdRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Regra: nao inserir `// DRHXXX-NNN` em codigo (memoria
+ no_inline_issue_id_comments: git blame + PR description ja resolvem).
+ HOOKS-3: so o trecho escrito neste turno (nao acusa legado).
+ PURA: (filePath, editedText) -&gt; HookDecision.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/InlineIssueIdRule.cs:11</code></td></tr><tr><td><a href="classes/hooks/mcpgatewayonlyrule.html"><code>McpGatewayOnlyRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Regra: tool MCP so executa quando vem do gateway da API.
+O catalogo de MCP mora no Portal e chega ao harness por uma entrada so, a ponte para
+ o  /mcp  da API. Mas cada CLI tambem carrega o que estiver na configuracao pessoal de
+ quem a abriu - conectores da conta, plugins, servidores do usuario - e nada impedia o
+ agente de chamar um servidor que o Portal nao conhece, com credencial que o Portal nao
+ gerencia e sem registro nenhum.
+O nome da tool carrega o servidor, e cada harness escreve do seu jeito:
+  mcp__servidor__tool  (Claude Code e Codex),  mcp_servidor_tool  (Gemini) e
+  servidor-tool  (Copilot). Para o Copilot nao ha prefixo que separe MCP das
+ ferramentas dele, entao a regra recebe os nomes dos outros servidores configurados na
+ maquina. Quando o harness informa o servidor no payload, vale o que ele informa.
+ PURA: nomes -&gt; HookDecision.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/McpGatewayOnlyRule.cs:22</code></td></tr><tr><td><a href="classes/hooks/modelcallbudgetrule.html"><code>ModelCallBudgetRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Teto de chamadas de modelo por prompt, conferido ANTES da chamada (RIC-271, item 2.3).
+O teto de voltas do orquestrador ( Cli:MaxTurnsPerStep ) le o stream da CLI e
+ encerra o processo quando o limite passa: ele contabiliza depois. O Gemini e o unico harness
+ com evento entre o agente e o modelo ( BeforeModel ), entao so nele da para recusar a
+ chamada que estouraria o teto sem paga-la. Vale tambem para sessao aberta a mao, fora do
+ orquestrador, onde nao ha teto nenhum.
+O padrao e o mesmo do  Cli:MaxTurnsPerStep  (60), tirado do banco em 23/09/2026:
+ voltas por step com p50 14 e maximo 50. O orquestrador manda um prompt por step, entao
+ &quot;por prompt&quot; aqui e &quot;por step&quot; la.
+ PURA: contagem e limite -&gt; HookDecision.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/ModelCallBudgetRule.cs:20</code></td></tr><tr><td><a href="classes/hooks/noinlinecommentrule.html"><code>NoInlineCommentRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Regra: nao inserir comentario inline ( //  ou  /* ... */ ) em codigo
+ C#. O unico comentario permitido e o XML doc (   ou  /** ... */ )
+ sobre membros — convencao coding_standards_english_docs / &quot;Nenhum comentario
+ inline&quot;.
+ Espelha o analyzer Roslyn PB0001 (a garantia de build); este hook e o feedback
+ rapido: ve so o trecho escrito NESTE turno (HOOKS-3), nunca acusa legado, e
+ distingue comentario real de  //  dentro de string / URL / char.
+ PURA: (filePath, editedText) -&gt; HookDecision.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/NoInlineCommentRule.cs:13</code></td></tr><tr><td><a href="classes/hooks/pushrule.html"><code>PushRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Regra: ultima linha de defesa do fluxo de PR (RIC-53 / H3).
+ - Bloqueia `git push` direto para develop/dev/main/master (push so via branch da ISSUE + PR).
+   `develop` so entrou na RIC-272: a regex protegia `dev`, nome que nenhuma branch deste
+   repositorio usa, e deixava aberta a branch compartilhada real.
+ - Bloqueia `git push --force`/-f em branch compartilhada.
+ - Em `az repos pr create`/`gh pr create` com --description inline: avisa (trunca
+   multilinha no Windows) e lembra o template obrigatorio de PR.
+ PURA: string -&gt; HookDecision.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/PushRule.cs:15</code></td></tr><tr><td><a href="classes/hooks/secretscanrule.html"><code>SecretScanRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Regra: detecta secrets/logs de senha no TRECHO escrito.
+ 1) Secrets fortes (JWT, AWS key, private key): disparam SEMPRE.
+ 2) Heuristica fraca (password=, mongodb SRV): sujeita a allowlist de
+    placeholder e arquivos de exemplo (.example/.sample/.template).
+ 3) Logs de senha em .cs/.ts/.tsx: Console/_logger/console.log com password|senha|token.
+ PURA: (filePath, editedText) -&gt; HookDecision.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/SecretScanRule.cs:13</code></td></tr><tr><td><a href="classes/hooks/skillmirrorrule.html"><code>SkillMirrorRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Guards</td><td>Regra: skill se edita em UM lugar so — o cadastro no Portal, que o sync projeta em
+  .ai/&lt;slug&gt;/skills/  por projeto (RIC-281).
+ .claude/skills ,  .github/skills  e  .agents/skills  (Codex e Gemini) sao MATERIALIZADAS pelo processo
+ `skills` do sync de ambiente e ficam fora do versionamento — existem no disco, nao no
+ repositorio. Escrever la e trabalho perdido no proximo sync; e se a copia acabar
+ rastreada, ela volta por cima do canon num merge posterior. Foi o que aconteceu com a
+ `git-branch-setup` na RIC-227.
+ .codex/skills  e  .gemini/skills  nao sao materializadas por ninguem:
+ Codex e Gemini leem  .agents/skills . Estao na lista para que uma pasta dessas nao
+ volte a nascer por engano.
+PURA: (filePath) -&gt; HookDecision.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Guards/SkillMirrorRule.cs:19</code></td></tr><tr><td><a href="classes/hooks/harnesssessionkey.html"><code>HarnessSessionKey</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Harness</td><td>Chave da sessao no estado do harness: o id que a CLI manda, so com caracteres seguros para nome
+ de arquivo, ou  default  quando a CLI nao manda id. Hook e comando usam a mesma regra, e por
+ isso a resposta gravada pelo comando e a lida pelo hook sempre batem.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Harness/HarnessHookPolicy.cs:8</code></td></tr><tr><td><a href="classes/hooks/eharnessmode.html"><code>EHarnessMode</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Harness</td><td>Se a sessao usa o harness (orquestrador no ar, atividade, workflow e tracking).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Harness/HarnessHookPolicy.cs:24</code></td></tr><tr><td><a href="classes/hooks/harnesshookpolicy.html"><code>HarnessHookPolicy</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Harness</td><td>Quais hooks rodam em cada modo do harness.
+Os hooks fazem duas coisas diferentes. Os de ORQUESTRACAO existem por causa do
+ orquestrador: contexto da sessao lido da API, gate de atividade e workflow, escopo de arquivos
+ da ISSUE, sincronia e fechamento de etapa, lembretes de memoria. Sem harness eles nao tem o que
+ fazer, e alguns atrapalham: o escopo de arquivos de uma ISSUE antiga barra qualquer gravacao.
+ Os de PROTECAO guardam o repositorio com ou sem orquestrador: segredo em arquivo, push direto
+ em branch compartilhada, commit sem hook, comentario inline, MCP fora do gateway.
+&quot;Nao&quot; na primeira pergunta quer dizer usar o modelo para outra coisa, sem nada do harness:
+ nesse modo nao roda hook nenhum, nem os de protecao. Antes da resposta tambem nao: a sessao so
+ pergunta, sem chamar a API, porque quem ainda vai responder &quot;Nao&quot; nao subiu orquestrador.
+Um terceiro grupo roda em qualquer modo porque e ele quem diz ao modelo qual modo vale:
+ o  session_context  pergunta, injeta o contexto do orquestrador ou avisa que a sessao
+ esta sem harness. Se ele saisse junto, a sessao desligada comecaria sem bloco nenhum, e a cada
+ retomada ou compactacao o  AGENTS.md  faria a pergunta de novo. Ele nao chama a API fora do
+ modo ligado.
+Todo hook do despacho precisa estar em exatamente uma das tres listas; o teste de
+ inventario cobra isso, para hook novo nao entrar sem alguem decidir de que lado ele fica.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Harness/HarnessHookPolicy.cs:57</code></td></tr><tr><td><a href="classes/hooks/scopematcher.html"><code>ScopeMatcher</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Scope</td><td>Escopo de arquivos declarado nos docs do workflow (spec/plan/tasks) —
+ compartilhado por file_scope_guard e prettier_pollution_detector.
+ PURO: extracao de paths de markdown + matching (HOOKS-1: nunca casa por
+ nome de arquivo isolado, exige &gt;= 2 segmentos de path).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Scope/ScopeMatcher.cs:11</code></td></tr><tr><td><a href="classes/hooks/shellcommandparser.html"><code>ShellCommandParser</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Shell</td><td>Parsing de linha de comando shell — PURO (string -&gt; tokens), compartilhado
+ pelos guards que inspecionam comandos Bash (HOOKS-3: precisao por segmento).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Shell/ShellCommandParser.cs:9</code></td></tr><tr><td><a href="classes/hooks/shellwritetargets.html"><code>ShellWriteTargets</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Shell</td><td>Extrai os arquivos que uma linha de shell ESCREVE — PURO (string -&gt; caminhos).
+Existe porque os guards de escrita cobriam  Write / Edit  e nao
+  Bash  (RIC-254): bloqueado numa ponta, bastava gravar com
+  cat &gt; arquivo &lt;&lt;EOF  pela outra. Guardrail que cobre so parte das
+ ferramentas de escrita e advisory, nao enforcement.
+LEITURA NUNCA E ALVO:  cat ,  grep  e  sed -n  nao produzem
+ nenhum caminho aqui — quem le nao precisa de escopo nem de atividade aberta.
+GAP RESIDUAL CONHECIDO: escrita indireta ( python -c ,  node -e ,
+ script que grava por conta propria, heredoc passado a um interpretador) nao e
+ detectavel estaticamente e passa. O objetivo aqui e fechar o caminho de menor
+ resistencia, nao provar impossibilidade.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Shell/ShellWriteTargets.cs:21</code></td></tr><tr><td><a href="classes/hooks/agentidconvention.html"><code>AgentIdConvention</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Traduz o agent-id que o workflow passa ( product_owner_basic ) para o nome canonico do
+ agente no catalogo ( ProductOwner ), e isola a variante (RIC-101).
+ O  step_completion  recebe  --agent-id  com sufixo de variante e  --workflow
+ com a variante. O catalogo da API guarda o agente pelo nome PascalCase, sem variante — por isso
+ o lookup por nome exato falhava e caia no config. Aqui o sufixo e removido e o snake_case vira
+ PascalCase para casar com o catalogo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/AgentIdConvention.cs:12</code></td></tr><tr><td><a href="classes/hooks/execsummary.html"><code>ExecSummary</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Resumo denormalizado da execucao linkada a uma activity (contadores + campos de coincidencia).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/AuditRules.cs:7</code></td></tr><tr><td><a href="classes/hooks/auditresult.html"><code>AuditResult</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Achado de auditoria de UMA activity: identificacao, lista ordenada de codigos
+ (A-E) e, quando ha execucao linkada valida, o resumo dela.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/AuditRules.cs:20</code></td></tr><tr><td><a href="classes/hooks/auditrules.html"><code>AuditRules</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Regras puras da auditoria de activities (porta de  audit_activities.py ):
+ interpretam dados ja carregados (JsonObject de activity/execution) e devolvem
+ codigos de achado. Sem IO/HTTP — a coleta fica na Application. Cinco grupos:
+ A (cadastro basico), B (subprojetos), C (execucao linkada — codigo emitido na
+ Application conforme o HTTP), D (linha do tempo) e E (coincidencia/denormalizacao).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/AuditRules.cs:35</code></td></tr><tr><td><a href="classes/hooks/gitoutcome.html"><code>GitOutcome</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Resultado de um comando git ja executado:  Ok  (exit 0), saida padrao e
+ erro, ambos ja &quot;trimados&quot; como o  run_git  do  validate_branches.py .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/BranchValidationRule.cs:7</code></td></tr><tr><td><a href="classes/hooks/repogitstate.html"><code>RepoGitState</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Estado bruto coletado de um repositorio (a regra NAO roda git): existencia do
+ caminho, se e repo git e as saidas dos comandos  rev-parse HEAD ,
+ resolucao da branch base (campo  Dev ),  merge-base  e  status --porcelain .
+ Fases nao alcancadas chegam como  null .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/BranchValidationRule.cs:15</code></td></tr><tr><td><a href="classes/hooks/repofinding.html"><code>RepoFinding</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Achado da validacao de um repo (porta do dict  findings  do .py):
+  Status  em  ok/warn/fail  mais a mensagem exibida no relatorio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/BranchValidationRule.cs:29</code></td></tr><tr><td><a href="classes/hooks/branchvalidationrule.html"><code>BranchValidationRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Regra pura da validacao de branches do  git-branch-setup  (porta do
+  validate_repo  de  validate_branches.py ): interpreta o
+ RepoGitState ja coletado e decide se a branch tem o nome exato
+ esperado, se partiu da base informada ( origin/dev  por padrao;  origin/master  para
+ ISSUE de manutencao) e se a working tree esta limpa.
+ Nao executa git — apenas interpreta seus resultados.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/BranchValidationRule.cs:39</code></td></tr><tr><td><a href="classes/hooks/handoffqualityrule.html"><code>HandoffQualityRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Regra pura da validacao de handoff entre agentes (porta do
+  handoff_quality.py ): 6 blocos obrigatorios, tamanho minimo, bullets em
+ &quot;Decisoes tomadas&quot; e itens em &quot;Artefatos produzidos&quot;.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/HandoffQualityRule.cs:10</code></td></tr><tr><td><a href="classes/hooks/lessonslearnedqualityrule.html"><code>LessonsLearnedQualityRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Regra pura da validacao de qualidade do documento de Licoes Aprendidas escrito
+ pelo Product Owner Final (porta do  lessons_learned_quality.py ). Verifica
+ tamanho minimo, mencao a ISSUE no cabecalho, 4 secoes obrigatorias com corpo,
+ ausencia de placeholders do template, itens em &quot;O Que Funcionou Bem&quot;, status em
+ &quot;Criterios de Aceite&quot; e uma heuristica anti copy-paste do template. Sem IO.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/LessonsLearnedQualityRule.cs:13</code></td></tr><tr><td><a href="classes/hooks/markdownsectionparser.html"><code>MarkdownSectionParser</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Utilitario puro de parsing de markdown compartilhado pelos validadores de
+ qualidade (substitui os  normalize / section_body / split_blocks
+ duplicados nos .py). Sem IO. A normalizacao de acentos e feita por mapa manual
+ (nao  String.Normalize ) para ser deterministica sob InvariantGlobalization
+ + Native AOT.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/MarkdownSectionParser.cs:13</code></td></tr><tr><td><a href="classes/hooks/meetingconsensusrule.html"><code>MeetingConsensusRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Regra pura da validacao de consenso da Mesa Redonda do workflow-sdd-simple
+ (porta do  meeting_consensus.py ): parseia timestamps, rounds e o bloco
+ de &quot;Votacao Final&quot; da ata e verifica consenso unanime dentro do time-budget.
+ Sem IO — recebe o texto da ata ja lido.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/MeetingConsensusRule.cs:12</code></td></tr><tr><td><a href="classes/hooks/parsedata.html"><code>ParsedAta</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Dados extraidos da ata: timestamps, rounds executados e votos finais.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/MeetingConsensusRule.cs:29</code></td></tr><tr><td><a href="classes/hooks/meetingconsensusresult.html"><code>MeetingConsensusResult</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Resultado puro da validacao de consenso: linhas do corpo do relatorio,
+ linhas do rodape (mensagem de &quot;Resultado:&quot;) e o exit. A tool apenas imprime
+ e devolve Exit.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/MeetingConsensusRule.cs:248</code></td></tr><tr><td><a href="classes/hooks/sddcompletenessrule.html"><code>SddCompletenessRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Regra pura da validacao de completude do pacote SDD (porta do
+  sdd_completeness.py ): existencia, tamanho minimo, ISSUE no cabecalho,
+ secoes obrigatorias por template e placeholders nao preenchidos.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/SddCompletenessRule.cs:8</code></td></tr><tr><td><a href="classes/hooks/docfinding.html"><code>DocFinding</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Estrutura tipada DocFinding, utilizada para transportar os campos declarados entre os consumidores desta fonte. Propriedades e parametros posicionais compoem seu contrato; nao e um processo executado isoladamente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/SddCompletenessRule.cs:43</code></td></tr><tr><td><a href="classes/hooks/stepcompletionrule.html"><code>StepCompletionRule</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Regra pura da validacao de conclusao de Step antes do handoff (porta do
+  step_completion.py ): existencia dos artefatos de documentacao,
+ conteudo minimo, mencao a ISSUE no cabecalho e, no fluxo sdd-simple, a
+ sincronia entre  tasks.md  e  progress.md . Sem IO — recebe os
+ conteudos ja lidos e devolve findings prontos para impressao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/StepCompletionRule.cs:12</code></td></tr><tr><td><a href="classes/hooks/artifactspec.html"><code>ArtifactSpec</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Metadados de um artefato declarado em  agent_outputs.&lt;agent&gt;.artifacts .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/StepCompletionRule.cs:30</code></td></tr><tr><td><a href="classes/hooks/finding.html"><code>Finding</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Resultado de um item validado: nome, status (ok/warn/fail/skip) e mensagens.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/StepCompletionRule.cs:33</code></td></tr><tr><td><a href="classes/hooks/toolexit.html"><code>ToolExit</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Codigos de saida canonicos das tools (paridade com os .py de .ai/_shared/tools).
+ Convencao geral: 0 = sucesso (validadores: pode ter WARN); 1 = erro
+ operacional / reprovacao de validacao; 2 = erro de uso/config/setup.
+ Tools de gate (track_activity) usam codigos adicionais proprios (3/4/9)
+ documentados no seu handler.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ToolExit.cs:10</code></td></tr><tr><td><a href="classes/hooks/validationresult.html"><code>ValidationResult</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools</td><td>Resultado puro de um validador de qualidade (substitui a lista de findings +
+ flags fail/warn dos .py). As linhas ja vem formatadas (com prefixo
+  [OK  ]/[WARN]/[FAIL] ) como no relatorio original; a tool so imprime e
+ devolve Exit. Convencao: 1 = reprovado, 0 = ok (pode ter WARN).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ValidationResult.cs:9</code></td></tr><tr><td><a href="classes/hooks/referencebasecsvformat.html"><code>ReferenceBaseCsvFormat</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Layout do CSV da exportacao da Base de Referencia, identico ao que o worker-product grava:
+ separador  ;  sem aspas nem escape, nulo como vazio, numeros  N2  pt-BR, datas no
+ formato pt-BR padrao do  DateTime.ToString()  sobre o valor UTC do banco, meses
+  MM/yyyy  e coluna final &quot;Total do periodo - BR&quot;.
+ O processo das tools roda com globalizacao invariante, entao o formato pt-BR e montado aqui
+ em vez de vir de  CultureInfo(&quot;pt-BR&quot;) .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseCsvFormat.cs:14</code></td></tr><tr><td><a href="classes/hooks/referencebaseexporttype.html"><code>ReferenceBaseExportType</code></a></td><td>EnumDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Tipo de exportacao da Base de Referencia, com o mesmo valor inteiro do
+  EExportType  gravado no  ExportQueue  do produto.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:7</code></td></tr><tr><td><a href="classes/hooks/exportyearmonth.html"><code>ExportYearMonth</code></a></td><td>RecordStructDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Ano e mes de um filtro de exportacao (espelho do  YearMonth  do produto).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:14</code></td></tr><tr><td><a href="classes/hooks/exportfilter.html"><code>ExportFilter</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Filtro gravado no  ExportQueue.Filter  do produto (espelho do  FilterExport ).
+ Listas nunca sao nulas: ausencia no documento vira lista vazia.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:38</code></td></tr><tr><td><a href="classes/hooks/exportqueuetemplate.html"><code>ExportQueueTemplate</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Dados do  ExportQueue  usado como modelo da extracao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:57</code></td></tr><tr><td><a href="classes/hooks/budgetcycleinfo.html"><code>BudgetCycleInfo</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Campos do  BudgetCycle  que a exportacao consulta.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:67</code></td></tr><tr><td><a href="classes/hooks/dataaccessscope.html"><code>DataAccessScope</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Um eixo da permissao de dados:  { AllowAll, Items } .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:70</code></td></tr><tr><td><a href="classes/hooks/permissionscope.html"><code>PermissionScope</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Permissao de dados ( PermissionDataAccess ) ja com os ajustes de grupo de empresa e de
+ grupo de centro de custo que o worker aplica ao carrega-la. Eixo nulo = ausente no documento.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:80</code></td></tr><tr><td><a href="classes/hooks/companygroupinfo.html"><code>CompanyGroupInfo</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Empresas e estabelecimentos de um  CompanyGroup .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:94</code></td></tr><tr><td><a href="classes/hooks/packageinfo.html"><code>PackageInfo</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Pacote ( Package ) com as contas contabeis que o compoem.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:97</code></td></tr><tr><td><a href="classes/hooks/allocationquery.html"><code>AllocationQuery</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Filtro de consulta a  BudgetAllocation  (espelho do  BudgetAllocationFilterDTO ),
+ sem paginacao: pagina e tamanho viajam como argumentos das consultas.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:103</code></td></tr><tr><td><a href="classes/hooks/exportmonthvalue.html"><code>ExportMonthValue</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Valor de um mes de uma linha exportada, na ordem em que a consulta o devolve.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:122</code></td></tr><tr><td><a href="classes/hooks/referencebaseexportrow.html"><code>ReferenceBaseExportRow</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Uma linha da exportacao, com os campos projetados pela consulta do worker
+ ( BudgetAllocationSalaryMassDTO  /  BudgetAllocationPackagesDTO ).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseExportModels.cs:128</code></td></tr><tr><td><a href="classes/hooks/referencebasefilterrules.html"><code>ReferenceBaseFilterRules</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Domain.Tools.ReferenceBaseExport</td><td>Regras de filtro da exportacao da Base de Referencia, copiadas do
+  ConsumerExportQueueCommandHandler  do worker-product. Mantem inclusive as assimetrias
+ do original: empresa e estabelecimento respeitam  AllowAll ; departamento, centro de
+ custo, item contabil e classe de valor usam sempre  Items  (lista vazia = sem filtro).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Domain/Tools/ReferenceBaseExport/ReferenceBaseFilterRules.cs:9</code></td></tr><tr><td><a href="classes/hooks/hookenvironment.html"><code>HookEnvironment</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure</td><td>Resolucao de ambiente: raiz do repo (variavel do harness, marcador .ai/ ou o
+ workspace materializado da RIC-219) e
+ base URL da API. A base URL vem do ConfigLoader (env vars
+ PEOPLEBUDGET_ENV / PEOPLEBUDGET_BASE_URL, convencao RIC-63) — a mesma fonte das
+ tools. Corrige o RIC-51/T20: antes lia a chave morta `tracking.base_url` do
+ config.json (removida pela RIC-63) e sempre caia no default localhost, ignorando
+ o ambiente configurado.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/HookEnvironment.cs:16</code></td></tr><tr><td><a href="classes/hooks/mongoreviewgateclient.html"><code>MongoReviewGateClient</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Api</td><td>Tipo MongoReviewGateClient do projeto Hooks, declarado em src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Api/MongoReviewGateClient.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Api/MongoReviewGateClient.cs:8</code></td></tr><tr><td><a href="classes/hooks/orchestratorapiclient.html"><code>OrchestratorApiClient</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Api</td><td>GET autenticado na API do orquestrador.
+ Null em qualquer falha (offline, sem token, timeout 5s, 4xx/5xx) — exceto
+ GetWorkflowCatalog, que devolve o motivo (RIC-180).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Api/OrchestratorApiClient.cs:14</code></td></tr><tr><td><a href="classes/hooks/orchestratormongobaselineclient.html"><code>OrchestratorMongoBaselineClient</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Api</td><td>IMongoBaselineGateway sobre  GET /api/mongo-reviews/baseline?executionId=&amp;repository= ,
+ com o bearer da sessao do Portal e a execucao ativa do estado do harness.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Api/OrchestratorMongoBaselineClient.cs:12</code></td></tr><tr><td><a href="classes/hooks/orchestratorpullrequestclient.html"><code>OrchestratorPullRequestClient</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Api</td><td>IPullRequestGateway sobre  GET /api/devops/pull-requests?repo=&amp;sourceBranch= ,
+ com o bearer da sessao do Portal (o mesmo dos demais hooks). Quem fala com o provedor e a API,
+ com o PAT do usuario guardado no banco.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Api/OrchestratorPullRequestClient.cs:13</code></td></tr><tr><td><a href="classes/hooks/orchestratorsteprunclient.html"><code>OrchestratorStepRunClient</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Api</td><td>PUT /api/executions/{id}/step-runs  com o Bearer da sessao, o mesmo dos hook-events.
+ Falha silenciosa: sem token, API fora, timeout ou recusa devolvem false, nunca excecao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Api/OrchestratorStepRunClient.cs:16</code></td></tr><tr><td><a href="classes/hooks/orchestratortelemetryclient.html"><code>OrchestratorTelemetryClient</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Api</td><td>Telemetria de hooks (RIC-51/HOOKS-2) — POST na API do orquestrador usando o
+ CONTRATO COMPARTILHADO (PeopleBudget.Orchestrator.Shared): fonte unica do
+ shape entre server e client. Com execucao ativa -&gt; /api/executions/{id}/
+ hook-events; sessao livre -&gt; /api/hook-events. Falha SILENCIOSA (sem token,
+ API offline, timeout 2s) — telemetria nunca quebra um hook.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Api/OrchestratorTelemetryClient.cs:23</code></td></tr><tr><td><a href="classes/hooks/hooksjsoncontext.html"><code>HooksJsonContext</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Api</td><td>Contexto de serializacao source-gen (obrigatorio em Native AOT —
+ serializer por reflexao nao existe no binario nativo).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Api/OrchestratorTelemetryClient.cs:97</code></td></tr><tr><td><a href="classes/hooks/httpclienttimeoutextensions.html"><code>HttpClientTimeoutExtensions</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Api</td><td>Ajusta o timeout devolvendo o proprio cliente, para uso em inicializador de campo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Api/OrchestratorTelemetryClient.cs:104</code></td></tr><tr><td><a href="classes/hooks/toolapprovalclient.html"><code>ToolApprovalClient</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Api</td><td>Ponte HTTP do hook para o gate de approval do orquestrador (plan.md sec.12.4/12.5). Envia o
+ header  X-Approval-Token  (segredo por sessao em  PB_APPROVAL_TOKEN , injetado no launch
+ da CLI) e aguarda ate o deadline do adapter (menor que o timeout do hook da CLI). FAIL-CLOSED:
+ qualquer falha/timeout/rede vira Deny — o metodo nunca lanca.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Api/ToolApprovalClient.cs:13</code></td></tr><tr><td><a href="classes/hooks/buildenvironment.html"><code>BuildEnvironment</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Build</td><td>Helpers compartilhados das ferramentas de build/test em C# (ex-scripts .ps1):
+ localizar a raiz do repo e rodar processos.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Build/BuildEnvironment.cs:10</code></td></tr><tr><td><a href="classes/hooks/coveragerunner.html"><code>CoverageRunner</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Build</td><td>Roda os testes do orquestrador com cobertura e gera um relatorio HTML mesclado
+ (ex-tests/coverage.ps1, migrado p/ C#). Rodar da raiz do repo:
+  dotnet run --project src/backend/PeopleBudget.Orchestrator.Hooks -- coverage [flags]
+ Flags: --unit-only | --project &lt;Nome&gt; | --open | --no-report | --report-only.
+ ReportGenerator resolvido do PATH ou de storage/tools/. Os projetos Infrastructure/
+ Integration sobem um mongod real (Mongo2Go).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Build/CoverageRunner.cs:14</code></td></tr><tr><td><a href="classes/hooks/hooksbuildstamp.html"><code>HooksBuildStamp</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Build</td><td>Le os carimbos de tempo do disco (RIC-180): o binario em execucao e o fonte mais
+ recente de  src/backend/PeopleBudget.Orchestrator.Hooks . Tolerante a falha
+ — sem fontes acessiveis (binario rodando fora do repo) devolve null e o aviso
+ simplesmente nao dispara.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Build/HooksBuildStamp.cs:11</code></td></tr><tr><td><a href="classes/hooks/hookspublisher.html"><code>HooksPublisher</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Build</td><td>Publica o  ma-hooks  como .dll framework-dependent em  .ai/hooks/bin/ .
+ Rodar da raiz do repo, com o .NET SDK presente:
+  dotnet run --project src/backend/PeopleBudget.Orchestrator.Hooks -- publish
+Aceita um RID como argumento para produzir o pacote de outra plataforma —
+  -- publish linux-x64  ao preparar a VPS. Sem argumento, publica portavel:
+ o mesmo  ma-hooks.dll  serve Windows e Linux, porque quem executa e o
+  dotnet  instalado na maquina.
+Nao exige mais o workload de C++ do Visual Studio. Isso era requisito do
+ Native AOT, que precisava do  link.exe  do MSVC — e era um passo a mais para
+ quem clonava o repo em maquina sem VS.
+O publish sai numa pasta temporaria e e instalado pelo
+ PublishedFilesInstaller: a pasta de destino costuma ter o
+  ma-hooks.dll  em uso por uma ponte  mcp-proxy , e publicar direto nela
+ falharia sempre que houvesse uma CLI aberta.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Build/HooksPublisher.cs:22</code></td></tr><tr><td><a href="classes/hooks/publishedfilesinstaller.html"><code>PublishedFilesInstaller</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Build</td><td>Instala os arquivos publicados na pasta de destino sem depender de ela estar livre.
+A ponte  mcp-proxy  e um processo de vida longa: fica no ar enquanto a CLI
+ estiver aberta, e o  dotnet  mantem aberto o  ma-hooks.dll  que a carregou. Um
+ publish direto na pasta tenta SOBRESCREVER esse arquivo, o Windows recusa, e os guardrails
+ seguem com o binario antigo - com um aviso que ninguem le no meio da subida dos servicos.
+Arquivo em uso nao pode ser sobrescrito, mas pode ser RENOMEADO. Por isso o que nao
+ der para sobrescrever e posto de lado com outro nome e o novo entra no lugar: o processo
+ antigo continua com o arquivo que ja tinha aberto, e toda execucao seguinte pega o novo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Build/PublishedFilesInstaller.cs:15</code></td></tr><tr><td><a href="classes/hooks/filemessagetemplates.html"><code>FileMessageTemplates</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Files</td><td>IMessageTemplates sobre  .ai/_shared/templates/hooks/{hook}/{key}.md . O comentario
+ HTML no topo do arquivo (proposito + variaveis) e removido antes do uso — mesmo padrao dos
+ templates do ask-ai.
+Sem template nao ha mensagem inventada: devolve um aviso apontando o arquivo que
+ falta. Encher esse buraco com uma copia do texto em C# foi o que deixou instrucao morta
+ circulando por meses.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Files/FileMessageTemplates.cs:15</code></td></tr><tr><td><a href="classes/hooks/workspaceadapter.html"><code>WorkspaceAdapter</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Files</td><td>IWorkspace sobre o filesystem real: raiz do repo, config do projeto ativo
+ (.ai/{slug}/config.json com fallback .ai/config.json) e diretorio de memoria
+ do harness. Toda falha degrada para null/vazio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Files/WorkspaceAdapter.cs:12</code></td></tr><tr><td><a href="classes/hooks/processgitclient.html"><code>ProcessGitClient</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Git</td><td>IGitClient via processo `git` (capture de stdout, timeouts curtos).
+ Toda falha degrada para vazio/null — hook nunca quebra.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Git/ProcessGitClient.cs:10</code></td></tr><tr><td><a href="classes/hooks/harnesscommand.html"><code>HarnessCommand</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Harness</td><td>Comando  ma-hooks harness on|off|status --session &lt;id&gt; : grava a resposta da pergunta
+ &quot;Deseja utilizar o harness?&quot;.
+A resposta precisa virar comando porque quem decide se um hook roda e o  ma-hooks ,
+ chamado pela CLI a cada evento, e nao o modelo. Um comando de terminal qualquer CLI roda do
+ mesmo jeito: Claude Code, Copilot, Codex e Gemini passam a seguir a mesma regra.
+O  on  nao sobe o ambiente. O &quot;Sim&quot; sao dois comandos, nesta ordem: o
+  start-workflow-ai.exe  (derruba, republica o  ma-hooks  e sobe tudo do codigo atual)
+ e depois este  on , que grava a resposta e reimprime o contexto lido da API nova. Separados,
+ o modelo enxerga a saida da subida e roda cada um com o tempo limite certo, e o  on  ja roda
+ com o  ma-hooks  recem-publicado. Se a subida foi pulada e a API esta fora, o contexto
+ reimpresso diz isso, e o AGENTS.md manda rodar a subida.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Harness/HarnessCommand.cs:22</code></td></tr><tr><td><a href="classes/hooks/jiragateway.html"><code>JiraGateway</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Jira</td><td>Jira pela API do orquestrador ( GET /api/jira/issue/{key} ), autenticado com o token do
+ harness. Quem fala com o Jira e o orquestrador, com o host e o PAT do usuario guardados no
+ banco: este processo nao le credencial de lugar nenhum, nem do ambiente.
+ Null em qualquer falha — o hook cai no fallback local.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Jira/JiraGateway.cs:14</code></td></tr><tr><td><a href="classes/hooks/configuredmcpservers.html"><code>ConfiguredMcpServers</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.McpGateway</td><td>Nomes dos servidores MCP que o Copilot CLI carrega nesta maquina, fora o gateway.
+O Copilot nomeia a tool MCP como  servidor-tool , sem prefixo que a separe das
+ ferramentas dele. Para reconhecer uma tool de fora do gateway e preciso saber quais
+ servidores existem: os embutidos da CLI e os da configuracao pessoal.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/McpGateway/ConfiguredMcpServers.cs:12</code></td></tr><tr><td><a href="classes/hooks/gatewayavailability.html"><code>GatewayAvailability</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.McpGateway</td><td>Gateway fora do ar NAO e erro da ponte. Sessao em que a pessoa respondeu &quot;Nao&quot; ao harness nunca
+ sobe a API; a ponte, que a CLI abre junto com a sessao, ficava em erro (&quot;recusou a conexao&quot;) e a
+ CLI mostrava o servidor MCP quebrado. Agora a ponte segue no ar sem tools, tenta de tempos em
+ tempos e, quando a API sobe (o &quot;Sim&quot; roda o  start-workflow-ai ), avisa a CLI que a lista de
+ tools mudou.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/McpGateway/GatewayAvailability.cs:13</code></td></tr><tr><td><a href="classes/hooks/gatewaycatalogmonitor.html"><code>GatewayCatalogMonitor</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.McpGateway</td><td>Mantem o catalogo atualizado durante toda a vida da ponte, inclusive apos quedas sucessivas.
+ Sem martelar o gateway.  Cada sessao aberta do Claude/Copilot tem a sua ponte. Com a
+ sondagem fixa de 10s e sem cache, 12 sessoes faziam ~180  tools/list  por minuto, estouravam a
+ cota do  /mcp  e derrubavam as consultas de banco da propria sessao. Agora:
+  a CLI le o catalogo do cache por ClientCacheTtl;
+  com o catalogo anunciado, a sondagem so confere mudanca a cada  healthyInterval
+ (5 min); antes disso (API subindo), a cada  interval , com espera dobrando a cada falha ate
+  maxBackoff ;
+  queda passageira (inclusive HTTP 429) nao forca a CLI a reler: ela continua com a ultima
+ lista boa. So reanuncia quando a lista muda ou quando a CLI chegou a receber lista vazia.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/McpGateway/GatewayCatalogMonitor.cs:21</code></td></tr><tr><td><a href="classes/hooks/mcpgatewayproxy.html"><code>McpGatewayProxy</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.McpGateway</td><td>Ponte stdio -&gt; gateway  /mcp  da API, autenticada com o Bearer da sessao do usuario
+ (RIC-275, item 5.3). E a entrada unica de MCP de todo harness: o arquivo de configuracao de
+ cada CLI chama  dotnet .ai/hooks/bin/ma-hooks.dll mcp-proxy .
+Por que uma ponte e nao a URL direto no arquivo: o gateway passou a exigir o mesmo JWT
+ que o resto da API recebe, e o arquivo nao pode carregar o token em claro (a RIC-260 tirou
+ credencial legivel do disco). A ponte le o token do mesmo lugar que os hooks usam para falar
+ com a API ( LoadBearer : ambiente injetado pelo Portal, senao a sessao do usuario
+ logado) e o anexa a cada requisicao. Relido por chamada, o login renovado no Portal vale sem
+ reiniciar o harness.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/McpGateway/McpGatewayProxy.cs:20</code></td></tr><tr><td><a href="classes/hooks/bearerfromsessionhandler.html"><code>BearerFromSessionHandler</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.McpGateway</td><td>Anexa o Bearer da sessao a cada requisicao ao gateway. Sem sessao valida a requisicao sai
+   sem cabecalho e o gateway responde 401, que o harness mostra; inventar credencial aqui nao e
+   opcao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/McpGateway/McpGatewayProxy.cs:144</code></td></tr><tr><td><a href="classes/hooks/reconnectinggatewayclient.html"><code>ReconnectingGatewayClient</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.McpGateway</td><td>Cliente do gateway  /mcp  que se reconecta quando a sessao MCP se perde.
+A sessao do transporte HTTP do MCP vive na memoria da API. Quando a API reinicia (todo
+  start-workflow-ai  derruba e sobe os servicos), o gateway passa a responder 404 ao id de
+ sessao antigo, e a ponte, que criava o cliente uma vez so, seguia mandando esse id ate o
+ harness fechar: toda tool do gateway falhava com &quot;An error occurred invoking&quot;, sem detalhe.
+ Medido em 13/10/2026: POST /mcp com 404 logo depois de cada reinicio.
+So reconecta e repete quando o erro e de sessao perdida (404 do gateway, transporte
+ fechado). Nesse caso a requisicao nao chegou a executar a tool, entao repetir uma vez nao
+ duplica efeito. Qualquer outro erro sobe como veio.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/McpGateway/ReconnectingGatewayClient.cs:19</code></td></tr><tr><td><a href="classes/hooks/hookprotocol.html"><code>HookProtocol</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Protocol</td><td>Adaptador do protocolo de hooks — MULTI-PROVIDER (Claude Code, Codex CLI,
+ Gemini CLI e GitHub Copilot CLI).
+ Entrada (stdin JSON), variacoes aceitas:
+   - Claude Code / Codex / Gemini: tool_name + tool_input + session_id + hook_event_name
+   - Copilot CLI (camelCase):      toolName  + toolArgs  + sessionId
+ Saida:
+   - exit 0  = segue o fluxo;
+   - exit 2  = bloqueia a tool call, com o motivo no stderr;
+   - contexto para o proximo turno = JSON UNICO no stdout. Claude Code, Codex e
+     Gemini leem {&quot;hookSpecificOutput&quot;:{&quot;hookEventName&quot;:...,&quot;additionalContext&quot;:...}};
+     o Copilot CLI so le {&quot;additionalContext&quot;:...} no topo. Nao da para mandar os
+     dois a todos: o Codex recusa campo desconhecido no topo (a saida inteira falha).
+     Por isso o formato segue o do payload: camelCase e Copilot. Nunca escrever
+     texto plano no stdout — o Gemini exige stdout JSON-only.
+ Toda leitura e tolerante a falha — hook nunca quebra por payload invalido.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Protocol/HookProtocol.cs:28</code></td></tr><tr><td><a href="classes/hooks/mongoreferencebaseexportsource.html"><code>MongoReferenceBaseExportSource</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.ReferenceBaseExport</td><td>Leitura do banco do produto com as mesmas consultas do worker-product
+ ( BudgetAllocationReadOnlyRepository ,  BudgetCycleToDashboardRepository ,
+  PermissionDataAccessDTOExtensions ,  CostCenterGroupRepository ). So le: nenhum
+ metodo grava. Guids em representacao CSharpLegacy (binario subtype 3), como no produto.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/ReferenceBaseExport/MongoReferenceBaseExportSource.cs:15</code></td></tr><tr><td><a href="classes/hooks/productmongoconnection.html"><code>ProductMongoConnection</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.ReferenceBaseExport</td><td>Conexao ao banco do produto a partir das variaveis de ambiente do operador:
+  MONGO_{AMBIENTE}_CONNECTIONSTRING ,  MONGO_{AMBIENTE}_PWD  e  MONGO_{AMBIENTE}_TENANT
+ (o tenant e o nome do banco). A string pode vir exportada do Studio 3T: os parametros
+  3t.* , que o driver recusa, sao descartados, e a senha e inserida quando a string so
+ traz o usuario. A leitura usa  SecondaryPreferred , como os repositorios read-only do worker.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/ReferenceBaseExport/ProductMongoConnection.cs:12</code></td></tr><tr><td><a href="classes/hooks/harnessmodestore.html"><code>HarnessModeStore</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.State</td><td>Respostas do harness em  ~/.peoplebudget/harness/&lt;sessao&gt;.json .
+Fica na pasta do usuario, e nao no repositorio, porque e estado de uma sessao desta
+ maquina: nada ali deve ir para o git nem para a Sincronizacao do Ambiente. Arquivos com mais de
+ sete dias sao apagados ao gravar um novo, para a pasta nao crescer com sessoes encerradas.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/State/HarnessModeStore.cs:15</code></td></tr><tr><td><a href="classes/hooks/modelcallcounterfile.html"><code>ModelCallCounterFile</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.State</td><td>Contador em  ~/.peoplebudget/model-calls/&lt;sessao&gt;.count . Tolerante a falha: IO
+ quebrado devolve 0, e o hook deixa a chamada passar. Guardrail que trava o agente por erro
+ de disco seria pior que o teto ausente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/State/ModelCallCounterFile.cs:13</code></td></tr><tr><td><a href="classes/hooks/peoplebudgethomestate.html"><code>PeopleBudgetHomeState</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.State</td><td>Adaptador do estado local em ~/.peoplebudget: active-execution.json (escrito pelo
+ track_activity, com leitura + merge de flags de dedupe) e o Bearer da sessao do
+ usuario logado. Toda leitura e tolerante a falha (retorna null) — hook nunca quebra.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/State/PeopleBudgetHomeState.cs:22</code></td></tr><tr><td><a href="classes/hooks/usagesessionfile.html"><code>UsageSessionFile</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.State</td><td>Numeracao das sessoes do harness por execucao, em  ~/.peoplebudget/usage/{execucao}.json
+ ( {&quot;sessions&quot;: [&quot;sessao-a&quot;, &quot;sessao-b&quot;]} ). A posicao na lista e a ordem da etapa.
+Fica por EXECUCAO, e nao no  active-execution.json , porque aquele arquivo e
+ reescrito quando o  start-harness  retoma a mesma execucao: a numeracao recomecaria em 1
+ e a sessao nova sobrescreveria o acumulado da anterior. Nao guarda token nem credencial.
+Guarda tambem, em  sources , o id e o arquivo de cada sessao, para o  end-activity
+ reler o consumo fora de um hook. E so cursor: o consumo em si vive no banco, na execucao.
+Falha de leitura ou escrita devolve 1: no pior caso duas sessoes dividem a etapa, e o
+ hook nunca deixa de rodar por causa disso.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/State/UsageSessionFile.cs:23</code></td></tr><tr><td><a href="classes/hooks/workspacerecord.html"><code>WorkspaceRecord</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.State</td><td>Conteudo de ~/.peoplebudget/workspace.json (RIC-219).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/State/WorkspaceFile.cs:6</code></td></tr><tr><td><a href="classes/hooks/workspacefile.html"><code>WorkspaceFile</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.State</td><td>Caminho do subprojeto PADRAO materializado em  ~/.peoplebudget/workspace.json
+ (RIC-219).
+ Existe porque o guardrail precisa achar a pasta  .ai/  quando NADA mais aponta
+ para ela: a variavel do harness so existe dentro do Claude Code, e subir a arvore
+ so funciona se o processo ja nasceu dentro do repo. Este arquivo e o terceiro
+ fallback — e o unico que sobrevive a estar fora do repo.
+ Escrito exclusivamente pelo subcomando  sync-workspace  (componente LOCAL).
+ A leitura e OFFLINE por contrato: hook nunca chama API para decidir se bloqueia.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/State/WorkspaceFile.cs:26</code></td></tr><tr><td><a href="classes/hooks/workspacesynchronizer.html"><code>WorkspaceSynchronizer</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.State</td><td>Subcomando  ma-hooks sync-workspace  (RIC-219): le na API o repositorio que
+ centraliza a IA do projeto ativo — o subprojeto marcado como centralizador (RIC-235) e,
+ na falta dele, o subprojeto padrao do catalogo — e materializa o caminho em
+  ~/.peoplebudget/workspace.json .
+ E o UNICO ponto do sistema que fala com a rede para descobrir a raiz do repositorio.
+ Roda no start do ambiente (start-workflow-ai), quando ha token e API no ar; dali em
+ diante os hooks leem so o arquivo. Nunca falha o processo que o chamou: sem token,
+ sem API ou sem caminho cadastrado, explica o que falta e sai com 0 — o guardrail
+ continua com os fallbacks que ja tinha.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/State/WorkspaceSynchronizer.cs:17</code></td></tr><tr><td><a href="classes/hooks/chainedusersessionreader.html"><code>ChainedUserSessionReader</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</td><td>Tenta os leitores de sessao EM ORDEM e devolve o primeiro que resolver (RIC-267).
+A ordem nao e arbitraria. O ambiente do processo vem primeiro porque, quando o Portal
+ dispara a CLI, ELE sabe de quem e a execucao — e essa identidade e mais confiavel que a do
+  config.json , que guarda o ultimo login feito naquele projeto. Inverter a ordem faria o
+ hook agir com a identidade errada logo depois de uma troca de usuario.
+Quando nenhum resolve, o diagnostico devolvido reune o motivo de CADA um. Um hook que
+ so diz &quot;sem token&quot; obriga quem opera a adivinhar se faltou login, se o arquivo sumiu ou se a
+ credencial nao abre — e as tres tem conserto diferente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Tools/ChainedUserSessionReader.cs:17</code></td></tr><tr><td><a href="classes/hooks/configfileusersessionreader.html"><code>ConfigFileUserSessionReader</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</td><td>Le a credencial da secao  Authentication  do  .ai/&lt;slug&gt;/config.json  (RIC-267).
+ Por que existe.  O hook roda fora de qualquer sessao do Portal. Quando o Portal
+ dispara a CLI, ele injeta o token no ambiente do processo e o
+ EnvironmentUserSessionReader resolve tudo. Mas num terminal aberto a mao nao ha
+ ambiente injetado, e ate aqui o hook simplesmente nao tinha autenticacao — era o problema.
+ Relacao com a RIC-260.  Aquela atividade removeu, de proposito, o
+  FileUserSessionReader , que lia um Bearer em TEXTO CLARO de
+  ~/.peoplebudget/sessions/{userId}.env , e proibiu fallback para arquivo. A objecao era
+ credencial legivel em disco, num produto cujo destino e VPS multiusuario. Aqui o que esta no
+ arquivo e um token CIFRADO com o key ring da maquina: quem abrir o arquivo nao le nada
+ aproveitavel. E por isso que este fallback existe e aquele nao podia existir.
+ Ordem.  Este leitor e o SEGUNDO. O ambiente do processo continua vindo primeiro:
+ quando o Portal dispara a CLI, ele sabe de quem e a execucao, e essa identidade e mais
+ confiavel que a do arquivo — que e do ultimo login feito naquele projeto.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Tools/ConfigFileUserSessionReader.cs:27</code></td></tr><tr><td><a href="classes/hooks/configloader.html"><code>ConfigLoader</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</td><td>Resolve TrackingConfig a partir de VARIAVEIS DE AMBIENTE
+ (paridade com o  .ai/_shared/tools/_tracking.py  introduzido na RIC-63 T01b, que
+ tirou o bloco  tracking  do  .ai/config.json ):
+     PEOPLEBUDGET_ENV  = local | hml | prod (default local).
+     PEOPLEBUDGET_BASE_URL  = override da base URL do ambiente atual.
+ Rotas da API sao contrato fixo. Fallback tolerante ao bloco  tracking  do
+ config.json legado, se ainda existir.
+ Credenciais NAO moram mais aqui: desde a RIC-136 o hook nao autentica — le a sessao
+ gravada pelo Portal (Shared.Auth.UserSessionFile).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Tools/ConfigLoader.cs:21</code></td></tr><tr><td><a href="classes/hooks/environmentusersessionreader.html"><code>EnvironmentUserSessionReader</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</td><td>Le a sessao do usuario do AMBIENTE do processo, nunca do disco (RIC-260).
+Quem dispara a CLI injeta as variaveis em  ProcessStartInfo.Environment ; o
+  ma-hooks , processo neto, herda. E o mesmo mecanismo usado para os PATs de Jira e
+ Azure DevOps: o segredo nao toca o disco em nenhum momento. O token da propria aplicacao
+ era a excecao que faltava.
+Substitui o  FileUserSessionReader , que lia
+  ~/.peoplebudget/sessions/{userId}.env  — arquivo com Bearer JWT em texto claro. A
+ premissa da RIC-136 que autorizava isso (&quot;a aplicacao roda na maquina do proprio usuario,
+ a protecao e a permissao do arquivo&quot;) vale no desktop de uma pessoa e e falsa em VPS
+ multiusuario, que e o destino do produto.
+ Nao ha fallback para arquivo.  Fallback silencioso reintroduziria a credencial
+ em disco no primeiro caminho que esquecesse de injetar o ambiente — e o modo de falha
+ seria invisivel, porque tudo continuaria funcionando. A ausencia e reportada com a razao,
+ para que o diagnostico aponte o spawn e nao a autenticacao.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Tools/EnvironmentUserSessionReader.cs:25</code></td></tr><tr><td><a href="classes/hooks/fileusersessionreader.html"><code>FileUserSessionReader</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</td><td>Le a sessao gravada pelo Portal em  ~/.peoplebudget/sessions/{userId}.env
+ (RIC-136). Substitui o antigo  FileTokenStore , que cacheava um token por
+ AMBIENTE — logo, compartilhado entre pessoas na mesma conta de sistema operacional.
+ A resolucao e explicita e nesta ordem:
+     PEOPLEBUDGET_SESSION_USER  — injetado pelo backend no spawn da CLI, que
+   sabe de quem e a execucao;
+    ponteiro  sessions/current , reescrito a cada login — cobre o terminal
+   aberto a mao pelo proprio usuario;
+    nada: a ausencia e reportada com a razao, nunca suprimida.
+ Escolher &quot;o arquivo mais recente&quot; foi descartado de proposito: apos uma troca de
+ usuario o hook agiria com a identidade errada — o problema que a RIC-136 elimina.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Tools/FileUserSessionReader.cs:23</code></td></tr><tr><td><a href="classes/hooks/httpapiclient.html"><code>HttpApiClient</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</td><td>Cliente HTTP unico das tools de tracking. Resolve base URL (endpoints[env]) e Bearer da
+ sessao do usuario logado (IUserSessionReader). Nunca lanca: falha de rede
+ vira ApiResponse com  Status = 0  e  Error .
+ Ate a RIC-136 um 401 disparava re-login automatico com usuario e senha de variavel de
+ ambiente. Isso saiu junto com a senha: sem credencial guardada nao ha como renovar, entao
+ 401 passa a significar &quot;faca login no Portal&quot; — dito explicitamente, para nao virar um
+ erro opaco no meio de um workflow.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Tools/HttpApiClient.cs:18</code></td></tr><tr><td><a href="classes/hooks/localmirror.html"><code>LocalMirror</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</td><td>Espelho da execucao em  ~/.peoplebudget/users/{userId}/tracking/{ISSUE}.json
+ (JsonNode, AOT-safe).
+Mora na home do usuario, e nao mais sob a raiz do repositorio, para ter o MESMO
+ escopo do estado da execucao ativa (RIC-240). Enquanto os dois divergiam, uma atividade
+ iniciada no repositorio principal e continuada num worktree perdia o espelho no caminho:
+ o  start-step  procurava na raiz do worktree, nao achava e recusava com &quot;atividade nao
+ iniciada&quot; — mesmo com a execucao registrada, ativa e visivel no portal.
+A RIC-260 desceu o espelho para  users/{userId} , alinhando-o ao
+  active-execution.json , que ja era segregado. Enquanto o espelho ficou global, o
+ tracking de uma conta era visivel — e sobrescrivivel — pelas demais contas da mesma
+ maquina; na maquina onde isto foi escrito sao cinco.
+Nao ha perda de versionamento nisso:  data/**  ja era gitignored (com excecao
+ apenas para  .md ), entao o espelho nunca foi artefato do repositorio — apenas
+ parecia, por morar ao lado dos documentos da atividade.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Tools/LocalMirror.cs:36</code></td></tr><tr><td><a href="classes/hooks/processrunner.html"><code>ProcessRunner</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</td><td>Execucao de processos externos (git, dotnet) e gestao de porta local. Isola o
+  subprocess  cross-platform de  validate_branches.py  (git) e
+  ensure_tracking_api.py  (health + subir/matar a API). Nunca lanca.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Tools/ProcessRunner.cs:11</code></td></tr><tr><td><a href="classes/hooks/projectpaths.html"><code>ProjectPaths</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</td><td>Adaptador sobre HookEnvironment.ProjectRoot.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Tools/ProjectPaths.cs:6</code></td></tr><tr><td><a href="classes/hooks/systemclock.html"><code>SystemClock</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Hooks.Infrastructure.Tools</td><td>Relogio real: hora do sistema + espera por Thread.Sleep.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Hooks/Infrastructure/Tools/SystemClock.cs:6</code></td></tr></tbody></table></div></section><footer><p>Conteudo vinculado ao codigo deste checkout. Instrucoes do projeto, permissoes e estado real da operacao continuam sendo verificados no sistema.</p><p><a href="../manual/index.html">Guia passo a passo</a> · <a href="index.html">Documentacao tecnica</a> · Revisao 30/10/2026</p></footer></main></div><dialog id="image-dialog"><button type="button" data-close-image aria-label="Fechar imagem">Fechar</button><img alt=""><p></p></dialog></body></html>

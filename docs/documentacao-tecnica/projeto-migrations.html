@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PeopleBudget.Orchestrator.Migrations · Workflow AI</title><meta name="description" content="Executavel e scripts versionados que evoluem o banco e os cadastros do sistema."><link rel="stylesheet" href="../assets/guide.css"><script defer src="../assets/search-index.js"></script><script defer src="../assets/guide.js"></script></head>
+<body data-guide="tecnica" data-search-root="../"><a class="skip" href="#conteudo">Ir para o conteudo</a><header class="toolbar"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">W</span><span>Workflow AI<small>Documentacao tecnica</small></span></a><div class="toolbar-actions"><a href="../manual/index.html">Guia do usuario</a><a href="index.html">Documento tecnico</a><button type="button" data-theme aria-label="Alternar tema">Tema</button><button type="button" data-print>Imprimir</button></div></header>
+<div class="layout"><aside class="sidebar"><form role="search" class="search-form"><label for="doc-search">Buscar nos dois guias</label><input id="doc-search" type="search" placeholder="Modulo, classe, metodo..." autocomplete="off"><button type="submit">Buscar</button></form><div id="search-results" aria-live="polite" hidden></div><nav aria-label="Navegacao do guia"><a href="index.html">Inicio deste guia</a><h3>Guias</h3><a href="guia-skills-agentes-tools.html" >Skills, agentes e tools</a><h3>Processos</h3><a href="processo-liberacao-usuario.html">Liberacao de usuario e escopo</a><a href="processo-configuracao-pessoal.html">Configuracao pessoal, provedores e credenciais</a><a href="processo-sincronizacao.html">Sincronizacao do Ambiente e do Catalogo</a><a href="processo-pergunte-para-a-ia.html">Pergunte para IA e evidencia recuperada</a><a href="processo-analise-de-negocio.html">Analise de negocio da ISSUE</a><a href="processo-analise-tecnica.html">Analise tecnica, codigo e tarefas com aceite</a><a href="processo-rag.html">RAG: fontes, embeddings, BM25 e isolamento</a><a href="processo-execucao-de-atividade.html">Execucao da atividade: Harness e servidor</a><a href="processo-code-review.html">CodeReviewer fullstack e template central</a><a href="processo-mongo-review.html">Gate MongoDB e metrica de eficiencia</a><a href="processo-scripts-de-banco.html">Scripts de banco: placeholders, execucao em background e dry-run</a><a href="processo-gateway-mcp.html">Gateway MCP: ponte do harness, paridade com o Portal e banco de controle</a><a href="processo-diagnostico.html">Observabilidade, diagnostico e verificacao</a><h3>Projetos e classes</h3><a href="classes.html">Indice de todos os tipos</a><a href="projeto-api.html">API</a><a href="projeto-agentframework.html">AgentFramework</a><a href="projeto-analyzers.html">Analyzers</a><a href="projeto-application.html">Application</a><a href="projeto-domain.html">Domain</a><a href="projeto-hooks.html">Hooks</a><a href="projeto-infrastructure.html">Infrastructure</a><a href="projeto-migrations.html">Migrations</a><a href="projeto-rag.html">RAG</a><a href="projeto-rag-api.html">RAG.Api</a><a href="projeto-shared.html">Shared</a><a href="projeto-web.html">Web</a><a href="projeto-worker.html">Worker</a><a href="frontend.html">Frontend: componentes e hooks</a><a href="endpoints.html">Endpoints e contratos HTTP</a></nav></aside>
+<main id="conteudo" class="article"><nav class="breadcrumb" aria-label="Trilha"><a href="index.html">Documento tecnico</a><span aria-hidden="true">/</span><span>PeopleBudget.Orchestrator.Migrations</span></nav><p class="eyebrow">Revisao 30/10/2026 · HTML local · fontes do checkout</p><h1>PeopleBudget.Orchestrator.Migrations</h1><p class="lead">Executavel e scripts versionados que evoluem o banco e os cadastros do sistema.</p><details class="page-toc" open><summary>Nesta pagina · 5 secoes</summary><nav aria-label="Secoes desta pagina"><a href="#secao-1">O que e e para que serve</a><a href="#secao-2">Quem utiliza</a><a href="#secao-3">Dependencias de projeto</a><a href="#secao-4">Namespaces e responsabilidades</a><a href="#secao-5">Classe a classe, contrato a contrato</a></nav></details><section><h2 id="secao-1">O que e e para que serve</h2><p>Aplica mudancas de schema/catalogo com versao e registro de execucao.</p><p>A classe de uma migration nao comprova que ela esteja aplicada em todo ambiente; o estado do banco precisa ser conferido na operacao.</p><div class="stats"><div><strong>83</strong><span>tipos declarados</span></div><div><strong>273</strong><span>metodos explicitos</span></div><div><strong>78</strong><span>arquivos fonte</span></div></div></section><section><h2 id="secao-2">Quem utiliza</h2><ul><li>Manutencao: aplicado pelo executavel de migrations no banco configurado.</li><li>Chat/CLI: operador pode conduzir a manutencao autorizada; nao e um passo automatico de conversa.</li><li>MAF: consome o estado resultante do cadastro; nao executa a migration por ela existir.</li></ul></section><section><h2 id="secao-3">Dependencias de projeto</h2><ul><li>PeopleBudget.Orchestrator.Domain</li></ul></section><section><h2 id="secao-4">Namespaces e responsabilidades</h2><ul><li></li><li>PeopleBudget.Orchestrator.Migrations.Core</li><li>PeopleBudget.Orchestrator.Migrations.Scripts</li></ul></section><section><h2 id="secao-5">Classe a classe, contrato a contrato</h2><p>Cada nome abre uma pagina propria com propriedades, construcao, metodos, condicoes, operacoes chamadas e referencias de origem. Classes parciais e tipos homonimos mantem a identificacao de fonte.</p><div class="table-wrap"><table><thead><tr><th scope="col">Tipo</th><th scope="col">Declaracao</th><th scope="col">Namespace</th><th scope="col">Responsabilidade</th><th scope="col">Fonte</th></tr></thead><tbody><tr><td><a href="classes/migrations/program.html"><code>Program</code></a></td><td>ClassDeclaration</td><td></td><td>Tipo Program do projeto Migrations, declarado em src/backend/PeopleBudget.Orchestrator.Migrations/Program.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Program.cs:169</code></td></tr><tr><td><a href="classes/migrations/imigration.html"><code>IMigration</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Core</td><td>Contrato IMigration declarado no namespace PeopleBudget.Orchestrator.Migrations.Core. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Core/IMigration.cs:3</code></td></tr><tr><td><a href="classes/migrations/migrationrunner.html"><code>MigrationRunner</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Core</td><td>Tipo MigrationRunner do projeto Migrations, declarado em src/backend/PeopleBudget.Orchestrator.Migrations/Core/MigrationRunner.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Core/MigrationRunner.cs:6</code></td></tr><tr><td><a href="classes/migrations/imongomigrationcontext.html"><code>IMongoMigrationContext</code></a></td><td>InterfaceDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Core</td><td>Contrato IMongoMigrationContext declarado no namespace PeopleBudget.Orchestrator.Migrations.Core. Define a superficie que os consumidores podem solicitar, com as assinaturas detalhadas nesta pagina.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Core/MongoMigrationContext.cs:6</code></td></tr><tr><td><a href="classes/migrations/mongomigrationcontext.html"><code>MongoMigrationContext</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Core</td><td>Tipo MongoMigrationContext do projeto Migrations, declarado em src/backend/PeopleBudget.Orchestrator.Migrations/Core/MongoMigrationContext.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Core/MongoMigrationContext.cs:12</code></td></tr><tr><td><a href="classes/migrations/seedresources.html"><code>SeedResources</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Core</td><td>Le os arquivos de dado embutidos em  Seed/  como recurso do assembly.
+ O conteudo esta em Extended JSON canonico (o mesmo formato que o mongosh
+ exporta com  EJSON.stringify(..., { relaxed: false }) ), entao BinData
+ subtipo 3 (CSUUID), datas e inteiros de 32/64 bits voltam com o tipo BSON
+ exato que tinham no banco de origem. Nao ha conversao manual de tipo em
+ lugar nenhum: o que saiu do banco e o que entra.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Core/SeedResources.cs:15</code></td></tr><tr><td><a href="classes/migrations/skillseedattachments.html"><code>SkillSeedAttachments</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Core</td><td>Anexos de skill da carga inicial: os arquivos de  Seed/skill-attachments/&lt;skill&gt;/ ,
+ embutidos como  skill-attachment:&lt;skill&gt;\&lt;caminho&gt; , viram anexos da skill de
+ mesmo nome no banco.
+Fica fora de uma migration so porque precisa rodar mais de uma vez. A M006 fez a carga,
+ mas rodou neste banco quando so parte dos arquivos estava na pasta; como a versao ficou
+ marcada como aplicada, o resto nunca entrou, e o  template.md  do extrator do TDN nao
+ chegava ao disco. Rodar de novo e seguro: anexo ja presente com o mesmo caminho nao e
+ sobrescrito, porque o banco e a verdade e a carga so preenche o que falta.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Core/SkillSeedAttachments.cs:18</code></td></tr><tr><td><a href="classes/migrations/m001-schema.html"><code>M001_Schema</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Estrutura completa do banco: cria toda colecao e todo indice que o sistema usa.
+ O manifesto vive em  Seed/indexes.json  no formato nativo do comando
+  createIndexes  do MongoDB — a mesma especificacao que  getIndexes()
+ devolve, sem tradutor no meio. Nenhuma opcao de indice (unique, sparse,
+ partialFilterExpression, weights, default_language, language_override) se
+ perde numa camada de mapeamento porque nao existe camada de mapeamento.
+ Idempotente: colecao que ja existe nao e recriada, e  createIndexes
+ com especificacao identica a uma ja aplicada e um no-op no servidor.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M001_Schema.cs:19</code></td></tr><tr><td><a href="classes/migrations/m002-seedcatalogs.html"><code>M002_SeedCatalogs</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Carga inicial de dado: os catalogos globais que o sistema precisa para
+ funcionar, mais o projeto e o usuario de bootstrap.
+ Os catalogos vem dos arquivos de  Seed/ , exportados do estado final
+ do banco. Todos tem  projectId  nulo — sao globais, nao pertencem a
+ projeto nenhum — entao a ordem entre eles so importa para as FKs internas:
+ agentes apontam para  llm_providers  e  prompt_forms , e skills
+ se ligam a  mcp_servers  por nome.
+ O projeto e o usuario de bootstrap existem por uma razao estrutural: a
+ identidade no orquestrador e POR PROJETO (email, senha e papeis vivem em
+  users.projects[] ) e o login exige uma membership com projectId para
+ emitir o JWT. Base sem projeto e sem usuario nao tem por onde entrar — nao
+ ha fluxo de primeiro acesso que crie o primeiro admin, porque aprovar
+ solicitacao de acesso ja exige um admin.
+ A senha NUNCA vem de arquivo: sai de  INITIAL_ADMIN_PASSWORD , com um
+ default de troca obrigatoria e aviso no console quando a variavel falta.
+ Idempotente: tudo e upsert por _id, e o projeto tambem e procurado por slug
+ (indice unico) antes de inserir.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M002_SeedCatalogs.cs:32</code></td></tr><tr><td><a href="classes/migrations/m003-dropcodeknowledge.html"><code>M003_DropCodeKnowledge</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Remove as colecoes da lane de codigo do RAG, aposentada na RIC-253.
+ A lane indexava repositorios inteiros em chunks sintaticos (Roslyn para C#,
+ parser proprio para TypeScript) e nunca devolveu um resultado: o painel de
+ saude do indice reportava  totalChunks: 0  e  totalRepositories: 0
+ em producao. Codigo de indexacao, recuperacao, telas e endpoints existiam
+ para alimentar uma lane vazia — e cada leitura de conhecimento pagava o
+ custo de consultar duas colecoes sem documento algum.
+ O  M001_Schema  ja nao cria essas colecoes; esta migration apaga o que
+ ficou nas bases que rodaram o schema anterior.
+ Idempotente: colecao ausente e ignorada. Sem  DownAsync  util — nao ha
+ dado a restaurar, e o indexador que preencheria as colecoes nao existe mais.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M003_DropCodeKnowledge.cs:23</code></td></tr><tr><td><a href="classes/migrations/m004-dropreusableknowledgelanes.html"><code>M004_DropReusableKnowledgeLanes</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Remove as colecoes das lanes de conhecimento REUTILIZAVEL do RAG: padrao de solucao
+ ( rag_solution_patterns ) e playbook ( rag_playbooks ).
+Diferente da lane de codigo aposentada pela  M003 , aqui nao havia defeito: o
+  MemoryDistiller  rodava ao fim de cada execucao, promovia corretamente quando as
+ condicoes eram atendidas, e o  RagRetriever  consultava as duas lanes a cada busca. A
+ promocao exigia  Status == Completed  mais build e teste bem-sucedidos.
+O que faltava era o gatilho. Medido em 10/09/2026, em 95 execucoes concluidas: ZERO
+ tinham acao  repository.build  ou  repository.test  com sucesso. As duas acoes
+ ocorriam - 20 de cada - e todas as 40 gravaram  status=&quot;Skipped&quot; . Nao era erro de
+ comparacao de texto, porque  &quot;Success&quot;  aparece em 76 outras acoes: a automacao de build
+ e teste simplesmente nunca executa. Logo a promocao nunca acontecia e as duas colecoes
+ ficaram vazias desde sempre, enquanto cada busca pagava para consulta-las.
+O que se perde: a capacidade de promover padrao e playbook se a automacao de build e
+ teste for ligada no futuro. Foi decisao do operador, ciente disso. A lane EPISODICA
+ ( rag_execution_memories ) permanece - ela nao depende de promocao, e tem conteudo.
+Idempotente: colecao ausente e ignorada.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M004_DropReusableKnowledgeLanes.cs:29</code></td></tr><tr><td><a href="classes/migrations/m005-seedbootstrapdocument.html"><code>M005_SeedBootstrapDocument</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>AGENTS.md por projeto (RIC-280): cria a colecao  bootstrap_documents , o indice unico
+ (projeto, arquivo) e o MODELO COMPARTILHADO do  AGENTS.md  a partir do proprio
+  AGENTS.md  da raiz do repositorio, embutido neste projeto por Link no csproj como
+  Seed/AGENTS.template.md  — o texto com os marcadores  {{PROJECT}} ,
+  {{WORKFLOWS}} ,  {{AGENTS}} ,  {{MCP_SERVERS}}  e  {{VERSION}} . Uma
+ fonte so: o arquivo versionado e a carga inicial sao o mesmo texto.
+ O documento de cada projeto NAO e criado aqui: ele nasce na primeira renderizacao (login
+ do usuario ou Sincronizacao do Ambiente), porque depende do catalogo do projeto naquele
+ momento.
+ Idempotente e NAO destrutiva: o modelo so e inserido se ainda nao existir. Quem ja editou o
+ modelo pelo Portal nao o perde ao rodar as migrations de novo — o banco e a verdade, e o
+ arquivo embutido e so a carga inicial.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M005_SeedBootstrapDocument.cs:23</code></td></tr><tr><td><a href="classes/migrations/m006-skillsperproject.html"><code>M006_SkillsPerProject</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Skills por projeto (RIC-281). Quatro ajustes, todos idempotentes:
+ 1. Indice de  skills : o nome deixa de ser unico no mundo e passa a ser unico por
+    (projeto, nome) —  jira-connector  pode existir compartilhada e, noutro projeto,
+    com texto proprio.
+ 2.  jira-search ,  jira-get-issue  e  jira-add-comment  ganham
+     tracker:jira  em  requires : estavam universais e iam para projeto Linear.
+ 3. Anexos: os arquivos auxiliares que viviam versionados em  .ai/_shared/skills/
+    (templates, referencias,  agents/openai.yaml ) entram no documento da skill, porque a
+    pasta deixou de ser versionada e passou a ser projecao do banco por projeto.
+ 4. Projetos sem tracker/repositorio declarados herdam o provedor mais comum entre as
+    configuracoes pessoais dos seus membros — a escolha ja existia, so estava na pessoa
+    errada.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M006_SkillsPerProject.cs:22</code></td></tr><tr><td><a href="classes/migrations/m007-droplegacybootstraptemplates.html"><code>M007_DropLegacyBootstrapTemplates</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Remove de  prompt_templates  os documentos com  groupBy = &quot;bootstrap&quot;
+ ( AGENTS.md ,  CLAUDE.md ,  GEMINI.md ,  copilot-instructions.md , de 29/07/2026).
+ Eram a fonte da antiga familia  bootstrap , apagada na RIC-264. Desde entao nenhum codigo
+ os le, mas eles continuavam aparecendo na tela Modelos de Prompt como se fossem a verdade do
+ AGENTS.md — sem os marcadores da RIC-280 e com texto de julho. O modelo vigente vive em
+  bootstrap_documents  (M005) e e o que a tela passa a mostrar.
+ Idempotente. Nao ha rollback que recrie o texto: ele esta no historico do git.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M007_DropLegacyBootstrapTemplates.cs:18</code></td></tr><tr><td><a href="classes/migrations/m008-leanbootstraptemplate.html"><code>M008_LeanBootstrapTemplate</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Modelo enxuto do AGENTS.md e textos dos hooks de sessao sem a pergunta de modo.
+ O modelo anterior carregava historico de decisoes, referencias a ISSUEs e uma tabela de
+ secoes por &quot;modo de trabalho&quot; que so faziam sentido quando o arquivo era unico para todos os
+ projetos. Com um documento por projeto e uma conta por projeto, nada disso tem leitor: so
+ consome tokens do prompt. O novo modelo traz cabecalho de versao, autor e data, os passos de
+ inicio da sessao (token do harness, subida do ambiente, versao do arquivo, ISSUE e workflow) e
+ os marcadores do catalogo.
+ Substitui o texto do modelo compartilhado e dos dois templates de hook pelo texto embutido.
+ Idempotente. Os documentos de projeto sao re-renderizados no proximo login ou sincronizacao,
+ porque o nucleo da renderizacao muda.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M008_LeanBootstrapTemplate.cs:21</code></td></tr><tr><td><a href="classes/migrations/m009-copilotautomodel.html"><code>M009_CopilotAutoModel</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Modelo  auto  como padrao do provider Copilot.
+ A CLI do Copilot aceita  --model auto  em qualquer plano ou politica de conta: ela
+ escolhe o modelo. Os nomes explicitos do catalogo ( gpt-5.4 ,  claude-opus-4.8 ...)
+ so valem para contas cujo plano libera aquele modelo, e quando o padrao do provider e um
+ nome que a conta logada na CLI nao tem, todo disparo pelo Copilot e recusado no preflight
+ desde o boot do worker. Com  auto  no catalogo e como padrao, o provider funciona com
+ qualquer conta; os nomes explicitos continuam disponiveis para o agente que os fixar.
+ Idempotente: so insere  auto  quando ausente, e so troca o padrao quando ele nao e
+  auto . Aplica a todo provider chamado  copilot , compartilhado ou de projeto.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M009_CopilotAutoModel.cs:20</code></td></tr><tr><td><a href="classes/migrations/m010-dropstalecatalogconfigfiles.html"><code>M010_DropStaleCatalogConfigFiles</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Remove de  catalog_files  os  config.json  de projeto cujo prefixo nao bate com o
+ slug de nenhum projeto cadastrado.
+ O nome do item e  &lt;slug&gt;/config.json  e o slug e minusculo; um registro com a caixa
+ antiga do projeto (ex.:  AppMeuRH/config.json ) nunca casa com a area  .ai/appmeurh/
+ do disco, entao fica para sempre como &quot;orfao no banco&quot; na Sincronizacao de Catalogo e e
+ exportado como arquivo morto a cada Apply. O  config.json  de cada projeto e gerado a
+ partir dos aggregates pela projecao de ambiente; o registro antigo nao tem leitor.
+ Idempotente: so apaga o que nao corresponde a slug existente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M010_DropStaleCatalogConfigFiles.cs:19</code></td></tr><tr><td><a href="classes/migrations/m011-seedmissinghooktemplate.html"><code>M011_SeedMissingHookTemplate</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Semeia em  prompt_templates  o template de hook que o codigo usa e o banco nao tinha.
+ O hook  execution_state_sync  carrega a mensagem  line-abandoned-expired  do disco,
+ e o disco e projecao do banco (familia  templates , DbToFile). Sem o registro no banco o
+ arquivo versionado aparece como &quot;novo no arquivo&quot; com remocao pendente: um Prune o apagaria e
+ o hook passaria a responder &quot;mensagem indisponivel&quot;. Idempotente: so insere quando ausente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M011_SeedMissingHookTemplate.cs:15</code></td></tr><tr><td><a href="classes/migrations/m012-dropmiddleworkflow.html"><code>M012_DropMiddleWorkflow</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Remove o workflow  middle  e a skill  workflow-middle .
+ O  middle  era o  Basico  com uma etapa extra do arquiteto para criar a branch. O
+  SDD - Fullstack  cobre esse caminho com os mesmos agentes e gates em todas as etapas, e o
+ operador decidiu nao manter dois fluxos para o mesmo trabalho. Nenhuma atividade ou execucao
+ referencia o  middle ; por seguranca a migration confere antes de apagar e, se houver
+ referencia, reaponta para o  SDD - Fullstack  em vez de perder o vinculo.
+ Idempotente: so apaga o que ainda existe. As projecoes em disco ( .ai/&lt;slug&gt;/skills/
+ workflow-middle ) saem no proximo Prune ou Sincronizacao do Ambiente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M012_DropMiddleWorkflow.cs:19</code></td></tr><tr><td><a href="classes/migrations/m013-dropemptyskills.html"><code>M013_DropEmptySkills</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Remove as skills que so tem o cabecalho (nome e descricao), sem procedimento nenhum.
+ Dezesseis skills nasceram como marcador de lugar e nunca receberam corpo: uma por comando
+ ( git-status ,  git-commit ,  dotnet-build ...) ou por chamada de API
+ ( jira-get-issue ,  rag-search ...). Nenhuma estava atribuida a agente, mas todas
+ entravam na lista de skills de toda sessao de todo projeto, e a CLI podia ativa-las e receber
+ um texto vazio. O procedimento de verdade vive nas skills com corpo:  git-pr-open ,
+  git-branch-setup ,  jira-connector ,  orchestrator-db-read ,
+  code-review-quality-gate ,  weekly-leader-report .
+ So apaga a skill da lista que CONTINUA sem corpo: se alguem tiver escrito o procedimento no
+ Portal, ela fica. Atribuicoes de agente que apontem para as apagadas sao retiradas junto.
+ Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M013_DropEmptySkills.cs:23</code></td></tr><tr><td><a href="classes/migrations/m014-branchbasebyissuetype.html"><code>M014_BranchBaseByIssueType</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Skills de branch e de PR passam a seguir o fluxo do time por tipo de ISSUE.
+ A regra: Story e demais tipos nascem de  origin/&lt;branch de desenvolvimento&gt;  e o PR vai
+ para ela; Manutencao nasce de  origin/master , o PR vai para  master  e a correcao e
+ propagada pela pipeline de merge ( master -&gt; staging , depois  staging -&gt; dev ). A
+ Expedicao e o caminho inverso ( dev -&gt; staging , depois  staging -&gt; master ). O nome da
+ branch de desenvolvimento vem do contexto de PR do projeto ( targetBranch ), nao do texto.
+ As skills diziam outra coisa:  git-branch-setup  so conhecia a base  dev ,
+  git-pr-open  e os workflows abriam PR sempre contra  dev ,  backend-pr-description
+ se recusava para outro destino, e  devops-azure-gitflow  mandava basear atividade em
+  master  e usar cherry-pick. As mencoes ao workflow removido tambem saem.
+ Substitui o conteudo das seis skills pelo texto embutido e alinha a descricao do cadastro com
+ a do cabecalho, que e a que o harness usa para ativar a skill. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M014_BranchBaseByIssueType.cs:25</code></td></tr><tr><td><a href="classes/migrations/m015-leansatelliteagentstemplate.html"><code>M015_LeanSatelliteAgentsTemplate</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Modelo enxuto do bootstrap dos repositorios satelites.
+ O  AGENTS.md  pai e o do hub. O do satelite so trata o que e especifico do repositorio:
+ onde achar o hub, onde ficam as instrucoes tecnicas daquele subprojeto e onde gravar os
+ artefatos. Os wrappers  CLAUDE.md ,  GEMINI.md  e  copilot-instructions.md  do
+ satelite apenas apontam para o  AGENTS.md  local.
+ O modelo anterior repetia o gate de modo de trabalho, que deixou de existir no hub, e
+ carregava historico de decisoes. Como o satelite e lido toda vez que uma CLI abre naquele
+ repositorio, o texto extra era custo por sessao e instrucao contraditoria.
+ Substitui o conteudo de todo modelo  satellite-agents-template  cadastrado, de qualquer
+ projeto. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M015_LeanSatelliteAgentsTemplate.cs:22</code></td></tr><tr><td><a href="classes/migrations/m016-mcprequiresbytool.html"><code>M016_McpRequiresByTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Ajusta o  requires  de dois servidores MCP para o filtro por capacidade poder valer.
+ O  requires  do servidor era gravado e nao era consultado; gateway e workflow passaram a
+ aplica-lo. Dois cadastros estavam escritos de um jeito que, com o filtro ligado, esconderia
+ tools que o projeto precisa:
+ O servidor proprio do orquestrador exigia  tracker:jira  no servidor inteiro, e ele
+ serve tambem leitura de banco e tracking de workflow. Num projeto com outro tracker as vinte
+ tools sumiriam. A exigencia passou para as tres tools de Jira, no codigo do conjunto; o
+ servidor fica sem requisito.
+ O  azure-devops  exigia repositorio E tracker no Azure DevOps. Nenhum projeto usa o
+ Azure DevOps como tracker, entao o servidor nunca seria oferecido. Fica so o repositorio.
+ Idempotente: so altera o cadastro que ainda esta com o valor antigo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M016_McpRequiresByTool.cs:24</code></td></tr><tr><td><a href="classes/migrations/m017-seedmcpgatewayonlytemplate.html"><code>M017_SeedMcpGatewayOnlyTemplate</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Semeia em  prompt_templates  a mensagem do guardrail  mcp_gateway_only .
+ O guardrail bloqueia tool MCP de servidor que nao vem do gateway da API e carrega a mensagem
+  block-foreign  do disco. O disco e projecao do banco (familia  templates ,
+ DbToFile): sem o registro, o arquivo versionado apareceria como remocao pendente e um Prune
+ o apagaria. Idempotente: so insere quando ausente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M017_SeedMcpGatewayOnlyTemplate.cs:15</code></td></tr><tr><td><a href="classes/migrations/m018-seedlotcancellationskill.html"><code>M018_SeedLotCancellationSkill</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Cadastra a skill  lote-contabil-concluir-cancelamento  do HR PeopleBudget e a atribui ao
+ agente ExpertDeveloper nesse projeto.
+ A skill nasceu do script da DRHOPERACAO-947, que concluiu na mao um cancelamento de lote parado
+ em Cancelando (6). O script tinha os ids do caso fixos; a versao da skill recebe so a base do
+ cliente, o codigo do lote e a ISSUE e descobre o resto, como o worker-product faz. Os dois
+ anexos sao o script e o executor de dry-run em producao.
+ Skill e atribuicao ficam no escopo do projeto HR PeopleBudget: o agente e compartilhado, mas a
+ skill so faz sentido para o banco desse produto. Idempotente: skill existente tem conteudo e
+ anexos atualizados; atribuicao existente nao e duplicada.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M018_SeedLotCancellationSkill.cs:20</code></td></tr><tr><td><a href="classes/migrations/m019-harnessquestion.html"><code>M019_HarnessQuestion</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Pergunta &quot;Deseja utilizar o harness?&quot; como passo 0 do AGENTS.md e os dois textos que o hook
+  session_context  injeta para ela.
+ A resposta vira estado por sessao ( ma-hooks harness on|off ) que o  ma-hooks  le a
+ cada evento: com &quot;Nao&quot; so os guardrails de protecao rodam, com &quot;Sim&quot; o comando sobe o ambiente
+ do orquestrador. O modelo do AGENTS.md ganha o passo 0, e os templates  context-harness
+ (a pergunta, com o id da sessao nos comandos) e  context-harness-off  (o aviso de sessao
+ sem harness) entram em  prompt_templates . O disco e projecao do banco (familia
+  templates , DbToFile): sem o registro, os arquivos versionados apareceriam como remocao
+ pendente e um Prune os apagaria.
+ Idempotente: substitui o texto do modelo compartilhado e insere ou atualiza cada template. Os
+ documentos de projeto sao re-renderizados quando a API sobe.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M019_HarnessQuestion.cs:22</code></td></tr><tr><td><a href="classes/migrations/m020-harnessonalwaysrestarts.html"><code>M020_HarnessOnAlwaysRestarts</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Texto do &quot;Sim&quot; da pergunta do harness: o  harness on  passou a reiniciar o ambiente sempre.
+ O  start-workflow-ai  derruba os servicos que estiverem de pe, republica o  ma-hooks
+ e sobe tudo do codigo atual, e o  harness on  nao pula mais a subida quando a API
+ responde. O passo 0 do AGENTS.md e o template  context-harness  ainda diziam &quot;sobe se nao
+ estiver no ar&quot;. Esta migration troca os dois pelo texto embutido.
+ Idempotente. Os documentos de projeto sao re-renderizados quando a API sobe. A M021 tirou a
+ subida de dentro do  harness on ; o texto embutido e sempre o mais recente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M020_HarnessOnAlwaysRestarts.cs:18</code></td></tr><tr><td><a href="classes/migrations/m021-harnessyesstartsthenon.html"><code>M021_HarnessYesStartsThenOn</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>O &quot;Sim&quot; da pergunta do harness passa a ser dois comandos, nesta ordem: o
+  start-workflow-ai.exe  (publicado antes quando falta) e depois o  harness on .
+ Ate a M020 o  harness on  rodava a subida por dentro. Separados, o modelo enxerga a saida
+ da subida, roda cada comando com o tempo limite certo, e o  on  ja roda com o
+  ma-hooks  que a subida acabou de publicar. O passo 0 do AGENTS.md e o template
+  context-harness  passam a dizer isso.
+ Idempotente. O documento de cada projeto e re-renderizado na proxima subida da API ou na
+ Sincronizacao do Ambiente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M021_HarnessYesStartsThenOn.cs:19</code></td></tr><tr><td><a href="classes/migrations/m022-harnessmissinghookshint.html"><code>M022_HarnessMissingHooksHint</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Passo 0 do AGENTS.md: o que fazer quando a sessao comeca sem bloco nenhum.
+ Sem hook rodando nao ha pergunta, contexto nem id da sessao, e o passo 1 lia &quot;bloco ausente&quot;
+ como falta de token. No Codex isso acontece de verdade: os hooks do repositorio so rodam depois
+ de revisados e confiados em  /hooks . O passo 0 passa a separar os dois casos e manda nao
+ inventar o id. Substitui o texto do modelo compartilhado pelo texto embutido. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M022_HarnessMissingHooksHint.cs:15</code></td></tr><tr><td><a href="classes/migrations/m023-genericagentsandprojectfile.html"><code>M023_GenericAgentsAndProjectFile</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>AGENTS.md generico e o projeto em  .ai/&lt;slug&gt;/PROJECT.md .
+ O AGENTS.md da raiz era renderizado com o catalogo do projeto (subprojetos, workflows, agentes,
+ servidores MCP e o slug nos caminhos). Como a raiz do hub e uma so e atende muitos projetos, o
+ arquivo ficava com a cara do ultimo projeto sincronizado e errado para os outros. O AGENTS.md
+ passa a tratar so do harness e da execucao pelo Portal, e o que e do projeto ganha um modelo
+ proprio, renderizado em  .ai/&lt;slug&gt;/PROJECT.md .
+ Substitui o modelo compartilhado do AGENTS.md, cria (ou atualiza) o modelo compartilhado do
+ PROJECT.md, remove sobrescrita de projeto do AGENTS.md (que o tornaria especifico de novo) e
+ atualiza o template  context-session , que passa a citar os dois arquivos. Idempotente. Os
+ documentos de projeto sao renderizados na proxima subida da API ou Sincronizacao do Ambiente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M023_GenericAgentsAndProjectFile.cs:21</code></td></tr><tr><td><a href="classes/migrations/m024-dropmanualworkflowpaths.html"><code>M024_DropManualWorkflowPaths</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Remove os caminhos em que um workflow rodava fora do MAF.
+ Workflow executa no MAF: o grafo do banco vira  WorkflowBuilder , cada step roda,
+ grava o rastro e para nos gates. Em paralelo existiam as skills  workflow-basic  e
+  workflow-sdd-simple , um manual em texto para o modelo da CLI conduzir o fluxo sozinho,
+ registrando o step em que estava por  track_activity start-step/end-step . Era uma copia
+ do motor escrita a mao, ja divergente do banco (o  basic  tinha 5 etapas na skill e 2
+ no grafo), e o modelo podia segui-la ou nao.
+ Apaga as duas skills (e a atribuicao delas a agentes), os templates dos hooks que so existiam
+ para o registro manual de step ( workflow_step_close ,  session_end_closure  e o
+ aviso de divergencia do  execution_state_sync ) e atualiza os textos que mandavam usar a
+ skill: o passo 3 do AGENTS.md, o PROJECT.md e os templates  context-gate  e
+  context-wrong-workspace . O texto das skills apagadas nao e restaurado pelo Down.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M024_DropManualWorkflowPaths.cs:23</code></td></tr><tr><td><a href="classes/migrations/m025-restoreseedskillattachments.html"><code>M025_RestoreSeedSkillAttachments</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Recoloca os anexos de skill da carga inicial que nao entraram no banco.
+ A M006 carregou os arquivos de  Seed/skill-attachments/ , mas so os que estavam na pasta
+ quando ela rodou. Neste banco ficaram de fora o  template.md  e o  README.md  do
+ extrator do TDN, o  template.md  do relatorio semanal e a referencia do
+  code-review-quality-gate : a Sincronizacao do Ambiente nunca os gravava, e o extrator
+ do TDN falhava por nao achar o template. Idempotente: so grava o anexo cujo caminho falta.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M025_RestoreSeedSkillAttachments.cs:15</code></td></tr><tr><td><a href="classes/migrations/m026-hookeventsperproject.html"><code>M026_HookEventsPerProject</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Efetividade dos hooks por projeto:  hook_events  ganha  projectId .
+ O evento era gravado sem projeto, e a tela de efetividade somava os hooks de todos os produtos
+ num total so, que nao diz nada sobre nenhum deles. Daqui em diante a API grava o projeto em
+ cada evento (o da execucao, ou o projeto ativo do token da sessao). Esta migration atribui o
+ historico pelo que da para provar: o projeto da execucao, quando o evento tem uma; senao, o
+ projeto do usuario que o disparou, quando ele tem um vinculo ativo so. Evento sem nenhum dos
+ dois fica sem projeto e sai da tela, em vez de ser chutado para um produto.
+ Cria tambem o indice (projectId, createdAt) que a consulta da tela usa. Idempotente: so
+ atribui evento ainda sem projeto.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M026_HookEventsPerProject.cs:20</code></td></tr><tr><td><a href="classes/migrations/m027-leantechnicalrefinement.html"><code>M027_LeanTechnicalRefinement</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Refinamento tecnico enxuto, resumo no tracker e plano de testes DEV com dado real.
+ O template do refinamento tecnico pedia 15 secoes (visao macro, fluxos, estrategia de dados,
+ i18n, observabilidade, roadmap, plano por camada...) e os documentos saiam com 15 a 45 KB,
+ repetindo o refinamento de negocio que ja chega pronto. O novo template pede o que o
+ desenvolvedor usa: resumo, onde alterar (subprojeto, arquivo, classe, metodo), passo a passo
+ das tasks e o plano de testes DEV com dados reais do banco DEV (usuario, empresa, ciclo,
+ simulacao, menu), objetivo e resultado esperado. No Assistente de Especificacao o pacote SDD
+ ganha o  tracker.md , o unico documento que vai para o tracker.
+ Atualiza, sempre comparando antes de gravar (idempotente):
+  os templates de arquivo em  prompt_templates  (o do resultado do Systems Architect e
+ os tres do modo tecnico do Assistente), subindo a versao de cada um que mudar;
+  o agente  SystemsArchitect : descricao, palavras de busca, secoes da instrucao,
+ guardrails, formato de saida e reuso do SDD, copiados do  Seed/agents.json , com a
+ versao do agente subindo um patch quando algo muda;
+  no projeto  hr-peoplebudget , o bloco de instrucao que diz onde esta cada dado do
+ plano de testes no banco DEV e qual tool o le;
+  os espelhos em  catalog_files  (instrucao, guardrails e agente do Systems
+ Architect), para o arquivo em disco nao contradizer o banco.
+ Banco novo: a M002 ja carrega o seed atualizado; os templates de arquivo entram pela carga
+ inicial da Sincronizacao do Ambiente a partir de  .ai/_shared/templates .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M027_LeanTechnicalRefinement.cs:34</code></td></tr><tr><td><a href="classes/migrations/m029-toolusageguide.html"><code>M029_ToolUsageGuide</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Tools: o que faz, quando e usada e um exemplo, em portugues, no proprio cadastro.
+ A tela de Tools passou a mostrar, por tool, o que ela faz, quando e usada, um exemplo e quem a
+ usa. O cadastro so tinha o nome e a descricao que o servidor MCP anuncia no  tools/list :
+ em ingles, as vezes um manual de 40 mil caracteres ( open_drawio_xml ), as vezes uma linha
+ que repete o nome.  tools  ganha  whenToUse  e  example , e o  content  das
+ tools conhecidas vira um resumo em portugues. O texto original continua no servidor
+ ( mcp_servers.tools[].description ), que e o que o agente recebe; o catalogo  tools
+ so serve a tela e a atribuicao.
+Cobre as tools da carga inicial e as tools proprias do servidor  orchestrator , que a
+ ativacao no Portal grava no catalogo. Tool que nao esta no banco e ignorada. Idempotente: so
+ escreve na tool que ainda nao tem  whenToUse , entao o que alguem ja editou na tela fica.
+ O nome de exibicao so muda quando ainda e igual ao identificador.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M029_ToolUsageGuide.cs:23</code></td></tr><tr><td><a href="classes/migrations/toolguide-m029-toolusageguide.html"><code>ToolGuide</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Estrutura tipada ToolGuide, utilizada para transportar os campos declarados entre os consumidores desta fonte. Propriedades e parametros posicionais compoem seu contrato; nao e um processo executado isoladamente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M029_ToolUsageGuide.cs:28</code></td></tr><tr><td><a href="classes/migrations/m030-playwrighttoolusageguide.html"><code>M030_PlaywrightToolUsageGuide</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Tools do servidor  playwright : o que faz, quando e usada e exemplo, em portugues.
+ A M029 cobriu as tools da carga inicial e as do servidor  orchestrator . As 25 tools do
+  playwright  entram no catalogo quando o servidor e ativado no Portal e ficavam na tela de
+ Tools como &quot;nao cadastrado&quot;. Mesma regra da M029: idempotente, so escreve na tool que ainda nao
+ tem  whenToUse  (o que alguem editou na tela fica) e so troca o nome de exibicao quando ele
+ ainda e igual ao identificador. O texto original continua em  mcp_servers.tools[].description ,
+ que e o que o agente recebe.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M030_PlaywrightToolUsageGuide.cs:17</code></td></tr><tr><td><a href="classes/migrations/toolguide-m030-playwrighttoolusageguide.html"><code>ToolGuide</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Estrutura tipada ToolGuide, utilizada para transportar os campos declarados entre os consumidores desta fonte. Propriedades e parametros posicionais compoem seu contrato; nao e um processo executado isoladamente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M030_PlaywrightToolUsageGuide.cs:22</code></td></tr><tr><td><a href="classes/migrations/m031-droplegacyhookprompttemplates.html"><code>M031_DropLegacyHookPromptTemplates</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Modelos de prompt: sai a copia antiga das mensagens dos hooks (grupo  Hooks ).
+ As mensagens dos hooks apareciam duas vezes na tela Modelos de Prompt: como
+  hooks/{hook}/{chave}  no grupo  Hooks  e como
+  _shared/templates/hooks/{hook}/{chave}.md  no grupo  file-template . So a segunda
+ vale: a familia  templates  da Sincronizacao do Ambiente (DbToFile) a grava em
+  .ai/_shared/templates/hooks/ , que e de onde o  ma-hooks  le
+ ( FileMessageTemplates ). Nenhum codigo le  hooks/{hook}/{chave}  e nenhuma familia
+ de sync olha o grupo  Hooks , entao editar ali nao mudava nada. Das 29 copias, 23 eram
+ iguais a versao em uso, 2 estavam desatualizadas ( check_workspace/context-wrong-workspace
+ e  workflow_trigger_gate/context-gate ) e 4 eram de mensagens de hooks ja removidos
+ ( execution_state_sync/context-divergence ,  session_end_closure/context-open-step ,
+  session_end_closure/telemetry-open-step ,  workflow_step_close/context-step-open ).
+Remove so o que e compartilhado, do grupo  Hooks  e com nome
+  hooks/{hook}/{chave} . Idempotente: rodar de novo nao acha nada. O Down nao recria: o
+ texto em uso continua em  _shared/templates/hooks/ .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M031_DropLegacyHookPromptTemplates.cs:26</code></td></tr><tr><td><a href="classes/migrations/m032-leanspecassistanttechnicalpackage.html"><code>M032_LeanSpecAssistantTechnicalPackage</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Pacote tecnico enxuto no Assistente de Especificacao (Refinamento de ISSUE, modo tecnico).
+O gabarito v2 (M027) pedia o quarteto SDD completo (spec com 11 secoes, plan com 11,
+ tasks com gates e DoD, progress com checklists) e ainda o  tracker.md , que repetia
+ onde alterar, tasks e testes. Os pacotes reais no banco tinham 19 a 36 mil caracteres
+ (mediana ~22 mil), reemitidos inteiros a cada turno e lidos inteiros pelos agentes que
+ implementam. O gabarito v3 pede so o que o agente usa para comecar: resumo, escopo, CA do
+ negocio por numero e pendencias (spec); onde alterar, decisoes e plano de testes DEV com dado
+ real (plan); tasks com aceite (tasks); status por task (progress). Sem  tracker.md : o
+  SpecPublisher  monta o resumo do tracker de spec + plan + tasks. O prompt ganha teto
+ explicito (~8 mil caracteres no pacote) e regras de estilo terso.
+Atualiza, comparando antes de gravar (idempotente), os tres templates de arquivo do
+ modo tecnico em  prompt_templates , subindo a versao de cada um que mudar (v2 -&gt; v3).
+ Nao ha espelho em  catalog_files  para estes templates. Banco novo: a carga inicial da
+ Sincronizacao do Ambiente importa o texto de  .ai/_shared/templates .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M032_LeanSpecAssistantTechnicalPackage.cs:25</code></td></tr><tr><td><a href="classes/migrations/m033-squadprojectbackfill.html"><code>M033_SquadProjectBackfill</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Squads: projeto de cada squad legada ( squads.projectId  nulo ou ausente).
+ A tela de Equipes passou a associar a squad a um projeto na criacao e na edicao. As squads
+ antigas ficaram sem projeto, o que as torna globais: aparecem na listagem de todos os projetos.
+ Esta migration atribui o projeto so quando da para provar: todas as referencias a squad, nos
+ vinculos das pessoas ( users.projects[].squadIds[] , ativos ou nao) e nas atividades
+ ( activities.squadId ), apontam para UM mesmo projeto, e esse projeto existe. Squad sem
+ referencia, ou citada em mais de um projeto, fica global e o administrador decide na tela.
+ O projeto e gravado como o  ProjectIdSerializer  grava (Guid binario CSharpLegacy).
+ Idempotente: so toca squad ainda sem projeto.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M033_SquadProjectBackfill.cs:20</code></td></tr><tr><td><a href="classes/migrations/m035-auditlogoriginissueindex.html"><code>M035_AuditLogOriginIssueIndex</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Audit Logs: indice para o filtro por ISSUE de origem.
+A trilha passou a gravar, em cada chamada auditada, a ISSUE que motivou a acao
+ ( originIssueKey , ex.: RIC-282), lida da execucao ou da atividade citada pela rota ou
+ pelo corpo. A tela filtra por ela no servidor e ordena do mais recente para o mais antigo:
+ sem indice, cada filtro varreria a colecao inteira, que cresce a cada hook-event.
+Indice parcial (so documentos COM  originIssueKey ): o campo so e gravado quando
+ existe (login, configuracao e evento legado nao tem ISSUE), e indexar a ausencia nao serve a
+ consulta nenhuma. Documentos antigos ficam como estao: o campo e dado novo, nao ha historico
+ para preencher sem chutar. Idempotente: criar um indice ja existente com a mesma definicao
+ nao faz nada.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M035_AuditLogOriginIssueIndex.cs:21</code></td></tr><tr><td><a href="classes/migrations/m036-singletechnicaldocument.html"><code>M036_SingleTechnicalDocument</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Tipo M036_SingleTechnicalDocument do projeto Migrations, declarado em src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M036_SingleTechnicalDocument.cs. Seu contrato, dependencias, membros e operacoes implementadas estao detalhados abaixo com a referencia de origem.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M036_SingleTechnicalDocument.cs:9</code></td></tr><tr><td><a href="classes/migrations/m037-trimokhookactionsfromexecutions.html"><code>M037_TrimOkHookActionsFromExecutions</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Execucoes: tira de  executions.actions  os resultados de hook com status &quot;ok&quot;.
+ Cada disparo de hook era embutido na execucao, e o hook &quot;ok&quot; dispara a cada tool call. A
+ execucao da RIC-282 chegou a 4.903 acoes (~1 MB), e cada novo disparo lia e regravava o
+ documento inteiro: o POST de hook-event estourava o timeout do hook, e as tools do gateway que
+ leem execucoes ( workflow_api_list_executions ,  get_execution ) falhavam. Daqui em
+ diante so aviso e bloqueio entram na execucao (o que a timeline da atividade mostra); a
+ telemetria completa ja esta em  hook_events , que esta migration nao toca.
+ Idempotente: remove so o que ainda estiver la. Sem volta: o mesmo evento segue em hook_events.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M037_TrimOkHookActionsFromExecutions.cs:19</code></td></tr><tr><td><a href="classes/migrations/m038-dynamicworkflowcatalog.html"><code>M038_DynamicWorkflowCatalog</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Workflows dinamicos: titulo, &quot;quando usar&quot; e fases do catalogo passam a sair do cadastro.
+Os tres campos eram textos digitados a parte ( catalogTitle ,  catalogUseWhen ,
+  catalogPhases ). Envelheciam em silencio: o SDD ainda pedia spec, plan, tasks e progress
+ depois da M036, e o Basico Backend ainda dizia 5 etapas com 2 no grafo. Um workflow sem esse
+ texto sumia da lista da sessao e do PROJECT.md, como aconteceu com o Basico Frontend. Agora o
+ titulo e o nome, o &quot;quando usar&quot; e a descricao, e as fases sao os agentes do grafo. Os textos
+ antigos sao apagados aqui; nao havia versao deles no cadastro para restaurar.
+A chave estavel ( catalogKey ) e gerada do nome quando ainda nao existe. Chave ja
+ gravada nao muda: hooks e skills citam  basic  e  sdd-simple . Idempotente: so
+ apaga o que ainda existe e so gera chave onde falta.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M038_DynamicWorkflowCatalog.cs:22</code></td></tr><tr><td><a href="classes/migrations/m039-skillscredentialfromdatabase.html"><code>M039_SkillsCredentialFromDatabase</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Skills de Jira e de PR deixam de ler credencial e URL do ambiente da maquina.
+ jira-connector  e  weekly-leader-report  chamavam a REST do Jira com
+  JIRA_HOST / JIRA_API_TOKEN ; as skills de descricao de PR montavam o link da ISSUE com
+  JIRA_HOST ; a  git-pr-open  lia o token de  ~/.peoplebudget/sessions , a URL de
+  PEOPLEBUDGET_BASE_URL  e abria o PR com  az  CLI, que depende de
+  AZURE_DEVOPS_EXT_PAT  ou  az login . Com variavel antiga na maquina, a skill agia com
+ ela mesmo que o cadastro estivesse diferente. Agora tudo passa pelas tools do gateway, que usam
+ a credencial do usuario no banco.
+O servidor proprio do orquestrador ganha as tools novas no cadastro (o gateway so anuncia
+ o que esta em  tools ):  jira_get_myself ,  jira_get_worklogs ,
+  jira_create_worklog ,  jira_get_transitions ,  jira_update_status ,
+  jira_create_issue ,  jira_weekly_report  e  devops_pr_context . Idempotente:
+ so acrescenta tool que ainda nao esta no cadastro e regrava o texto das cinco skills.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M039_SkillsCredentialFromDatabase.cs:24</code></td></tr><tr><td><a href="classes/migrations/m040-gitpropenorganizationurl.html"><code>M040_GitPrOpenOrganizationUrl</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Link do PR na  git-pr-open : a M039 montava  https://dev.azure.com/{azureOrganization}/... ,
+ mas o  azureOrganization  que a tool  devops_pr_context  devolve ja e a URL da
+ organizacao ( https://dev.azure.com/totvstfs ), e o link saia com o endereco duplicado.
+ Regrava o texto da skill a partir do recurso embutido. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M040_GitPrOpenOrganizationUrl.cs:13</code></td></tr><tr><td><a href="classes/migrations/m041-jiraattachmentstool.html"><code>M041_JiraAttachmentsTool</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Anexos do Jira para analise: o servidor proprio do orquestrador ganha a tool
+  jira_download_attachments  no cadastro (o gateway so anuncia o que esta em  tools ) e a
+ skill  jira-connector  passa a dizer como listar, baixar e ler imagens, PDFs e planilhas da
+ issue. Idempotente: so acrescenta a tool que falta e regrava o texto da skill.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M041_JiraAttachmentsTool.cs:13</code></td></tr><tr><td><a href="classes/migrations/m042-productdatabaseserversonlydatabasetools.html"><code>M042_ProductDatabaseServersOnlyDatabaseTools</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Servidores de banco por ambiente ( mongodb-dev ,  mongodb-prod ) so servem as tools de
+ banco. A M041 procurava o servidor proprio pelo marcador nativo, que esses servidores tambem
+ levam, e cadastrou neles a  jira_download_attachments : o gateway passou a anunciar
+  mongodb-prod__jira_download_attachments . Tira de cada servidor de ambiente toda tool que
+ nao e de banco. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M042_ProductDatabaseServersOnlyDatabaseTools.cs:14</code></td></tr><tr><td><a href="classes/migrations/m043-harnessworkflow.html"><code>M043_HarnessWorkflow</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Workflow Harness: o nome que a atividade recebe quando a propria sessao do harness (CLI ou chat
+ do editor) a conduz. Na sessao com harness ligado nao se escolhe workflow: a pessoa informa a
+ ISSUE, a API cadastra a atividade com este workflow e abre a execucao conduzida pela CLI. Ele
+ nao tem grafo, nao executa no servidor e nao aparece entre as opcoes de execucao do Portal.
+ Idempotente: so insere se nao houver workflow com a chave  harness .</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M043_HarnessWorkflow.cs:14</code></td></tr><tr><td><a href="classes/migrations/m044-harnesssessiondrivesactivity.html"><code>M044_HarnessSessionDrivesActivity</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Sessao do harness conduz a atividade e &quot;Nao&quot; desliga tudo.
+&quot;Nao&quot; na primeira pergunta passou a ser sessao sem nada do harness: nenhum hook, nem os de
+ protecao, nenhuma chamada a API, nenhum MCP. Antes da resposta tambem nada chama a API. &quot;Sim&quot;
+ sobe tudo e a sessao (CLI ou chat do editor) assume a ISSUE sem escolher workflow: a atividade
+ e cadastrada com o workflow Harness, a sessao analisa a ISSUE e o operador decide cada passo. O
+ MAF com workflow do catalogo fica no Portal.
+Regrava o modelo compartilhado do AGENTS.md (passos 0 e 3) e os textos dos hooks que dizem
+ isso ao modelo. Idempotente: atualiza ou insere cada template.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M044_HarnessSessionDrivesActivity.cs:19</code></td></tr><tr><td><a href="classes/migrations/m045-drawiotoolsfromofficialserver.html"><code>M045_DrawioToolsFromOfficialServer</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Tools do  drawio  alinhadas ao servidor oficial ( npx -y @drawio/mcp , documentado em
+ drawio.com/docs/manual/generate/drawio-mcp-server). O cadastro trazia cinco tools que o pacote nao
+ tem mais ( create_diagram ,  open_diagram ,  import_csv ,  import_mermaid ,
+  fetch_diagram ): o gateway as anunciava e a chamada falhava. Faltava a
+  get_drawio_reference , que da ao modelo a sintaxe de XML e Mermaid aceita pelo draw.io.
+ A ativacao pelo Portal so acrescenta tools descobertas e nunca remove as que sumiram, por isso a
+ limpeza vem aqui. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M045_DrawioToolsFromOfficialServer.cs:16</code></td></tr><tr><td><a href="classes/migrations/m046-mcpusertokenfromdatabase.html"><code>M046_McpUserTokenFromDatabase</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Cada MCP que pede token do usuario declara no catalogo como recebe-lo ( auth ), e o token
+ passa a vir sempre do banco, cadastrado em Configuracao pessoal &gt; MCPs.
+O  azure-devops  subia sem  --authentication , no login interativo do navegador,
+ e recebia o PAT em  AZURE_DEVOPS_EXT_PAT , que o pacote atual nao le: a chamada ficava
+ pendurada. Agora sobe com  --authentication pat  e recebe  PERSONAL_ACCESS_TOKEN  no
+ formato Basic ( base64(&quot;:&quot; + pat) ); sem token proprio usa o PAT do repositorio Azure DevOps
+ ja cadastrado. O comando so e trocado quando ainda e o do seed, para nao desfazer ajuste do admin.
+Figma, Linear, Notion e Postman sao remotos e recebem o token em
+  Authorization: Bearer . Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M046_McpUserTokenFromDatabase.cs:20</code></td></tr><tr><td><a href="classes/migrations/m047-tooldescriptionsinportugueseandpersonalmcps.html"><code>M047_ToolDescriptionsInPortugueseAndPersonalMcps</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Duas correcoes de catalogo.
+Descricoes das tools em portugues. A tela de Tools mostra o texto gravado na colecao
+  tools , que nasce da descricao anunciada pelo servidor na ativacao, em ingles no
+  azure-devops  e no  drawio . So troca o texto que ainda e o original em ingles, para
+ nao desfazer edicao feita pelo Portal.
+Categoria  Personal  para os MCPs que pedem token do usuario: o  azure-devops
+ aparecia como Compartilhado, mas cada usuario chama com o proprio PAT.
+ Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M047_ToolDescriptionsInPortugueseAndPersonalMcps.cs:20</code></td></tr><tr><td><a href="classes/migrations/m048-agentsknowmcptools.html"><code>M048_AgentsKnowMcpTools</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Atribui aos agentes as tools dos MCPs que cada um precisa conhecer ( agents.tools ), pelo
+ nome do agente:
+  orchestrator (Jira e tools proprias), azure-devops, markitdown e drawio: Devops, Backend,
+ Frontend, PO, Analista de Requisitos, Review, Revisor Backend e Arquiteto;
+  figma e playwright: Analista de Requisitos, PO e Frontend;
+  mongodb-dev e mongodb-prod: Arquiteto e Backend.
+ Entram as tools habilitadas no cadastro do servidor que existem no catalogo  tools . As tools
+ de banco do produto ( product_db_* ) tambem aparecem no orchestrator, mas so vao para quem
+ conhece os MCPs de banco; dos demais agentes elas sao retiradas. Fora isso so acrescenta:
+ atribuicao feita pelo Portal fica. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M048_AgentsKnowMcpTools.cs:21</code></td></tr><tr><td><a href="classes/migrations/m049-catalogmissingservertools.html"><code>M049_CatalogMissingServerTools</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Registra no catalogo  tools  as tools que os servidores anunciam e que ainda nao estavam
+ la, e refaz a atribuicao da M048_AgentsKnowMcpTools.
+O catalogo so ganha tool nova quando o servidor e ativado pelo Portal. As tools que
+ entraram no orchestrator por migration ( jira_create_issue ,  jira_update_status ,
+  devops_pr_context ,  jira_download_attachments  e outras) e a
+  product_db_list_tenants  dos servidores de banco ficaram de fora, e a M048 nao tinha o que
+ atribuir. A descricao vem do cadastro do servidor. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M049_CatalogMissingServerTools.cs:17</code></td></tr><tr><td><a href="classes/migrations/m050-deactivatelegacydrawiotools.html"><code>M050_DeactivateLegacyDrawioTools</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Desativa no catalogo  tools  as cinco tools do drawio antigo que o servidor oficial
+ ( @drawio/mcp ) nao tem:  create_diagram ,  open_diagram ,  import_csv ,
+  import_mermaid  e  fetch_diagram . A M045 as tirou do cadastro do servidor, mas o
+ catalogo seguia listando-as como &quot;Sem servidor&quot;. Tambem sai a atribuicao delas aos agentes.
+ Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M050_DeactivateLegacyDrawioTools.cs:14</code></td></tr><tr><td><a href="classes/migrations/m051-mcpskills.html"><code>M051_McpSkills</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Uma skill por MCP, no formato da  jira-connector : diz qual tool do servidor usar para cada
+ tarefa e de onde vem a credencial. A skill orienta; quem chama o servico e o MCP, pelo gateway,
+ com a credencial lida do banco.
+  Novas:  azure-devops-connector ,  drawio-diagrams ,  markitdown-converter ,
+  figma-design ,  playwright-browser  e  product-database-query .
+   linear-connector  passa a usar o MCP  linear : lia o token de variavel de
+ ambiente e chamava o GraphQL direto.
+   devops-azure-gitflow  passa a apontar para a  azure-devops-connector .
+ Atribuicao pelo mesmo mapa da M048_AgentsKnowMcpTools, mais a
+  jira-connector  para quem conhece o orchestrator. Skill existente tem o conteudo
+ atualizado; atribuicao existente nao e duplicada. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M051_McpSkills.cs:24</code></td></tr><tr><td><a href="classes/migrations/skillseed.html"><code>SkillSeed</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Estrutura tipada SkillSeed, utilizada para transportar os campos declarados entre os consumidores desta fonte. Propriedades e parametros posicionais compoem seu contrato; nao e um processo executado isoladamente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M051_McpSkills.cs:31</code></td></tr><tr><td><a href="classes/migrations/m052-azuredevopslegacytoolsandmicrosoftlearn.html"><code>M052_AzureDevOpsLegacyToolsAndMicrosoftLearn</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Tres ajustes de catalogo.
+Tools antigas do  azure-devops :  wit_get_work_item ,  wit_my_work_items ,
+  wit_create_work_item ,  wit_update_work_item ,  repo_list_pull_requests_by_repo ,
+  repo_create_pull_request  e  build_get_builds  vieram do seed e nao existem no pacote
+ atual  @azure-devops/mcp , que agrupa as operacoes por  action . O gateway as anunciava
+ e a chamada falhava. Saem do cadastro do servidor, do catalogo de tools e das atribuicoes.
+ git-pr-open  abria o PR pela  repo_create_pull_request ; passa a usar
+  repo_pull_request_write  com  action: create .
+Skill  microsoft-learn-docs  e as tools do  microsoft-learn  para Backend,
+ Frontend, Arquiteto, Devops e Revisor Backend.
+ Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M052_AzureDevOpsLegacyToolsAndMicrosoftLearn.cs:24</code></td></tr><tr><td><a href="classes/migrations/m053-devopssubagentbranchandpullrequest.html"><code>M053_DevopsSubAgentBranchAndPullRequest</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Branch e Pull Request centralizados no agente Devops, chamado como subagente pelo Backend e
+ pelo Frontend (tool  subagente_devops , ver  SubAgentInvoker ).
+   git-branch-setup : classifica a ISSUE pelo tracker (hotfix ou normal); hotfix parte de
+  origin/master  ou  origin/main , normal da branch de desenvolvimento ( targetBranch ,
+  develop  ou  dev ). A regra de hotfix de cada tracker fica na skill dele
+ ( jira-connector ,  linear-connector ,  azure-devops-connector ).
+  Uma skill de PR por tipo de repositorio ( pr-azure-devops ,  pr-github ,
+  pr-gitlab ,  pr-bitbucket ), cada uma com o  requires  do repositorio: o agente
+ recebe so a do repositorio configurado no projeto. A  git-pr-open  fica generica.
+  Os templates de PR ( backend-pr-description ,  frontend-pr-description ) deixam de
+ exigir Azure DevOps: template e premissa para qualquer repositorio.
+  Devops recebe as skills e passa a ser subagente do Backend e do Frontend, que deixam de ter
+ as skills de PR; o Arquiteto deixa de criar branch.
+ Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M053_DevopsSubAgentBranchAndPullRequest.cs:27</code></td></tr><tr><td><a href="classes/migrations/newskill.html"><code>NewSkill</code></a></td><td>RecordDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Estrutura tipada NewSkill, utilizada para transportar os campos declarados entre os consumidores desta fonte. Propriedades e parametros posicionais compoem seu contrato; nao e um processo executado isoladamente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M053_DevopsSubAgentBranchAndPullRequest.cs:38</code></td></tr><tr><td><a href="classes/migrations/m054-alignpullrequestskillresponsibilities.html"><code>M054_AlignPullRequestSkillResponsibilities</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Alinha geracao da descricao, coordenacao da entrega e publicacao do PR.
+ Regrava somente as quatro skills envolvidas, sem alterar agentes, vinculos ou templates.
+ Os recursos de skill-content tambem sao usados na carga inicial. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M054_AlignPullRequestSkillResponsibilities.cs:12</code></td></tr><tr><td><a href="classes/migrations/m055-mongodbspecialistandefficiency.html"><code>M055_MongoDbSpecialistAndEfficiency</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Especialista, conteudo, tools de evidencia e revisao obrigatoria do Backend.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M055_MongoDbSpecialistAndEfficiency.cs:8</code></td></tr><tr><td><a href="classes/migrations/m056-fullstackcodereviewer.html"><code>M056_FullstackCodeReviewer</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>CodeReviewer unico para frontend/backend, com checklist e artefato estavel.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M056_FullstackCodeReviewer.cs:8</code></td></tr><tr><td><a href="classes/migrations/m057-codereviewerdatabasetemplate.html"><code>M057_CodeReviewerDatabaseTemplate</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Substitui a copia do relatorio no agente por referencia ao template cadastrado.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M057_CodeReviewerDatabaseTemplate.cs:8</code></td></tr><tr><td><a href="classes/migrations/m058-knowledgedocumentsources.html"><code>M058_KnowledgeDocumentSources</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Inclui a documentacao do sistema e explicita o projeto do dicionario do produto.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M058_KnowledgeDocumentSources.cs:8</code></td></tr><tr><td><a href="classes/migrations/m059-activityknowledgerequired.html"><code>M059_ActivityKnowledgeRequired</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Alinha o catalogo com a recuperacao obrigatoria e inclui o guia raiz do sistema.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M059_ActivityKnowledgeRequired.cs:8</code></td></tr><tr><td><a href="classes/migrations/m060-projectscopedknowledge.html"><code>M060_ProjectScopedKnowledge</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Vincula fontes e documentos a projetos; compartilhamento passa a ser explicito.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M060_ProjectScopedKnowledge.cs:8</code></td></tr><tr><td><a href="classes/migrations/m061-technicalrefinementjiraformat.html"><code>M061_TechnicalRefinementJiraFormat</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Template do tecnico.md no formato que sobrevive a tela e ao wiki do Jira (caminhos em lista,
+ tabela so em Testes, quebras reais) e saneamento dos refinamentos gravados com a saida da CLI
+ ainda escapada como JSON ( \n  literais na conversa e no documento).</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M061_TechnicalRefinementJiraFormat.cs:13</code></td></tr><tr><td><a href="classes/migrations/m062-dbscripts.html"><code>M062_DbScripts</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Scripts de banco editaveis no Portal e executados pelas tools  db_script_*  de
+  mongodb-dev  e  mongodb-prod .
+  Indices de  db_scripts ,  db_script_versions  e  db_script_runs .
+  Carga dos 46 scripts do repositorio  hr-peoplebudget-workflow  (sem as 4 copias
+ duplicadas) no projeto HR PeopleBudget, INATIVOS, com o mongosh original em
+  legacySource : a conversao para passos com placeholder e feita no Portal.
+  Dois ja convertidos e ativos, como modelo: a extracao  Lista_Simulacao_Gestor  e a
+ exclusao da TurnoverCurve com empresas diferentes (escrita com backup e dry-run).
+  Tools  db_script_*  no catalogo e nos servidores por ambiente ja existentes (os
+ novos ganham pelo cadastro do ambiente).
+  Skill  execute-scripts-db  e agente  ExecuteScriptsDB  no projeto.
+ Idempotente: script com a mesma chave nao e sobrescrito, para nao desfazer conversao feita no
+ Portal.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M062_DbScripts.cs:30</code></td></tr><tr><td><a href="classes/migrations/m063-converteddbscripts.html"><code>M063_ConvertedDbScripts</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Aplica as conversoes de  Seed/db-script-defs  aos scripts que a M062 carregou inativos.
+A chave do script e a mesma da carga ( categoria.slug-do-arquivo-legado ), entao a
+ conversao cai sobre o registro existente: ganha parametros, passos e competencias, fica ativo e
+ sobe para a v2, com o snapshot em  db_script_versions . O mongosh original continua em
+  legacySource .
+So toca registro intacto (inativo, v1, sem passos): script que alguem ja converteu ou
+ editou no Portal e preservado. Banco novo nao passa por aqui com efeito: a M062 ja carrega os
+ convertidos ativos. Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M063_ConvertedDbScripts.cs:19</code></td></tr><tr><td><a href="classes/migrations/m064-datadogmonitoring.html"><code>M064_DatadogMonitoring</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Monitoramento do RH - Orcamento pelo MCP remoto oficial do Datadog (producao, site US1).
+  Servidor  datadog  no escopo do projeto HR PeopleBudget, como o  figma : transporte
+ HTTP, credencial  UserToken  (cada usuario cadastra o PROPRIO PAT em Configuracao pessoal &gt;
+ MCPs com token proprio) enviada como  Authorization: Bearer . Nenhum token nasce aqui.
+  Toolsets core, alerting, dashboards, error-tracking e apm, com as escritas destrutivas
+ cortadas na URL ( omit_tools ): sobra leitura, criar monitor (rascunho) e criar/editar
+ notebook.
+  Tools no catalogo, skill  datadog-monitoring  e agente  DatadogMonitor , que parte do
+ dashboard RH - Orcamento ( q7h-iad-mhu ).
+ Idempotente: servidor existente tem URL, auth e tools alinhados; tool e atribuicao nao duplicam.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M064_DatadogMonitoring.cs:23</code></td></tr><tr><td><a href="classes/migrations/m065-datadogskillprojectfilters.html"><code>M065_DatadogSkillProjectFilters</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Skill  datadog-monitoring  com os filtros reais do RH - Orcamento, lidos do dashboard
+  q7h-iad-mhu  na primeira conexao do MCP: namespaces, prefixos de service, tags dos monitores,
+ aplicacao RUM, filas Pub/Sub e cluster Atlas. Sem eles, cada execucao gastava chamadas redescobrindo
+ o que define o projeto. Idempotente: so regrava o conteudo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M065_DatadogSkillProjectFilters.cs:13</code></td></tr><tr><td><a href="classes/migrations/m066-issueregistrationpriorityzero.html"><code>M066_IssueRegistrationPriorityZero</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Registro da ISSUE no Portal como PRIORIDADE ZERO da sessao do harness.
+O  start-harness  ja era o passo 3 do AGENTS.md, mas o modelo lia a ISSUE, o codigo e
+ ate respondia o pedido antes de registrar a atividade, e o trabalho ficava fora da contagem, do
+ tempo medido e dos tokens. O registro passa a ser a primeira acao depois de receber a ISSUE, com a
+ saida  [OK]  conferida e parada no  [ERRO] .
+Regrava o modelo compartilhado do AGENTS.md e os dois textos de hook que falam da ISSUE.
+ Idempotente: so atualiza o conteudo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M066_IssueRegistrationPriorityZero.cs:18</code></td></tr><tr><td><a href="classes/migrations/m067-jiraupdateissuetools.html"><code>M067_JiraUpdateIssueTools</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Paridade Portal x harness no Jira: o Portal grava a descricao da issue ao publicar o refinamento,
+ mas nenhum agente tinha tool para isso, e a sessao do harness respondia que &quot;nao tinha ferramenta&quot;.
+ Cadastra  jira_update_issue  (resumo/descricao) e  jira_update_comment  no servidor proprio,
+ no catalogo de tools e nos agentes que ja comentam no Jira, e atualiza a skill  jira-connector .
+ Idempotente: so acrescenta o que falta.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M067_JiraUpdateIssueTools.cs:14</code></td></tr><tr><td><a href="classes/migrations/m068-implementersjiracycle.html"><code>M068_ImplementersJiraCycle</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Ciclo da ISSUE no Jira para quem implementa ( ExpertDeveloper  e  FrontendSpecialist ,
+ inclusive copias por projeto). A M051 e a M067 ja deram a skill  jira-connector  e as tools
+  jira_* , mas nenhuma instrucao mandava usa-las: o agente lia a ISSUE, nao comentava e nao
+ lancava horas.
+  Instrucao  ciclo-jira  (mesma nos dois): ler a ISSUE e os anexos, comentar no inicio e
+ no fim, lancar horas sem duplicar e mudar status so quando o fluxo pedir. Entra logo apos a
+  subagente-devops ; se ja existir, so o texto e trocado.
+  Passo 8 de  sectionData.tarefa : ainda mandava o proprio agente fazer commit, push e
+ PR &quot;usando as skills de PR injetadas&quot;, que a M053 tirou dele. Passa a delegar ao DevopsEngineer.
+ So troca quando o texto ainda e o original, para nao sobrescrever edicao feita no Portal.
+ Idempotente.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M068_ImplementersJiraCycle.cs:24</code></td></tr><tr><td><a href="classes/migrations/m069-deliverycoveragegatetemplates.html"><code>M069_DeliveryCoverageGateTemplates</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Semeia em  prompt_templates  as mensagens do gate de cobertura da entrega
+ ( delivery_coverage_gate ), usadas pelo hook de fim de turno e pelo
+  ma-hooks track_activity end-activity .
+O ma-hooks le o texto de  .ai/_shared/templates/hooks/delivery_coverage_gate/ , que
+ e projecao do banco (familia  templates , DbToFile). A semente fica em
+  Seed/hook-templates/ , fora da  .ai/ ; a Sincronizacao do Ambiente grava os
+ arquivos depois desta migration. Idempotente: so insere o que falta, sem sobrescrever texto
+ editado no Portal.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M069_DeliveryCoverageGateTemplates.cs:18</code></td></tr><tr><td><a href="classes/migrations/m070-executionsactivityindex.html"><code>M070_ExecutionsActivityIndex</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Indice  executions.activityId : a lista de Atividades passou a somar tokens e custo de
+ todas as execucoes de cada atividade da pagina, por agregacao com  $match  em
+  activityId . Sem o indice, cada carga da lista varreria a colecao inteira. As consultas
+ que ja filtravam por atividade (execucao aberta da atividade, historico da atividade) tambem
+ passam a usa-lo. Idempotente: criar um indice que ja existe com a mesma definicao nao faz nada.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M070_ExecutionsActivityIndex.cs:14</code></td></tr><tr><td><a href="classes/migrations/m071-mongobaselinegatetemplates.html"><code>M071_MongoBaselineGateTemplates</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Mensagens novas do gate de entrega ( delivery_coverage_gate ) para a linha de base MongoDB:
+ quando o diff Backend altera acesso ao MongoDB, o gate exige o parecer do MongoDbSpecialist e
+ capturas antes/depois comparaveis de cada consulta alterada. A M069 ja foi aplicada, por isso os
+ textos novos entram aqui, com o mesmo formato (semente em  Seed/hook-templates/ , projecao
+ para  .ai/  pela Sincronizacao do Ambiente). Idempotente: so insere o que falta.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M071_MongoBaselineGateTemplates.cs:14</code></td></tr><tr><td><a href="classes/migrations/m072-mongoreviewworkmetrics.html"><code>M072_MongoReviewWorkMetrics</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Revisao MongoDB mensuravel pelo trabalho do plano: a skill  mongo-query-reviewer  passa a
+ exigir linha de base antes de alterar, explain em antes/depois (pela propria captura) e explica os
+ numeros que contam (documentos e chaves examinados, troca de estagio, latencia DEV). A instrucao
+  mongo-review-required  do ExpertDeveloper (M055) ganha a mesma regra e o aviso de que o gate
+ de entrega do harness recusa o encerramento sem as capturas. Idempotente: so regrava o conteudo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M072_MongoReviewWorkMetrics.cs:14</code></td></tr><tr><td><a href="classes/migrations/m073-deliverytrackercommentandclosure.html"><code>M073_DeliveryTrackerCommentAndClosure</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Depois do PR, a entrega so termina com o comentario na ISSUE (resumo, evidencias e o link de
+ cada PR) e a atividade concluida no Portal. Vale para o harness (gate de entrega do ma-hooks) e
+ para o Portal (MAF, que comenta no fim do workflow quando o agente nao comentou).
+   ciclo-jira  do  ExpertDeveloper  e do  FrontendSpecialist  (inclusive copias
+ por projeto): ganha o passo obrigatorio pos-PR. O passo e acrescentado ao texto atual, para nao
+ perder edicao feita no Portal; sem a instrucao, ela e criada com o texto da M068 mais o passo.
+  Criterios dos mesmos agentes ( sectionData.criterios ): ganham a linha do comentario e do
+ fechamento.
+   papel-subagente  do  DevopsEngineer : devolve as URLs dos PRs num bloco que o chamador
+ cita no comentario.
+  Skill  git-pr-open : conteudo da semente, com a Etapa 7 (comentario e fechamento).
+  Textos novos do gate de entrega ( delivery_coverage_gate ), no formato da M069.
+ Idempotente: so acrescenta o que falta; a skill e regravada com o mesmo conteudo.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M073_DeliveryTrackerCommentAndClosure.cs:26</code></td></tr><tr><td><a href="classes/migrations/m074-usermembershipsquadproject.html"><code>M074_UserMembershipSquadProject</code></a></td><td>ClassDeclaration</td><td>PeopleBudget.Orchestrator.Migrations.Scripts</td><td>Corrige vinculos de usuario gravados no projeto errado. O cadastro de usuario do Portal gravava o
+ vinculo ( users.projects[] ) no projeto ativo da sessao de quem cadastrava, e nao no projeto da
+ equipe escolhida: a lista mostrava a equipe de um projeto e o cadastro, outro.
+  Vinculo cujas equipes de projeto sao todas de OUTRO projeto: passa para o projeto delas.
+  Se a pessoa ja tem vinculo nesse projeto: equipes e funcoes sao mescladas nele e o vinculo
+ errado e removido.
+  Equipes de projetos diferentes no mesmo vinculo: nao mexe, so avisa ( [WARN] ).
+  Equipe global ( projectId  nulo) ou inexistente nao decide o projeto.
+ Idempotente: um vinculo ja no projeto das equipes nao e tocado.</td><td><code class="source">src/backend/PeopleBudget.Orchestrator.Migrations/Scripts/M074_UserMembershipSquadProject.cs:22</code></td></tr></tbody></table></div></section><footer><p>Conteudo vinculado ao codigo deste checkout. Instrucoes do projeto, permissoes e estado real da operacao continuam sendo verificados no sistema.</p><p><a href="../manual/index.html">Guia passo a passo</a> · <a href="index.html">Documentacao tecnica</a> · Revisao 30/10/2026</p></footer></main></div><dialog id="image-dialog"><button type="button" data-close-image aria-label="Fechar imagem">Fechar</button><img alt=""><p></p></dialog></body></html>

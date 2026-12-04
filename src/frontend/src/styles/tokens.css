@@ -1,0 +1,159 @@
+/* ============================================================================
+   RICKY TECH — Design System  ·  colors_and_type.css
+   Foundation tokens for the admin platform.
+   Structure faithfully follows the Color Admin (seantheme) admin template:
+   - Foundation tokens; typography is set by po-components.css and fonts.css
+   - 60px header, 220px sidebar
+   - Bootstrap-style theme color palette (blue/aqua/green/orange/red/purple…)
+   Brand accent (teal -> blue gradient) is layered on top per the Ricky Tech logo.
+   ============================================================================ */
+
+/* Roboto e carregada localmente por fonts.css. */
+
+:root {
+  /* ---- Brand (TOTVS Tecnologia — PeopleBudget Orchestrator) ------------- */
+  --brand-teal:        #0c9abe;   /* TOTVS primary cyan-blue */
+  --brand-teal-deep:   #0a7d9b;
+  --brand-blue:        #0c6fbe;   /* deeper corporate blue */
+  --brand-blue-deep:   #0a4f8c;
+  --brand-navy:        #102a3a;   /* deep navy chrome */
+  --brand-gradient:    linear-gradient(135deg, #0fb1d4 0%, #0c6fbe 100%);
+  --brand-gradient-soft: linear-gradient(135deg, #1ec3e2 0%, #2f8fd6 100%);
+
+  /* ---- TOTVS primary alias --------------------------------------------- */
+  --tt-primary:        #0c9abe;
+  --tt-primary-deep:   #0a7d9b;
+  --tt-primary-soft:   #e3f5f9;
+
+  /* ---- Workflow domain semantics --------------------------------------- */
+  --wf-basic:    #348fe2;   /* basic workflow */
+  --wf-middle:   #8753de;   /* middle workflow */
+  --wf-sdd:      #0c9abe;   /* sdd-simple workflow */
+  --st-running:  #348fe2;   /* execution running */
+  --st-done:     #00acac;   /* completed */
+  --st-failed:   #ff5b57;   /* failed */
+  --st-cancel:   #929ba1;   /* cancelled */
+  --st-retry:    #f59c1a;   /* retries / warning */
+
+  /* ---- Theme palette (Color Admin canonical) ---------------------------- */
+  --blue:    #348fe2;   /* primary */
+  --aqua:    #49b6d6;   /* info */
+  --green:   #00acac;   /* success */
+  --teal:    #008a8a;
+  --orange:  #f59c1a;   /* warning */
+  --red:     #ff5b57;   /* danger */
+  --yellow:  #ffd900;
+  --lime:    #90ca4b;
+  --purple:  #727cb6;
+  --indigo:  #8753de;
+  --pink:    #fb5597;
+
+  --blue-darker:   #2a72b5;
+  --green-darker:  #008a8a;
+  --orange-darker: #c47d14;
+  --red-darker:    #cc4945;
+
+  /* ---- Neutrals / greys ------------------------------------------------- */
+  --white:   #ffffff;
+  --black:   #2d353c;   /* "dark" — sidebar & primary text */
+  --dark:    #2d353c;
+  --dark-darker: #242a30;  /* darker chrome (header-dark, sidebar profile) */
+  --grey:    #b6c2c9;   /* silver / muted borders */
+  --grey-darker: #6d7479;
+  --silver:  #f0f3f4;
+  --silver-lighter: #f9f9f9;
+
+  /* surface + text semantics */
+  --app-bg:        #e4e9f0;   /* light blue-grey app canvas */
+  --card-bg:       #ffffff;
+  --border:        #e2e7eb;   /* hairline divider */
+  --border-strong: #d3dadf;
+  --fg1:           #2d353c;   /* primary text */
+  --fg2:           #575d63;   /* secondary text */
+  --fg3:           #929ba1;   /* muted / placeholder */
+  --fg-inverse:    #ffffff;
+  --fg-on-brand:     rgba(255,255,255,.85);  /* texto sobre card de gradiente brand */
+  --fg-on-brand-dim: rgba(255,255,255,.30);  /* texto secundario sobre brand */
+  --code-bg:       #f5f7f8;   /* fundo de blocos de codigo / terminal (light) */
+  --link:          #348fe2;
+
+  /* sidebar (dark) specific */
+  --sidebar-bg:        #2d353c;
+  --sidebar-profile-bg:#1b2025;
+  --sidebar-link:      #a8acb1;
+  --sidebar-link-hover:#ffffff;
+  --sidebar-section:   #6d7479;
+  --sidebar-active:    #348fe2;
+
+  /* ---- Radii ------------------------------------------------------------ */
+  --radius-sm: 3px;
+  --radius:    4px;     /* default Color Admin corner */
+  --radius-lg: 6px;
+  --radius-pill: 500px;
+
+  /* ---- Elevation -------------------------------------------------------- */
+  --shadow-card:   0 1px 1px rgba(0,0,0,.05);
+  --shadow-raised: 0 3px 6px rgba(0,0,0,.07);
+  --shadow-pop:    0 8px 16px rgba(0,0,0,.12);
+  --shadow-inset:  inset 0 1px 1px rgba(0,0,0,.05);
+
+  /* ---- Layout metrics --------------------------------------------------- */
+  --header-h:       60px;
+  --sidebar-w:      220px;
+  --sidebar-min-w:  60px;
+
+  /* ---- Type ------------------------------------------------------------- */
+  --font-sans: 'Roboto', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'SFMono-Regular', Menlo, Monaco, Consolas, 'Courier New', monospace;
+
+  --fs-base: 12px;    /* Color Admin canonical base */
+  --lh-base: 1.5;     /* 18px */
+
+  --fs-h1: 28px;
+  --fs-h2: 24px;
+  --fs-h3: 20px;
+  --fs-h4: 16px;
+  --fs-h5: 13px;
+  --fs-h6: 11px;
+  --fs-lg: 14px;
+  --fs-sm: 11px;
+  --fs-xs: 10px;
+  --fs-stat: 24px;    /* widget big numbers */
+  --fs-display: 36px; /* hero figures */
+}
+
+/* ============================================================================
+   Base element styling
+   ============================================================================ */
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  color: var(--fg1);
+  background: var(--app-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,h2,h3,h4,h5,h6 { font-weight: 600; color: var(--fg1); margin: 0 0 10px; line-height: 1.25; }
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+h4 { font-size: var(--fs-h4); }
+h5 { font-size: var(--fs-h5); }
+h6 { font-size: var(--fs-h6); }
+
+p { margin: 0 0 10px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--blue-darker); }
+code, kbd, pre { font-family: var(--font-mono); font-size: 11px; }
+small, .text-sm { font-size: var(--fs-sm); }
+
+/* semantic type helpers --------------------------------------------------- */
+.page-title   { font-size: var(--fs-h3); font-weight: 600; color: var(--fg1); }
+.card-title   { font-size: var(--fs-lg); font-weight: 600; color: var(--fg1); }
+.stat-figure  { font-size: var(--fs-stat); font-weight: 700; line-height: 1.1; color: var(--fg1); }
+.display-figure { font-size: var(--fs-display); font-weight: 700; line-height: 1; }
+.label-caps   { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--fg3); }
+.muted        { color: var(--fg2); }
+.muted-2      { color: var(--fg3); }
+.brand-text   { background: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }

@@ -1,0 +1,75 @@
+{
+  "legacy": "PermissionDataAccess/ExportaPermissaoDados.js",
+  "name": "Exporta Permissao de Dados das simulacoes",
+  "description": "Estrutura da permissao de dados das simulacoes de gestor ativas e em aprovacao do ciclo de contexto: grupo de empresas, empresa, estabelecimento, area, grupo de CC, CC, item e classe, com o indicador AllowAll de cada nivel (uma linha por combinacao). Parametros: BudgetCycleId e Status da simulacao (o script usava 3,4,5,6). CSV: Name, SimulationName, ManagerName e, por nivel, AllowAll e nome.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo orcamentario de contexto" },
+    { "name": "Status", "type": "int[]", "required": true, "label": "Status da simulacao (ex.: 3,4,5,6)" }
+  ],
+  "steps": [
+    {
+      "id": "permissoes",
+      "kind": "aggregate",
+      "collection": "SimulationManagement",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "ForApproval": true,
+            "Status": { "$in": { "$param": "Status" } },
+            "BudgetCycleId": { "$param": "BudgetCycleId" }
+        } },
+        { "$project": {
+            "_id": "$_id", "Status": "$Status", "ContextId": "$BudgetCycleId", "CompanyGroupId": "$CompanyGroupId",
+            "SimulationManagementName": "$Name", "PermissionDataAccessId": "$PermissionDataAccessId", "ManagerName": "$ManagerName"
+        } },
+        { "$lookup": { "from": "PermissionDataAccess", "localField": "PermissionDataAccessId", "foreignField": "_id", "as": "PermissionDataAccess" } },
+        { "$unwind": { "path": "$PermissionDataAccess", "preserveNullAndEmptyArrays": true } },
+        { "$unwind": { "path": "$PermissionDataAccess.CompanyGroups.Items", "preserveNullAndEmptyArrays": true } },
+        { "$unwind": { "path": "$PermissionDataAccess.Employers.Items", "preserveNullAndEmptyArrays": true } },
+        { "$unwind": { "path": "$PermissionDataAccess.Establishments.Items", "preserveNullAndEmptyArrays": true } },
+        { "$unwind": { "path": "$PermissionDataAccess.Departments.Items", "preserveNullAndEmptyArrays": true } },
+        { "$unwind": { "path": "$PermissionDataAccess.CostCenterGroups.Items", "preserveNullAndEmptyArrays": true } },
+        { "$unwind": { "path": "$PermissionDataAccess.CostCenters.Items", "preserveNullAndEmptyArrays": true } },
+        { "$unwind": { "path": "$PermissionDataAccess.AccountingItems.Items", "preserveNullAndEmptyArrays": true } },
+        { "$unwind": { "path": "$PermissionDataAccess.ValueClass.Items", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "CompanyGroup", "localField": "PermissionDataAccess.CompanyGroups.Items", "foreignField": "_id", "as": "CompanyGroup" } },
+        { "$lookup": { "from": "Employer", "localField": "PermissionDataAccess.Employers.Items", "foreignField": "_id", "as": "Employer" } },
+        { "$lookup": { "from": "Establishment", "localField": "PermissionDataAccess.Establishments.Items", "foreignField": "_id", "as": "Establishment" } },
+        { "$lookup": { "from": "Department", "localField": "PermissionDataAccess.Departments.Items", "foreignField": "_id", "as": "Department" } },
+        { "$lookup": { "from": "CostCenterGroup", "localField": "PermissionDataAccess.CostCenterGroups.Items", "foreignField": "_id", "as": "CostCenterGroup" } },
+        { "$lookup": { "from": "CostCenter", "localField": "PermissionDataAccess.CostCenters.Items", "foreignField": "_id", "as": "CostCenter" } },
+        { "$lookup": { "from": "AccountingItem", "localField": "PermissionDataAccess.AccountingItems.Items", "foreignField": "_id", "as": "AccountingItem" } },
+        { "$lookup": { "from": "ValueClass", "localField": "PermissionDataAccess.ValueClass.Items", "foreignField": "_id", "as": "ValueClass" } },
+        { "$project": {
+            "_id": 0,
+            "Name": "$PermissionDataAccess.Name",
+            "SimulationName": "$SimulationManagementName",
+            "ManagerName": "$ManagerName",
+            "CompanyGroupAllowAll": "$PermissionDataAccess.CompanyGroups.AllowAll",
+            "CompanyGroupName": { "$first": "$CompanyGroup.Name" },
+            "EmployerAllowAll": "$PermissionDataAccess.Employers.AllowAll",
+            "EmployerName": { "$first": "$Employer.LegalName" },
+            "EstablishmentAllowAll": "$PermissionDataAccess.Establishments.AllowAll",
+            "EstablishmentName": { "$first": "$Establishment.LegalName" },
+            "DepartmentAllowAll": "$PermissionDataAccess.Departments.AllowAll",
+            "DepartmentName": { "$first": "$Department.Name" },
+            "CostCenterGroupAllowAll": "$PermissionDataAccess.CostCenterGroups.AllowAll",
+            "CostCenterGroupName": { "$first": "$CostCenterGroup.Name" },
+            "CostCenterAllowAll": "$PermissionDataAccess.CostCenters.AllowAll",
+            "CostCenterName": { "$first": "$CostCenter.Name" },
+            "AccountingItemAllowAll": "$PermissionDataAccess.AccountingItems.AllowAll",
+            "AccountingItemGroupName": { "$first": "$AccountingItem.Name" },
+            "ValueClassAllowAll": "$PermissionDataAccess.ValueClass.AllowAll",
+            "ValueClassGroupName": { "$first": "$ValueClass.Name" }
+        } }
+      ],
+      "columns": ["Name", "SimulationName", "ManagerName",
+        "CompanyGroupAllowAll", "CompanyGroupName", "EmployerAllowAll", "EmployerName",
+        "EstablishmentAllowAll", "EstablishmentName", "DepartmentAllowAll", "DepartmentName",
+        "CostCenterGroupAllowAll", "CostCenterGroupName", "CostCenterAllowAll", "CostCenterName",
+        "AccountingItemAllowAll", "AccountingItemGroupName", "ValueClassAllowAll", "ValueClassGroupName"]
+    }
+  ]
+}

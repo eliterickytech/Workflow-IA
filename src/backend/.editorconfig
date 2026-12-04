@@ -1,0 +1,7 @@
+# Severidade dos analyzers do orquestrador (src/backend).
+# PB0001 = comentario inline proibido (NoInlineCommentAnalyzer).
+# Legado varrido (0 violacoes): severidade = 'error'. Qualquer // ou /* */ novo
+# quebra o build (IDE + dotnet build + CI). So /// (XML doc) e permitido.
+
+[*.cs]
+dotnet_diagnostic.PB0001.severity = error

@@ -1,0 +1,49 @@
+=== WORKFLOW CONTEXT ===
+Workflow: Golden Workflow
+Type: Simple
+Context: Backend
+Sprint: S1
+Step: 1
+StepType: Normal
+Activity: DRH-1000
+Tamanho: (sem estimativa no cadastro) — dimensione pelo escopo real da demanda.
+
+=== PROJECTS ===
+ProjA, ProjB
+
+=== RELEVANT KNOWLEDGE ===
+[Lane: ProjectKnowledge, Source: tdn, Mode: unspecified, Score: 0.90, Confidence: 0.80, Freshness: 0.70, Approved: True]
+Golden knowledge content
+
+=== WORKSPACE ===
+RootPath: C:/root
+RepositoryPath: C:/repo
+WorkingBranch: feature/x
+DeliverablesPath: (nao resolvido — grave em ArtifactsPath e avise no resumo)
+KnowledgeBasePath: (nao resolvida — subprojeto 'AI' sem caminho local cadastrado)
+ArtifactsPath: C:/artifacts
+LogsPath: C:/logs
+
+=== REPOSITORY INDEX ===
+Arquivos do RepositoryPath com maior aderencia a esta atividade. Sao PISTAS, nao
+conteudo: nada aqui foi lido para voce. Abra com suas ferramentas apenas o que
+precisar, e procure alem desta lista quando ela nao bastar.
+Golden repository context body
+
+=== MCP TOOLS AVAILABLE ===
+- McpKnowledge: find @ mongodb
+- Deploy: deploy_app @ azure
+
+=== MCP COLLECTED CONTEXT ===
+[McpKnowledge]
+Golden MCP collected output
+
+=== PREVIOUS STEP OUTPUT ===
+Previous step output body
+
+=== TASK ===
+Activity: DRH-1000
+Context: Golden activity context
+Projects: ProjA, ProjB
+RepositoryPath: C:/repo
+WorkingBranch: feature/x

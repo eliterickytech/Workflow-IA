@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Framework, pacotes de teste e usings herdados de ../Directory.Build.props -->
+
+  <PropertyGroup>
+    <UserSecretsId>053a6575-923f-436e-aa7f-7503b1289903</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="9.0.0" />
+    <!-- mongod real self-contained (mesma linha 3.x do driver 2.28 do app) para os
+         testes de integracao full-stack rodarem sem MongoDB externo. -->
+    <PackageReference Include="Mongo2Go" Version="3.1.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.API\PeopleBudget.Orchestrator.API.csproj" />
+    <ProjectReference Include="..\PeopleBudget.Orchestrator.TestCommon\PeopleBudget.Orchestrator.TestCommon.csproj" />
+    <ProjectReference Include="..\..\src\backend\PeopleBudget.Orchestrator.RAG.Api\PeopleBudget.Orchestrator.RAG.Api.csproj" />
+  </ItemGroup>
+
+</Project>

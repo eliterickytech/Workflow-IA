@@ -1,0 +1,82 @@
+{
+  "legacy": "SimulationManagement/ListaCentroCustoDuplicadoEmPermissoesDeDadosPorSimulacaoGestor.js",
+  "name": "CC duplicado em permissoes de dados por simulacao gestor",
+  "description": "Auditoria de permissoes: centros de custo que aparecem na permissao de calculo de mais de uma simulacao de gestor calculada (status 3 a 6) do ciclo de contexto. Uma linha por centro de custo e simulacao. CSV: CostCenterId, CostCenterCode, CostCenterName, EmployerIdentification, EmployerName, SimulationManagementName, ManagerName, PermissionDataCalculationName.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo orcamentario de contexto" }
+  ],
+  "steps": [
+    {
+      "id": "cc_duplicados",
+      "kind": "aggregate",
+      "collection": "SimulationManagement",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "ForApproval": true,
+            "Status": { "$in": [3, 4, 5, 6] },
+            "BudgetCycleId": { "$param": "BudgetCycleId" }
+        } },
+        { "$project": {
+            "_id": "$_id", "Status": "$Status", "ContextId": "$BudgetCycleId", "CompanyGroupId": "$CompanyGroupId",
+            "SimulationManagementId": "$_id", "SimulationManagementName": "$Name",
+            "PermissionDataAccessId": "$PermissionDataAccessId", "PermissionDataCalculationId": "$PermissionDataCalculationId",
+            "ManagerName": "$ManagerName"
+        } },
+        { "$lookup": { "from": "BudgetCycle", "localField": "SimulationManagementId", "foreignField": "SimulationManagementId", "as": "BudgetCycle" } },
+        { "$unwind": { "path": "$BudgetCycle", "preserveNullAndEmptyArrays": true } },
+        { "$match": { "BudgetCycle.Active": true } },
+        { "$project": {
+            "_id": "$SimulationManagementId", "Status": "$Status", "ContextId": "$ContextId",
+            "BudgetCycleId": "$BudgetCycle._id", "BudgetCycleName": "$BudgetCycle.Name", "CompanyGroupId": "$CompanyGroupId",
+            "SimulationManagementId": "$SimulationManagementId", "SimulationManagementName": "$SimulationManagementName",
+            "PermissionDataAccessId": "$PermissionDataAccessId", "PermissionDataCalculationId": "$PermissionDataCalculationId",
+            "ManagerName": "$ManagerName"
+        } },
+        { "$lookup": { "from": "PermissionDataAccess", "localField": "PermissionDataCalculationId", "foreignField": "_id", "as": "PermissionDataAccess" } },
+        { "$unwind": { "path": "$PermissionDataAccess", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "_id": "$_id", "Status": "$Status", "ContextId": "$ContextId",
+            "BudgetCycleId": "$BudgetCycleId", "BudgetCycleName": "$BudgetCycleName", "CompanyGroupId": "$CompanyGroupId",
+            "SimulationManagementId": "$SimulationManagementId", "SimulationManagementName": "$SimulationManagementName",
+            "PermissionDataAccessId": "$PermissionDataAccessId", "PermissionDataCalculationId": "$PermissionDataCalculationId",
+            "ManagerName": "$ManagerName", "PermissionDataCalculationName": "$PermissionDataAccess.Name",
+            "CostCenters": "$PermissionDataAccess.CostCenters"
+        } },
+        { "$unwind": { "path": "$CostCenters.Items", "preserveNullAndEmptyArrays": true } },
+        { "$group": {
+            "_id": { "CostCenterId": "$CostCenters.Items" },
+            "TotalDuplicated": { "$sum": 1 },
+            "Names": { "$push": {
+              "SimulationManagementName": "$SimulationManagementName",
+              "ManagerName": "$ManagerName",
+              "PermissionDataCalculationName": "$PermissionDataCalculationName"
+            } }
+        } },
+        { "$match": { "TotalDuplicated": { "$gt": 1 } } },
+        { "$lookup": { "from": "CostCenter", "localField": "_id.CostCenterId", "foreignField": "_id", "as": "CostCenter" } },
+        { "$lookup": { "from": "Employer", "localField": "CostCenter.EmployerId", "foreignField": "_id", "as": "Employer" } },
+        { "$project": {
+            "_id": 0,
+            "CostCenterId": "$_id.CostCenterId",
+            "CostCenterCode": { "$first": "$CostCenter.Code" },
+            "CostCenterName": { "$first": "$CostCenter.Name" },
+            "EmployerIdentification": { "$first": "$Employer.Identification.Masked" },
+            "EmployerName": { "$first": "$Employer.LegalName" },
+            "Names": 1
+        } },
+        { "$unwind": { "path": "$Names", "preserveNullAndEmptyArrays": true } },
+        { "$project": {
+            "CostCenterId": 1, "CostCenterCode": 1, "CostCenterName": 1, "EmployerIdentification": 1, "EmployerName": 1,
+            "SimulationManagementName": "$Names.SimulationManagementName",
+            "ManagerName": "$Names.ManagerName",
+            "PermissionDataCalculationName": "$Names.PermissionDataCalculationName"
+        } }
+      ],
+      "columns": ["CostCenterId", "CostCenterCode", "CostCenterName", "EmployerIdentification", "EmployerName",
+        "SimulationManagementName", "ManagerName", "PermissionDataCalculationName"]
+    }
+  ]
+}

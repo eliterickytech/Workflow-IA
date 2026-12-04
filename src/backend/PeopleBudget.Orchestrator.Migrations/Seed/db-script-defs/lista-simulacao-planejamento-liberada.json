@@ -1,0 +1,37 @@
+{
+  "legacy": "SimulationPlanning/Lista_Simulacao_Planejamento_Liberada.js",
+  "name": "Lista Simulacao Planejamento Liberada",
+  "description": "Simulacoes de planejamento ativas e liberadas (status 4) do ciclo de contexto, com o ciclo de calculo (BudgetCycle) ativo de cada uma. Parametro: BudgetCycleId. CSV: _id, Status, ContextId, BudgetCycleId, BudgetCycleName, CompanyGroupId, SimulationPlanningName.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo orcamentario de contexto" }
+  ],
+  "steps": [
+    {
+      "id": "planejamentos_liberados",
+      "kind": "aggregate",
+      "collection": "SimulationPlanning",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "Status": { "$in": [4] },
+            "BudgetCycleId": { "$param": "BudgetCycleId" }
+        } },
+        { "$project": {
+            "_id": "$_id", "Status": "$Status", "ContextId": "$BudgetCycleId", "CompanyGroupId": "$CompanyGroupId",
+            "SimulationPlanningId": "$_id", "SimulationPlanningName": "$Name"
+        } },
+        { "$lookup": { "from": "BudgetCycle", "localField": "SimulationPlanningId", "foreignField": "SimulationPlanningId", "as": "BudgetCycle" } },
+        { "$unwind": "$BudgetCycle" },
+        { "$match": { "BudgetCycle.Active": true } },
+        { "$project": {
+            "_id": "$SimulationPlanningId", "Status": "$Status", "ContextId": "$ContextId",
+            "BudgetCycleId": "$BudgetCycle._id", "BudgetCycleName": "$BudgetCycle.Name",
+            "CompanyGroupId": "$CompanyGroupId", "SimulationPlanningName": "$SimulationPlanningName"
+        } }
+      ],
+      "columns": ["_id", "Status", "ContextId", "BudgetCycleId", "BudgetCycleName", "CompanyGroupId", "SimulationPlanningName"]
+    }
+  ]
+}

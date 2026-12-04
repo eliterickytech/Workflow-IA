@@ -1,0 +1,46 @@
+---
+name: playwright-browser
+description: "Navegar e testar telas no navegador pelas tools do servidor MCP playwright: abrir URL, ler a tela pela arvore de acessibilidade, clicar, preencher, conferir rede e console e capturar evidencia. Use para reproduzir um bug, validar um criterio de aceite na tela ou gerar evidencia de teste."
+---
+
+# Goal
+
+Operar um navegador real pelas tools do servidor MCP `playwright` (`@playwright/mcp`). O servidor nao pede credencial; login na aplicacao testada usa o usuario de teste do ambiente, nunca credencial pessoal.
+
+## Onde estao as tools
+
+| Harness | Nome da tool |
+|---------|--------------|
+| Claude Code | `mcp__peoplebudget__playwright__<tool>` |
+| Execucao no servidor (MAF) | `<tool>` |
+| Outros (Codex, Copilot) | a tool `<tool>` do servidor `peoplebudget`, prefixo `playwright__` |
+
+## Ciclo
+
+1. `browser_navigate` para a URL.
+2. `browser_snapshot` para ler a tela: cada elemento vem com uma `ref`.
+3. Aja pela `ref`: `browser_click`, `browser_type`, `browser_fill_form`, `browser_select_option`, `browser_press_key`, `browser_hover`, `browser_drag`, `browser_file_upload`, `browser_handle_dialog`.
+4. Depois de acao assincrona, `browser_wait_for` (texto aparecer ou sumir) e novo `browser_snapshot`.
+5. Evidencia: `browser_take_screenshot`.
+6. No fim, `browser_close`.
+
+## Investigar
+
+| Preciso de | Tool |
+|------------|------|
+| Achar um texto sem trazer a arvore inteira | `browser_find` |
+| Erros e avisos do console | `browser_console_messages` |
+| Chamadas a API feitas pela tela | `browser_network_requests`, depois `browser_network_request` para o detalhe |
+| Ler um estado que nao aparece na tela | `browser_evaluate` |
+| Tela em outro tamanho ou tema | `browser_resize`, `browser_emulate_media` |
+| Outra aba | `browser_tabs` |
+| Voltar | `browser_navigate_back` |
+
+## Regras
+
+- Snapshot antes de agir: a `ref` muda quando a tela muda.
+- Screenshot e evidencia, nao forma de ler a tela: para decidir o proximo passo use o snapshot.
+- `browser_run_code_unsafe` so em ultimo caso, explicando por que nenhuma outra tool serve.
+- Teste automatizado que vai para o repositorio segue a skill `cypress-new-tests-generator`; esta skill e para exploracao e evidencia.
+- Evidencias da atividade em `data/<projeto>/out/<ISSUE>/evidencias/`.
+- Nao teste em producao sem pedido explicito do usuario.

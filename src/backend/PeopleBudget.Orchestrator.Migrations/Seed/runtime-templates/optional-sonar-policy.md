@@ -1,0 +1,1 @@
+SonarQube e opcional. Servidor desativado, ausencia de URL/token ou indisponibilidade nao impedem aprovacao. Nao exigir execucao nem Quality Gate do Sonar para concluir a revisao. Quando utilizado, registrar resultados e limitacoes; achados confirmados seguem os criterios gerais de qualidade, sem substituir build, testes, revisao de codigo ou checklist.

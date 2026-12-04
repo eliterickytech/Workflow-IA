@@ -1,0 +1,38 @@
+---
+name: markitdown-converter
+description: "Converter documentos (PDF, Word, Excel, PowerPoint, HTML, paginas web) em Markdown pela tool convert_to_markdown do servidor MCP markitdown. Use quando a regra de negocio, o anexo ou a especificacao vier em arquivo ou URL e precisar ser lido ou citado na atividade."
+---
+
+# Goal
+
+Ler o conteudo de documentos e paginas como Markdown pela tool `convert_to_markdown` do servidor MCP `markitdown` (MarkItDown da Microsoft). O servidor nao pede credencial.
+
+## Onde esta a tool
+
+| Harness | Nome da tool |
+|---------|--------------|
+| Claude Code | `mcp__peoplebudget__markitdown__convert_to_markdown` |
+| Execucao no servidor (MAF) | `convert_to_markdown` |
+| Outros (Codex, Copilot) | a tool `convert_to_markdown` do servidor `peoplebudget`, prefixo `markitdown__` |
+
+## Como chamar
+
+Parametro `uri`:
+
+| Origem | Exemplo |
+|--------|---------|
+| Arquivo local | `file:///C:/Projetos/<repo>/data/<projeto>/out/<ISSUE>/anexos/regra.pdf` |
+| Pagina web | `https://...` |
+| Conteudo em base64 | `data:application/pdf;base64,...` |
+
+## Quando usar
+
+- Anexo do Jira ou do Azure DevOps em PDF, DOCX ou XLSX: baixe pela skill do rastreador (`jira-connector` ou `azure-devops-connector`) e converta pelo caminho do arquivo.
+- Documento de regra de negocio, manual ou planilha de calculo: converta e cite o trecho no documento da atividade.
+- Imagem e print: leia direto com a ferramenta de leitura de arquivo; a conversao nao ajuda.
+
+## Regras
+
+- Documento de cliente nao sai da pasta da atividade: o Markdown gerado vai para `data/<projeto>/out/<ISSUE>/`.
+- Planilha grande vira tabela grande: converta, mas cite so as linhas que importam.
+- A conversao perde formatacao fina (cores, celulas mescladas): na duvida sobre um valor, confira no original.

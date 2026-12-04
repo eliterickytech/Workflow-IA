@@ -1,0 +1,47 @@
+{
+  "legacy": "SimulationManagement/Lista_Simulacoes_Com_Ciclos_Allocations.js",
+  "name": "Lista Simulacoes com Ciclos e Alocacoes",
+  "description": "Simulacoes de gestor calculadas (status 3 a 6) do ciclo de contexto com o ciclo da simulacao e as alocacoes (BudgetAllocation) dos centros de custo informados (codigo do CC do colaborador). CSV com os dados da simulacao, a alocacao inteira e o centro de custo.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "BudgetCycleId", "type": "guid", "required": true, "label": "Ciclo orcamentario de contexto" },
+    { "name": "CostCenterCodes", "type": "string[]", "required": true, "label": "Codigos de centro de custo" }
+  ],
+  "steps": [
+    {
+      "id": "alocacoes",
+      "kind": "aggregate",
+      "collection": "SimulationManagement",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "ForApproval": true,
+            "Status": { "$in": [3, 4, 5, 6] },
+            "BudgetCycleId": { "$param": "BudgetCycleId" }
+        } },
+        { "$project": {
+            "_id": "$_id", "DateCreated": "$DateCreated", "DateUpdated": "$DateUpdated", "ContextId": "$BudgetCycleId",
+            "CompanyGroupId": "$CompanyGroupId", "SimulationManagementId": "$_id", "SimulationManagementName": "$Name",
+            "PermissionDataAccessId": "$PermissionDataAccessId", "PermissionDataCalculationId": "$PermissionDataCalculationId",
+            "SimulationPlaninngId": "$SimulationPlaninngId", "ManagerName": "$ManagerName", "Status": "$Status"
+        } },
+        { "$lookup": { "from": "BudgetCycle", "localField": "SimulationManagementId", "foreignField": "SimulationManagementId", "as": "BudgetCycle" } },
+        { "$unwind": { "path": "$BudgetCycle", "preserveNullAndEmptyArrays": true } },
+        { "$match": { "BudgetCycle.Active": true } },
+        { "$project": {
+            "_id": "$SimulationManagementId", "DateCreated": "$DateCreated", "DateUpdated": "$DateUpdated", "ContextId": "$ContextId",
+            "BudgetCycleId": "$BudgetCycle._id", "BudgetCycleName": "$BudgetCycle.Name", "CompanyGroupId": "$CompanyGroupId",
+            "SimulationManagementId": "$SimulationManagementId", "SimulationManagementName": "$SimulationManagementName",
+            "PermissionDataAccessId": "$PermissionDataAccessId", "PermissionDataCalculationId": "$PermissionDataCalculationId",
+            "SimulationPlaninngId": "$SimulationPlaninngId", "ManagerName": "$ManagerName", "Status": "$Status"
+        } },
+        { "$lookup": { "from": "BudgetAllocation", "localField": "BudgetCycleId", "foreignField": "BudgetCycleId", "as": "BudgetAllocation" } },
+        { "$unwind": "$BudgetAllocation" },
+        { "$lookup": { "from": "CostCenter", "localField": "BudgetAllocation.CostCenterEmployeeId", "foreignField": "_id", "as": "CostCenter" } },
+        { "$unwind": { "path": "$CostCenter", "preserveNullAndEmptyArrays": true } },
+        { "$match": { "CostCenter.Code": { "$in": { "$param": "CostCenterCodes" } } } }
+      ]
+    }
+  ]
+}

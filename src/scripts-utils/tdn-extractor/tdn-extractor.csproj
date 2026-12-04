@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Extrator de paginas do TDN (Confluence) para Markdown v2, usado pela skill
+       tdn-business-rules-extractor. Substitui os scripts Python da skill (RIC-276): o
+       backend do harness e .NET e o repositorio nao carrega mais Python.
+
+       Tres etapas, na mesma ordem dos scripts antigos:
+         extract   REST do Confluence -> dump JSON (schema_version 2, mesmo formato)
+         download  anexos de imagem -> assets/images/<slug-da-pagina>/
+         convert   dump -> .md v2 no envelope do template.md da skill
+
+       Framework-dependent de proposito: roda por 'dotnet run', e os testes em
+       tests/PeopleBudget.ScriptsUtils.TdnExtractor.UnitTests referenciam o projeto
+       direto, o que um executavel autocontido impediria. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>tdn-extractor</AssemblyName>
+    <RootNamespace>PeopleBudget.ScriptsUtils.TdnExtractor</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PeopleBudget.ScriptsUtils.TdnExtractor.UnitTests" />
+  </ItemGroup>
+
+</Project>

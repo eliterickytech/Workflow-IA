@@ -1,0 +1,215 @@
+# ============================================================================
+# HR PeopleBudget GitHub - .gitignore v4.0
+# Stack: .NET 9 / MAF + Frontend monitoramento estatico
+# ============================================================================
+
+# ---- .NET ------------------------------------------------------------------
+**/bin/
+**/obj/
+*.user
+*.suo
+.vs/
+TestResults/
+[Bb]in/
+[Oo]bj/
+**/*.cache
+
+# ---- Pacote distribuivel do desktop (dotnet publish -o src/desktop/publish) -
+src/desktop/publish/
+
+# ---- Frontend (monitoramento) ----------------------------------------------
+**/node_modules/
+**/dist/
+
+# ---- VS Code (nao versionar - config pessoal do workflow-ai) -----
+.vscode/
+
+# ---- Configuracao pessoal e arquivos gerados dos harnesses -----------------
+/.claude/
+/.codex/
+/.gemini/
+/.github/
+/.kiro/
+/.agents/
+
+# ---- Configuracao de MCP por harness (gerada pela Sincronizacao do Ambiente) ----
+# .vscode/mcp.json e .codex/config.toml ja caem nas regras acima.
+/.mcp.json
+
+# ---- Storage operacional (cache + temp: mcp_cache, tmp-*, seed-dataload) ----
+# Pasta operacional inteira, gitignored por convencao (AGENTS.md 6.4).
+storage/
+
+# ---- Outputs de atividade (spec/plan/tasks/progress/lessons por ISSUE) ------
+# Versionados APENAS os .md (memoria, licoes e artefatos textuais de atividade —
+# fonte FileToDb, a unica excecao a regra "o banco e a verdade"). Qualquer outra
+# extensao fica de fora: imagens, PDFs, scripts, dumps e binarios nao entram.
+# A negacao de diretorio (!data/**/) e obrigatoria — sem ela o git nao desce nas
+# subpastas e o !data/**/*.md nunca casa.
+data/**
+!data/**/
+!data/**/*.md
+
+# Excecao da excecao: copias de backup de .ai/ despejadas em out/ — duplicam a
+# base inteira, cuja verdade e o banco. Nao sobem mesmo sendo .md.
+data/**/backup/
+
+# Acervo por projeto: a verdade e o MONGO, nao o git. O conteudo chega a cada maquina
+# pelo catalog-sync recortado pelo projeto do usuario — quem trabalha no peoplebudget
+# nao materializa data/taf/. Versionar obrigaria todo mundo a carregar o acervo de
+# todos os produtos.
+#
+# ATENCAO a data/*/out/: hoje NAO existe caminho FileToDb para essa pasta. A
+# ActivityOutputsSyncFamily e DbToFile e le de SpecRefinement.Documents, que esta
+# null. Os artefatos de atividade nasceram no disco e nao tem copia no banco — por
+# isso continuam RASTREADOS, apesar destas regras, ate existir familia que os suba.
+data/hr-peoplebudget/
+data/taf/
+data/workflowai/
+
+# ---- Logs & runtime --------------------------------------------------------
+logs/
+*.log
+*.tmp
+*.temp
+
+# ---- Config local / segredos ----------------------------------------------
+.env
+.env.local
+config/config.local.json
+# Segredos empacotados no desktop (gerados do user-secrets; NUNCA commitar)
+appsettings.Secrets.json
+**/appsettings.Secrets.json
+!**/appsettings.Secrets.example.json
+
+
+# ---- Python legado (arquivado em docs/_archive/python-legacy/) -------------
+# Conservar enquanto venv/ existir localmente; remover quando o ambiente
+# Python for descomissionado da maquina dos devs.
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+.tox/
+htmlcov/
+venv/
+.venv/
+env/
+ENV/
+
+# ---- IDE / OS -------------------------------------------------------------
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/
+
+# ============================================================================
+# Fim .gitignore
+# ============================================================================
+
+# git worktrees por atividade (nao versionar)
+.claude/worktrees/
+
+# executaveis publicados dos utilitarios (build output, fontes ao lado)
+src/scripts-utils/**/*.exe
+
+# RIC-191: projecoes DbToFile do catalog sync — instrucoes e diagramas de
+# subprojeto sao regenerados do banco no boot da API e no Apply; o arquivo
+# fisico e descartavel e nao versiona (subpastas continuam versionadas:
+# pertencem a familia catalog-files, cuja verdade e o disco)
+.ai/*/stack/*/instructions/*.md
+.ai/*/stack/*/diagram/*.mmd
+
+# RIC-191 (virada catalog-files -> DbToFile): o banco e a verdade tambem para
+# agents, guardrails, instructions, mcp, tools, hooks, config das areas e o
+# texto de stack — os arquivos sao projecoes regeneradas no boot/Apply e a
+# ingestao de edicao manual e pelo Seed. Binarios (assets, notebooklm, imagens)
+# NAO estao no banco e continuam versionados.
+.ai/*/agents/
+.ai/*/guardrails/
+.ai/*/instructions/
+.ai/*/instructions-agents/
+.ai/*/mcp/
+.ai/*/tools/
+.ai/*/hooks/
+.ai/hooks/
+.ai/*/config.json
+.ai/*/INDEX.md
+.ai/*/stack/**/*.md
+.ai/*/stack/**/*.mmd
+.ai/*/stack/**/*.txt
+
+# Areas de produto por inteiro: as regras acima cobriam categoria a categoria e
+# deixavam passar tudo que nao tivesse regra propria (assets, binarios, pastas
+# novas como stack/business-tdn e stack/tech-tdn). O acervo de cada produto vive
+# no banco e chega pelo catalog-sync recortado pelo projeto do usuario.
+#
+# .ai/_shared/ NAO entra: e compartilhado entre projetos e continua versionado.
+# EXCETO .ai/_shared/skills/: desde a RIC-281 as skills sao projetadas POR PROJETO em
+# .ai/<slug>/skills/ (ja ignorado abaixo) e a pasta compartilhada deixou de existir. Os
+# arquivos auxiliares que viviam la (templates, referencias) viraram anexos da skill no
+# banco, com carga inicial em src/backend/PeopleBudget.Orchestrator.Migrations/Seed/skill-attachments/.
+.ai/_shared/skills/
+#
+# A forma e `/**` e nao `/` porque com a barra sozinha o git nem desce na pasta, e
+# as negacoes de binario abaixo nunca casariam.
+.ai/appmeurh/**
+.ai/dts/**
+.ai/hr-peoplebudget/**
+.ai/hr-platform/**
+.ai/rm/**
+.ai/taf/**
+.ai/workflowai/**
+
+# Binarios seguem VERSIONADOS: nao existe familia de sync para pdf/ps1/js, entao
+# nao chegam ao banco por caminho nenhum. Ignora-los daria copia unica em disco —
+# o mesmo motivo pelo qual data/*/out continua rastreado.
+# A negacao de diretorio e obrigatoria antes das de arquivo, senao o git para na
+# primeira pasta excluida e as regras seguintes nao sao avaliadas.
+# As negacoes sao por area, nunca `.ai/*/`: o curinga re-incluiria os diretorios de
+# _shared tambem, desfazendo as regras RIC-191 que ignoram agents/, guardrails/,
+# instructions/, mcp/ e tools/ de la.
+!.ai/appmeurh/**/
+!.ai/dts/**/
+!.ai/hr-peoplebudget/**/
+!.ai/rm/**/
+!.ai/taf/**/
+!.ai/workflowai/**/
+!.ai/appmeurh/**/*.pdf
+!.ai/appmeurh/**/*.ps1
+!.ai/appmeurh/**/*.js
+!.ai/dts/**/*.pdf
+!.ai/dts/**/*.ps1
+!.ai/dts/**/*.js
+!.ai/hr-peoplebudget/**/*.pdf
+!.ai/hr-peoplebudget/**/*.ps1
+!.ai/hr-peoplebudget/**/*.js
+!.ai/rm/**/*.pdf
+!.ai/rm/**/*.ps1
+!.ai/rm/**/*.js
+!.ai/taf/**/*.pdf
+!.ai/taf/**/*.ps1
+!.ai/taf/**/*.js
+!.ai/workflowai/**/*.pdf
+!.ai/workflowai/**/*.ps1
+!.ai/workflowai/**/*.js
+
+# Imagens das business-rules extraidas do TDN. Sao 1.318 arquivos e 161 MB — cem vezes
+# o texto que acompanham (1,4 MB em 414 .md) — e NAO entram em prompt nenhum: o agente
+# le o markdown, nunca o binario. Versiona-las inflava o clone para todo mundo em troca
+# de zero contexto. Ficam no disco de quem extraiu; quem precisar re-extrai pela skill
+# `tdn-business-rules-extractor`.
+.ai/*/stack/business-rules/**/assets/
+
+# AGENTS.md da raiz e PROJECAO do banco (renderizado por projeto pela Sincronizacao do Ambiente).
+# O modelo versionado vive em src/backend/PeopleBudget.Orchestrator.Migrations/Seed/AGENTS.template.md.
+/AGENTS.md
+
+# ---- Logs e snapshots do servidor MCP do Playwright (gerados em runtime) ----
+.playwright-mcp/

@@ -1,0 +1,44 @@
+{
+  "legacy": "PermissionDataAccess/script permissoes sem grupo cc.js",
+  "name": "Permissoes sem grupo de CC",
+  "description": "Lista as permissoes de dados ativas sem nenhum grupo de centro de custo e os usuarios do portal que as usam (por PermissionDataAccess ou PermissionDataCalculationId), concatenados com ' / '. Sem parametros. CSV: PermissionName, Persons.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [],
+  "steps": [
+    {
+      "id": "permissoes_sem_grupo_cc",
+      "kind": "aggregate",
+      "collection": "PermissionDataAccess",
+      "pipeline": [
+        { "$match": { "Active": true, "CostCenterGroups.Items": { "$size": 0 } } },
+        { "$lookup": {
+            "from": "Person",
+            "let": { "permissionId": "$_id" },
+            "pipeline": [
+              { "$match": { "$expr": { "$and": [
+                  { "$ne": ["$PortalUser", null] },
+                  { "$or": [
+                      { "$in": ["$$permissionId", { "$ifNull": ["$PortalUser.PermissionDataAccess", []] }] },
+                      { "$eq": ["$PortalUser.PermissionDataCalculationId", "$$permissionId"] }
+                  ] }
+              ] } } },
+              { "$project": { "_id": 0, "Name": 1 } }
+            ],
+            "as": "Persons"
+        } },
+        { "$sort": { "Name": 1 } },
+        { "$project": {
+            "_id": 0,
+            "PermissionName": "$Name",
+            "Persons": { "$reduce": {
+                "input": "$Persons.Name",
+                "initialValue": "",
+                "in": { "$concat": ["$$value", { "$cond": [{ "$eq": ["$$value", ""] }, "", " / "] }, "$$this"] }
+            } }
+        } }
+      ],
+      "columns": ["PermissionName", "Persons"]
+    }
+  ]
+}

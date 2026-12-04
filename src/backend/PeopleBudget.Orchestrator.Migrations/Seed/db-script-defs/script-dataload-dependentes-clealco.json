@@ -1,0 +1,42 @@
+{
+  "legacy": "Integration/script dataload dependentes clealco.js",
+  "name": "Dependentes com erro de integracao",
+  "description": "Lista os dependentes com erro de integracao com o HR Platform criados apos a data informada: le o id e o name do JSON do payload, agrupa por dependente (id) e traz o primeiro erro. Parametros: TenantId e data minima do erro (DateCreated maior que a data). CSV: PayloadId, Name, FirstError, ordenado por Name.",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "TenantId", "type": "guid", "required": true, "label": "Tenant" },
+    { "name": "DateCreatedFrom", "type": "date", "required": true, "label": "Erros criados apos (ex.: 2025-12-01)" }
+  ],
+  "steps": [
+    {
+      "id": "dependentes",
+      "kind": "aggregate",
+      "collection": "HRPlatformIntegrationError",
+      "pipeline": [
+        { "$match": {
+            "DateCreated": { "$gt": { "$param": "DateCreatedFrom" } },
+            "TenantId": { "$param": "TenantId" },
+            "EntityType": "Dependent"
+        } },
+        { "$addFields": { "idStart": { "$indexOfBytes": ["$IntegrationObject.Payload", "\"id\":\""] } } },
+        { "$addFields": { "idValueStart": { "$add": ["$idStart", { "$strLenBytes": "\"id\":\"" }] } } },
+        { "$addFields": { "idValueEnd": { "$indexOfBytes": ["$IntegrationObject.Payload", "\"", "$idValueStart"] } } },
+        { "$addFields": { "extractedId": { "$substrBytes": ["$IntegrationObject.Payload", "$idValueStart", { "$subtract": ["$idValueEnd", "$idValueStart"] }] } } },
+        { "$addFields": { "nameStart": { "$indexOfBytes": ["$IntegrationObject.Payload", "\"name\":\""] } } },
+        { "$addFields": { "nameValueStart": { "$add": ["$nameStart", { "$strLenBytes": "\"name\":\"" }] } } },
+        { "$addFields": { "nameValueEnd": { "$indexOfBytes": ["$IntegrationObject.Payload", "\"", "$nameValueStart"] } } },
+        { "$addFields": { "extractedName": { "$substrBytes": ["$IntegrationObject.Payload", "$nameValueStart", { "$subtract": ["$nameValueEnd", "$nameValueStart"] }] } } },
+        { "$group": { "_id": "$extractedId", "anyDoc": { "$first": "$$ROOT" }, "count": { "$sum": 1 } } },
+        { "$project": {
+            "_id": 0,
+            "PayloadId": "$_id",
+            "Name": "$anyDoc.extractedName",
+            "FirstError": { "$arrayElemAt": ["$anyDoc.ErrorList", 0] }
+        } },
+        { "$sort": { "Name": 1 } }
+      ],
+      "columns": ["PayloadId", "Name", "FirstError"]
+    }
+  ]
+}

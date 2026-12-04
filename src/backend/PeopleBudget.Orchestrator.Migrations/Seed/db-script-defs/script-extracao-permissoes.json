@@ -1,0 +1,436 @@
+{
+  "legacy": "PermissionDataAccess/script extracao permissoes.js",
+  "name": "Extracao de permissoes de dados",
+  "description": "Relatorio de todas as permissoes de dados ativas: usuarios do portal que usam cada uma (por PermissionDataAccess ou PermissionDataCalculationId) e tudo o que ela libera (grupos de empresa, empresas, estabelecimentos, areas, grupos de CC, codigos de CC, itens e classes), cada lista sem repeticao e concatenada com ' / '. Sem parametros. CSV com as colunas originais do script (Permissao, Usuarios, ..., Permitido visualizar todas as simulacoes dos gestores).",
+  "capabilities": [
+    "read",
+    "extraction"
+  ],
+  "environments": [
+    "dev",
+    "prod"
+  ],
+  "parameters": [],
+  "steps": [
+    {
+      "id": "extracao_permissoes",
+      "kind": "aggregate",
+      "collection": "PermissionDataAccess",
+      "pipeline": [
+        {
+          "$match": {
+            "Active": true
+          }
+        },
+        {
+          "$lookup": {
+            "from": "Person",
+            "let": {
+              "permissionId": "$_id"
+            },
+            "pipeline": [
+              {
+                "$match": {
+                  "$expr": {
+                    "$and": [
+                      {
+                        "$ne": [
+                          "$PortalUser",
+                          null
+                        ]
+                      },
+                      {
+                        "$or": [
+                          {
+                            "$in": [
+                              "$$permissionId",
+                              {
+                                "$ifNull": [
+                                  "$PortalUser.PermissionDataAccess",
+                                  []
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "$eq": [
+                              "$PortalUser.PermissionDataCalculationId",
+                              "$$permissionId"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "$project": {
+                  "_id": 0,
+                  "Name": 1
+                }
+              }
+            ],
+            "as": "Persons"
+          }
+        },
+        {
+          "$lookup": {
+            "from": "CompanyGroup",
+            "localField": "CompanyGroups.Items",
+            "foreignField": "_id",
+            "as": "CompanyGroupsLookup"
+          }
+        },
+        {
+          "$lookup": {
+            "from": "Employer",
+            "localField": "Employers.Items",
+            "foreignField": "_id",
+            "as": "EmployersLookup"
+          }
+        },
+        {
+          "$lookup": {
+            "from": "Establishment",
+            "localField": "Establishments.Items",
+            "foreignField": "_id",
+            "as": "EstablishmentsLookup"
+          }
+        },
+        {
+          "$lookup": {
+            "from": "Department",
+            "localField": "Departments.Items",
+            "foreignField": "_id",
+            "as": "DepartmentsLookup"
+          }
+        },
+        {
+          "$lookup": {
+            "from": "CostCenterGroup",
+            "localField": "CostCenterGroups.Items",
+            "foreignField": "_id",
+            "as": "CostCenterGroupsLookup"
+          }
+        },
+        {
+          "$lookup": {
+            "from": "CostCenter",
+            "localField": "CostCenters.Items",
+            "foreignField": "_id",
+            "as": "CostCentersLookup"
+          }
+        },
+        {
+          "$lookup": {
+            "from": "AccountingItem",
+            "localField": "AccountingItems.Items",
+            "foreignField": "_id",
+            "as": "AccountingItemsLookup"
+          }
+        },
+        {
+          "$lookup": {
+            "from": "ValueClass",
+            "localField": "ValueClass.Items",
+            "foreignField": "_id",
+            "as": "ValueClassLookup"
+          }
+        },
+        {
+          "$sort": {
+            "Name": 1
+          }
+        },
+        {
+          "$project": {
+            "_id": 0,
+            "Permissão": "$Name",
+            "Usuários": {
+              "$reduce": {
+                "input": {
+                  "$setUnion": [
+                    "$Persons.Name",
+                    []
+                  ]
+                },
+                "initialValue": "",
+                "in": {
+                  "$concat": [
+                    "$$value",
+                    {
+                      "$cond": [
+                        {
+                          "$eq": [
+                            "$$value",
+                            ""
+                          ]
+                        },
+                        "",
+                        " / "
+                      ]
+                    },
+                    "$$this"
+                  ]
+                }
+              }
+            },
+            "Grupos de Empresa": {
+              "$reduce": {
+                "input": {
+                  "$setUnion": [
+                    "$CompanyGroupsLookup.Name",
+                    []
+                  ]
+                },
+                "initialValue": "",
+                "in": {
+                  "$concat": [
+                    "$$value",
+                    {
+                      "$cond": [
+                        {
+                          "$eq": [
+                            "$$value",
+                            ""
+                          ]
+                        },
+                        "",
+                        " / "
+                      ]
+                    },
+                    "$$this"
+                  ]
+                }
+              }
+            },
+            "Empresas": {
+              "$reduce": {
+                "input": {
+                  "$setUnion": [
+                    "$EmployersLookup.LegalName",
+                    []
+                  ]
+                },
+                "initialValue": "",
+                "in": {
+                  "$concat": [
+                    "$$value",
+                    {
+                      "$cond": [
+                        {
+                          "$eq": [
+                            "$$value",
+                            ""
+                          ]
+                        },
+                        "",
+                        " / "
+                      ]
+                    },
+                    "$$this"
+                  ]
+                }
+              }
+            },
+            "Estabelecimentos": {
+              "$reduce": {
+                "input": {
+                  "$setUnion": [
+                    "$EstablishmentsLookup.LegalName",
+                    []
+                  ]
+                },
+                "initialValue": "",
+                "in": {
+                  "$concat": [
+                    "$$value",
+                    {
+                      "$cond": [
+                        {
+                          "$eq": [
+                            "$$value",
+                            ""
+                          ]
+                        },
+                        "",
+                        " / "
+                      ]
+                    },
+                    "$$this"
+                  ]
+                }
+              }
+            },
+            "Áreas": {
+              "$reduce": {
+                "input": {
+                  "$setUnion": [
+                    "$DepartmentsLookup.Name",
+                    []
+                  ]
+                },
+                "initialValue": "",
+                "in": {
+                  "$concat": [
+                    "$$value",
+                    {
+                      "$cond": [
+                        {
+                          "$eq": [
+                            "$$value",
+                            ""
+                          ]
+                        },
+                        "",
+                        " / "
+                      ]
+                    },
+                    "$$this"
+                  ]
+                }
+              }
+            },
+            "Grupos de centro de custo": {
+              "$reduce": {
+                "input": {
+                  "$setUnion": [
+                    "$CostCenterGroupsLookup.Name",
+                    []
+                  ]
+                },
+                "initialValue": "",
+                "in": {
+                  "$concat": [
+                    "$$value",
+                    {
+                      "$cond": [
+                        {
+                          "$eq": [
+                            "$$value",
+                            ""
+                          ]
+                        },
+                        "",
+                        " / "
+                      ]
+                    },
+                    "$$this"
+                  ]
+                }
+              }
+            },
+            "Centros de Custo": {
+              "$reduce": {
+                "input": {
+                  "$setUnion": [
+                    "$CostCentersLookup.Code",
+                    []
+                  ]
+                },
+                "initialValue": "",
+                "in": {
+                  "$concat": [
+                    "$$value",
+                    {
+                      "$cond": [
+                        {
+                          "$eq": [
+                            "$$value",
+                            ""
+                          ]
+                        },
+                        "",
+                        " / "
+                      ]
+                    },
+                    "$$this"
+                  ]
+                }
+              }
+            },
+            "Itens": {
+              "$reduce": {
+                "input": {
+                  "$setUnion": [
+                    "$AccountingItemsLookup.Number",
+                    []
+                  ]
+                },
+                "initialValue": "",
+                "in": {
+                  "$concat": [
+                    "$$value",
+                    {
+                      "$cond": [
+                        {
+                          "$eq": [
+                            "$$value",
+                            ""
+                          ]
+                        },
+                        "",
+                        " / "
+                      ]
+                    },
+                    "$$this"
+                  ]
+                }
+              }
+            },
+            "Classes": {
+              "$reduce": {
+                "input": {
+                  "$setUnion": [
+                    "$ValueClassLookup.Number",
+                    []
+                  ]
+                },
+                "initialValue": "",
+                "in": {
+                  "$concat": [
+                    "$$value",
+                    {
+                      "$cond": [
+                        {
+                          "$eq": [
+                            "$$value",
+                            ""
+                          ]
+                        },
+                        "",
+                        " / "
+                      ]
+                    },
+                    "$$this"
+                  ]
+                }
+              }
+            },
+            "Permitido visualizar todas as simulações dos gestores": {
+              "$cond": [
+                "$ViewAllSimulationManagements",
+                "Sim",
+                "Não"
+              ]
+            }
+          }
+        }
+      ],
+      "columns": [
+        "Permissão",
+        "Usuários",
+        "Grupos de Empresa",
+        "Empresas",
+        "Estabelecimentos",
+        "Áreas",
+        "Grupos de centro de custo",
+        "Centros de Custo",
+        "Itens",
+        "Classes",
+        "Permitido visualizar todas as simulações dos gestores"
+      ]
+    }
+  ]
+}

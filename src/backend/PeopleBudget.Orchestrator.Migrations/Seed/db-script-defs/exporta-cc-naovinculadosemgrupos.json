@@ -1,0 +1,42 @@
+{
+  "legacy": "CostCenter/Exporta_CC_NaoVinculadosEmGrupos.js",
+  "name": "Centros de custo sem grupo",
+  "description": "Centros de custo ativos do grupo de empresas sem nenhum vinculo ativo com grupo de centro de custo. CSV com Code, Name, EmployerName e EmployerIdentification (CNPJ mascarado).",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "CompanyGroupId", "type": "guid", "required": true, "label": "Grupo de empresas" }
+  ],
+  "steps": [
+    {
+      "id": "centros_sem_grupo",
+      "kind": "aggregate",
+      "collection": "CostCenter",
+      "pipeline": [
+        { "$match": { "Active": true, "CompanyGroupId": { "$param": "CompanyGroupId" } } },
+        { "$lookup": { "from": "Employer", "localField": "EmployerId", "foreignField": "_id", "as": "Employers" } },
+        { "$unwind": "$Employers" },
+        { "$lookup": {
+            "from": "CostCenterGroupCostCenter",
+            "let": { "ccId": "$_id" },
+            "pipeline": [
+              { "$match": { "$expr": { "$and": [
+                  { "$eq": ["$CostCenterId", "$$ccId"] },
+                  { "$eq": ["$Active", true] }
+              ] } } }
+            ],
+            "as": "groupLinks"
+        } },
+        { "$match": { "groupLinks": { "$size": 0 } } },
+        { "$project": {
+            "_id": 0,
+            "Code": 1,
+            "Name": 1,
+            "EmployerName": "$Employers.Name",
+            "EmployerIdentification": "$Employers.Identification.Masked"
+        } }
+      ],
+      "columns": ["Code", "Name", "EmployerName", "EmployerIdentification"]
+    }
+  ]
+}

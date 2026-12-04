@@ -1,0 +1,63 @@
+---
+name: code-review-quality-gate
+description: "Revisar frontend e backend pelo diff do PR, comprovar criterios de aceite, padroes e escopo necessario, recusar comentarios inline e salvar checklist com evidencias em data/{slug}/out/{ISSUE}/code-review.md. Use no parecer tecnico do CodeReviewer, com SonarQube opcional."
+---
+
+# Code review de frontend e backend
+
+## Entrada e escopo
+
+O CodeReviewer revisa todos os repositorios frontend e backend impactados. Obtenha a ISSUE e os criterios de aceite do tracker e do tecnico.md aprovado. Resolva os caminhos e padroes pelo contexto do projeto ativo, sem caminhos pessoais, tenant fixo ou variaveis de ambiente como fonte de contexto.
+
+Leia cada PR pelas tools de leitura do provedor configurado. Registre URL/ID, repositorio, branch de origem, destino, iteracao quando houver, SHA da origem e SHA/base usados no diff. Inspecione o diff integral: adicoes, exclusoes e renomeacoes, incluindo testes e configuracao. Paginacao ou diff truncado exige carregar o restante.
+
+Quando a tool nao devolver o patch, uma comparacao Git local so vale se os commits e a base forem confirmados contra a versao atual do PR. Registre essa correspondencia; nao use alteracoes unstaged, staged ou commits posteriores como evidencia da entrega do PR. Abra arquivos completos e callers relevantes para entender os trechos alterados, mantendo os achados ligados ao diff.
+
+PR inexistente, inacessivel, diff incompleto ou criterios indisponiveis: registre o que falta no arquivo e nao aprove. Nao substitua o PR pelo relato do implementador. Em atividade com varios PRs, revise todos e identifique o repositorio em cada evidencia.
+
+## Checklist com evidencia
+
+Crie data/{slug}/out/{ISSUE}/code-review.md usando o template code-reviewer.review-report injetado. Atualize o arquivo conforme validar os itens. Marque [x] somente no que foi efetivamente verificado e atendido, sempre com evidencia; deixe [ ] para pendencia, falha ou ausencia de evidencia. Nao aplicavel e um texto com justificativa, nunca um [x] de validacao ficticia.
+
+1. **Criterios de aceite:** transcreva cada criterio com seu identificador e origem. Crie um item individual por criterio, incluindo condicoes negativas, validacoes e fronteiras. Relacione arquivo:linha no diff, implementacao e evidencia de teste pertinente. Documento, TODO, mock isolado ou teste sem codigo correspondente nao comprovam implementacao. Nao aprove criterio parcial, ignorado ou sem evidencia.
+2. **Diff do PR:** registre que todos os arquivos foram inspecionados e relacione criterios aos trechos realmente entregues. Se a implementacao ja existir na base, cite a base e mostre como o diff preserva e integra esse comportamento; nao invente linha adicionada.
+3. **Padroes do sistema:** compare com instrucoes da stack e exemplos existentes do mesmo modulo, citando referencias concretas. Backend: contratos, validacoes, camadas, persistencia, seguranca, erros e async/cancelamento quando materiais. Frontend: componentes, estado, servicos, estilos, acessibilidade e padroes de testes pertinentes. Nao impor outro framework nem refatoracao cosmetica.
+4. **Somente codigo necessario:** ligue arquivos, metodos, dependencias e configuracoes introduzidos a um criterio ou necessidade tecnica demonstravel. Procure codigo morto, duplicacao, abstracoes especulativas, mudancas incidentais, dependencias sem uso e refatoracao fora do escopo. Testes, seguranca e tratamento de erros necessarios fazem parte da entrega. Nao sugerir remocao sem verificar callers e efeitos.
+5. **Nenhum comentario inline:** examine comentarios adicionados ou modificados no diff de frontend e backend: //, /* ... */, comentarios em templates e JSX, conforme a linguagem. No C#, siga PB0001: comentarios // e /* */ sao proibidos; documentacao de membros /// ou /** */ permitida nao e inline. Nas demais stacks, preserve somente documentacao estruturada permitida pelo projeto. Distinga comentario real de strings, URLs, regex e literais. Comentario inline encontrado vira pendencia com arquivo:linha; nao aprove enquanto permanecer. Codigo legado fora do diff e identificado separadamente, sem exigir limpeza indiscriminada.
+
+Para atividade somente frontend ou somente backend, justifique a outra camada como nao aplicavel. Em fullstack, valide ambas e os contratos entre elas. O parecer deve informar total de criterios, validados e pendentes, sem ocultar criterios nao atendidos.
+
+## Testes e SonarQube
+
+Avalie evidencias de build, testes e cobertura da area alterada conforme os gates do projeto. Diga quais testes foram executados e quais foram apenas inspecionados. Nao afirme execucao ou percentual sem resultado comprovavel.
+
+SonarQube e opcional. Servidor desativado, ausencia de URL/token ou indisponibilidade nao impedem aprovacao. Nao exigir execucao nem Quality Gate do Sonar para concluir a revisao. Quando utilizado, registrar resultados e limitacoes; achados confirmados seguem os criterios gerais de qualidade, sem substituir build, testes, revisao de codigo ou checklist.
+
+## Parecer e revisao posterior
+
+Registre achados com severidade, repositorio/arquivo:linha, evidencia, impacto e correcao objetiva. CRITICAL ou falha do gate: REPROVADO (veredito reprovado). Criterio incompleto, padrao violado, codigo extra injustificado, comentario inline ou evidencia obrigatoria ausente: NECESSITA AJUSTES (veredito ajustes). APROVADO (veredito aprovado) exige todos os itens obrigatorios atendidos, nenhum achado bloqueante e nenhuma pendencia material. LOW realmente nao bloqueante pode acompanhar a aprovacao.
+
+Antes de concluir, confira novamente os SHAs/iteracao do PR. Se mudaram, revise o novo diff e revalide os itens afetados; o parecer anterior nao aprova a nova versao. Acrescente ao arquivo o historico curto da rodada, SHAs e alteracao do parecer. Nao criar uma copia conflitante em pasta de results ou numerada por etapa.
+
+Salve o arquivo e confira sua existencia antes de encerrar. No MAF, entregue o Markdown do parecer como saida do passo, seguido apenas do bloco step-fields exigido com veredito; o executor grava o mesmo arquivo. Fora do MAF, use a ferramenta de escrita disponibilizada no workspace. Sem permissao ou diretorio de entregas, registre a falha e nao declare a entrega concluida. Nao alterar codigo, corrigir o PR ou publicar comentarios no provedor por conta propria.
+
+### Aprovacao humana do plan.md e escopo dos CAs
+Esta regra substitui a exigencia de conferir todos os CAs originais quando existe escopo parcial
+aprovado pelo humano. ExpertDeveloper: apos criar/ler o plan.md e definir os criterios no item 2,
+marque acceptance-plan com evidencia e consulte o retorno de checklist_check/checklist_get.
+Se acceptanceScope.approvedAt estiver vazio, PARE esta chamada e devolva um resumo do plano pronto
+para aprovacao humana. Nao implemente nem marque outros CAs, nao avalie o item 3 nem os seguintes.
+O runtime abre o gate apos o item 2, dentro da etapa. Este gate nao e o handoff para CodeReviewer.
+
+Somente o usuario humano escolhe os CAs no Portal e aprova o escopo. O gate registra o usuario,
+data, versao do plano e os IDs escolhidos. Se quatro de cinco CAs foram implementados e o humano
+aprovar esses quatro, somente eles entram na conferencia do diff do item 3 e nas revisoes seguintes.
+O quinto continua visivel e pendente, fora do escopo desta aprovacao. Nao o marque como sucesso,
+nao aplicavel ou entregue, e nao o retome automaticamente para tentar liberar a etapa.
+Se o humano incluir um CA ainda pendente na aprovacao, desenvolva-o e registre evidencia antes do diff.
+
+Na retomada, leia acceptanceScope.approvedCriterionIds e items.inApprovedScope em checklist_get e
+o plan.md sincronizado. Preserve o trabalho validado. Os gates de passagem entre agentes continuam
+obrigatorios. CodeReviewer e ProductOwnerFinal conferem o escopo que o humano aprovou, e preservam
+as pendencias excluidas nos resumos de entrega, PR e tracker. Nao declare toda a ISSUE atendida
+quando o humano aprovou somente parte dos CAs. Qualquer ampliacao de escopo exige nova decisao humana.

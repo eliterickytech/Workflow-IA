@@ -1,0 +1,94 @@
+---
+name: datadog-monitoring
+description: Monitorar o RH - Orcamento (HR PeopleBudget) em producao pelo MCP datadog, com o PAT do usuario cadastrado no Portal. Use para checar a saude do produto, investigar erro, lentidao, alerta ou incidente, ler o dashboard RH - Orcamento, consultar logs, metricas, traces/APM, monitores, SLOs e error tracking, e criar monitor (rascunho) ou notebook de investigacao.
+---
+
+# Monitoramento Datadog do RH - Orcamento
+
+O MCP `datadog` aponta para a organizacao de PRODUCAO no site US1 (app.datadoghq.com). A credencial e o
+PAT do proprio usuario, cadastrado em Configuracao pessoal > MCPs com token proprio > datadog; o gateway
+envia o token, voce nunca ve nem pede o valor. Sem token cadastrado, a tool falha com o aviso do Portal:
+oriente o usuario a cadastrar e pare.
+
+## Ponto de partida: o dashboard do projeto
+
+O dashboard oficial e **RH - Orcamento**, id `q7h-iad-mhu`
+(https://app.datadoghq.com/dashboard/q7h-iad-mhu/rh-oramento). Em toda atividade:
+
+1. `get_datadog_dashboard` com o id `q7h-iad-mhu`. Leia os widgets e anote o que define o projeto:
+   services (`service:`), ambiente (`env:`), hosts, metricas e monitores citados nas queries.
+2. Use exatamente esses filtros nas consultas seguintes. Nao invente service nem tag; se o dashboard nao
+   trouxer o filtro que voce precisa, confirme com `search_datadog_entities` ou pergunte ao usuario.
+
+Filtros do projeto (lidos do dashboard em 22/10/2026; se o dashboard mudar, ele prevalece):
+
+| Sinal | Filtro |
+|---|---|
+| Ambiente / cluster | `env:prd`, `cluster:gcp-prd` |
+| Kubernetes | `kube_namespace:(rh-peoplebudget OR rh-payroll-calculator)` |
+| Services (APM, logs, error tracking) | `service:(rh-peoplebudget-* OR rh-payroll-calculator-*)` |
+| Monitores | `tag:(RH-PEOPLEBUDGET OR RH-PAYROLL-CALCULATOR)` (11 monitores) |
+| RUM (Portal do produto) | `@application.id:2f15e5e4-3e2f-47b8-be28-5b06eb721efb` |
+| Filas Pub/Sub | `gcp.pubsub.subscription.num_undelivered_messages` com `project_id:tab1784-service-77-322963` (peoplebudget), `project_id:tab1784-service-82-322963` (payroll-calculator), `subscription_id:calculation-execute-sub-peoplebudget-*` (calculo) |
+| Banco | `mongodb.atlas.*` com `organizationname:hr_-_peoplebudget` / `clustername:rh-peoplebudget-production` |
+| Escala | `kubernetes_state.hpa.{min,max,current}_replicas` por `horizontalpodautoscaler` |
+
+Microservicos: portal-api, portal-query-api, worker-product, worker-platform, worker-formulator,
+worker-formulator-functions, worker-formulator-others, worker-formulator-turnovervacationcurve
+(namespace rh-peoplebudget) e formulator-execute (rh-payroll-calculator). Em traces, ignore os ruidos que o
+dashboard ja exclui: `502:Bad Gateway` e o pull do Pub/Sub (`/google.pubsub.v1.Subscriber/*Pull`).
+Fila alta durante calculo e esperada (o monitor "Indicacao de Inicio de Calculo" avisa e o HPA escala):
+so e problema se nao drenar.
+
+## Checagem de saude (pedido generico: "como esta o RH - Orcamento?")
+
+Janela padrao: ultima 1 hora, comparando com as ultimas 24 horas. Para cada item, uma linha com o numero.
+
+1. Monitores: `search_datadog_monitors` com os services/tags do dashboard; destaque os em Alert/Warn/No Data.
+2. Incidentes: `search_datadog_incidents` ativos ou das ultimas 24h.
+3. Erros: `search_datadog_error_tracking_issues` (novos e regressoes) e `search_datadog_logs` com
+   `status:error` nos services do projeto; agrupe por service e mensagem.
+4. APM: `apm_get_service_health` (quando disponivel) ou `aggregate_spans` para taxa de erro e p95 de
+   latencia por service; `apm_latency_bottleneck_summary` se houver lentidao.
+5. Infra: `get_datadog_metric` das metricas que o dashboard usa (CPU, memoria, fila, requisicoes).
+6. SLOs: `search_datadog_slos` dos services do projeto.
+
+Resposta: resumo de 3 a 6 linhas (verde/atencao/critico), depois a tabela por service, e os links do
+Datadog para cada achado. Sempre mostre a query usada, para o usuario conferir.
+
+## Investigacao (erro, lentidao, alerta especifico)
+
+- Comece pelo sinal informado (monitor, trace id, mensagem de erro, horario) e restrinja a janela.
+- Trace: `get_datadog_trace` / `search_datadog_spans` / `apm_query_trace`.
+- Logs: `search_datadog_logs` para amostras e `analyze_datadog_logs` para contagens por campo.
+- Correlacione com deploys e mudancas em `search_datadog_events`.
+- Relacione com o codigo do produto quando ajudar (repositorios hr-peoplebudget-*), sem alterar nada.
+- Conclua com: causa provavel, evidencias (links e queries), impacto (clientes/tenants, periodo) e
+  proximo passo sugerido.
+
+## Escrita permitida (so com pedido e confirmacao explicita do usuario)
+
+- `create_datadog_monitor`: valide antes com `validate_datadog_monitor`; o monitor nasce em RASCUNHO,
+  sem notificar ninguem. Mostre a definicao e peca confirmacao antes de criar.
+- `create_datadog_notebook` / `edit_datadog_notebook`: para registrar uma investigacao. Titulo com a
+  ISSUE quando houver (ex.: `RIC-123 - Investigacao lentidao exportacao`).
+- Nao ha tool para apagar ou alterar dashboard, error tracking ou regras de APM: o servidor foi cadastrado
+  sem elas. Se o usuario pedir, diga que deve ser feito no proprio Datadog.
+
+## Regras
+
+- Producao: so leitura, exceto o que esta em "Escrita permitida".
+- Nunca exponha token, chave ou dado pessoal de colaborador em resposta, arquivo ou comentario de Jira.
+- Datas e horarios em America/Sao_Paulo na resposta; nas queries, use a janela relativa (now-1h).
+- Achado critico (incidente ativo, monitor em Alert no core do produto): diga isso na primeira linha.
+
+## Extracao Datadog RUM no Portal
+
+A extracao da DRHOPERACAO-1183 esta em Scripts de Banco, chave
+`datadog.relatorio-acessos-trho`. Usa exclusivamente o MCP `datadog` do multiagente
+e o token pessoal cadastrado no banco. Nao use localStorage, cookies, variaveis
+de ambiente ou REST direto. Informe From e To com fuso horario; somente PROD,
+sem tenant MongoDB. Inclui somente acessos vinculados ao tenant TOTVS.
+O tenantId e o tenantName ficam na definicao do script no banco; contagem e busca
+usam o mesmo filtro. Eventos de outros tenants ou sem tenant identificado ficam fora.
+O CSV so conclui apos consumir os cursores e conferir a contagem total.

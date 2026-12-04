@@ -1,0 +1,181 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- WinExe = nao abre console preto ao iniciar (vs Exe).
+         net9.0-windows = WPF disponivel. -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- NotifyIcon (tray) so esta em System.Windows.Forms. Coexiste com WPF. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PeopleBudget.Orchestrator.Desktop</RootNamespace>
+    <AssemblyName>PeopleBudget.Orchestrator.Desktop</AssemblyName>
+    <StartupObject>PeopleBudget.Orchestrator.Desktop.Program</StartupObject>
+
+    <!-- Permite empacotar o launcher como single-file self-contained com
+         dotnet publish. As pastas backend/build e frontend/wwwroot ficam AO
+         LADO do exe (nao embutidas nele) por design. -->
+    <PublishSingleFile>false</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+
+    <!-- Destino padrao do publish e src/desktop/publish (dentro do projeto).
+         Excluir esse caminho dos globs implicitos do SDK evita erro de item
+         duplicado / reinclusao dos binarios publicados no build seguinte. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);publish\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!-- Backend sidecar: projeto e RID usados para publicar a API em
+       backend/build. Por padrao segue o RID do publish do Desktop; cai em
+       win-x64 quando nao ha RID (ex.: dotnet build / dotnet run). -->
+  <PropertyGroup>
+    <BackendProject>$(MSBuildThisFileDirectory)..\backend\PeopleBudget.Orchestrator.API\PeopleBudget.Orchestrator.API.csproj</BackendProject>
+    <BackendRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</BackendRid>
+    <BackendRid Condition="'$(BackendRid)' == ''">win-x64</BackendRid>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WebView2: roda o Portal Admin dentro da janela WPF. Edge Runtime ja
+         vem com Windows 10 1809+ / Windows 11. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+  </ItemGroup>
+
+  <!-- Fontes do frontend usados como Inputs pro build incremental (rebuilda
+       dist/ quando algo do front muda). A COPIA para frontend/wwwroot e feita
+       nos targets CopyFrontend* abaixo (nao via <None>), para nao depender do
+       cache de avaliacao do MSBuild. -->
+  <ItemGroup>
+    <_FrontendSource Include="..\frontend\src\**\*;..\frontend\public\**\*;..\frontend\index.html;..\frontend\package.json;..\frontend\package-lock.json;..\frontend\vite.config.*;..\frontend\tsconfig*.json"
+                     Exclude="..\frontend\dist\**;..\frontend\node_modules\**" />
+  </ItemGroup>
+
+  <!-- Fontes do backend usados como Inputs pro build incremental do sidecar:
+       so republica quando algo do backend muda. -->
+  <ItemGroup>
+    <_BackendSource Include="..\backend\**\*.cs;..\backend\**\*.csproj;..\backend\**\appsettings*.json"
+                    Exclude="..\backend\**\bin\**;..\backend\**\obj\**" />
+  </ItemGroup>
+
+  <!-- Rebuilda o frontend (npm run build) quando os fontes mudam. Incremental
+       por Inputs/Outputs: pega alteracoes do front sem rebuildar a cada build.
+       Se 'npm run build' falhar, o build do Desktop falha. -->
+  <Target Name="BuildFrontend" BeforeTargets="BeforeBuild"
+          Inputs="@(_FrontendSource)"
+          Outputs="..\frontend\dist\index.html">
+    <Message Importance="high" Text="==> Buildando frontend (npm run build)..." />
+    <Exec Command="npm --prefix ../frontend run build" />
+  </Target>
+
+  <!-- Copia o dist/ do frontend para frontend/wwwroot (output e publish). Feito
+       em TARGET, com o glob resolvido em tempo de EXECUCAO — imune ao cache de
+       avaliacao do MSBuild/build-server, que ja deixou o JS de fora do pacote.
+       Limpa a wwwroot antes para nao acumular assets de hash antigo. -->
+  <Target Name="CopyFrontendToOutput" AfterTargets="Build">
+    <ItemGroup>
+      <_FrontendDist Include="..\frontend\dist\**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(TargetDir)frontend\wwwroot" />
+    <Copy SourceFiles="@(_FrontendDist)"
+          DestinationFiles="@(_FrontendDist-&gt;'$(TargetDir)frontend\wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+
+  <Target Name="CopyFrontendToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_FrontendDistPub Include="..\frontend\dist\**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PublishDir)frontend\wwwroot" />
+    <Copy SourceFiles="@(_FrontendDistPub)"
+          DestinationFiles="@(_FrontendDistPub-&gt;'$(PublishDir)frontend\wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+
+  <!-- Publica a API como sidecar SELF-CONTAINED em backend/build/ (ao lado do
+       exe). Incremental: so roda quando o output esta ausente ou desatualizado
+       em relacao aos fontes do backend. Usado por dotnet build / dotnet run. -->
+  <Target Name="PublishBackendSidecar" AfterTargets="Build"
+          Condition="'$(SkipSidecar)' != 'true'"
+          Inputs="@(_BackendSource)"
+          Outputs="$(TargetDir)backend\build\PeopleBudget.Orchestrator.API.exe">
+    <Message Importance="high" Text="==> Publicando backend sidecar (self-contained, $(BackendRid)) em $(TargetDir)backend\build ..." />
+    <Exec Command="dotnet publish &quot;$(BackendProject)&quot; -c $(Configuration) -r $(BackendRid) --self-contained true -o &quot;$(TargetDir)backend\build&quot;" />
+  </Target>
+
+  <!-- No dotnet publish do Desktop, leva o sidecar ja publicado (TargetDir)
+       para o diretorio de publish, preservando a estrutura backend/build. -->
+  <Target Name="CopyBackendSidecarToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_SidecarPublished Include="$(TargetDir)backend\build\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_SidecarPublished)"
+          DestinationFiles="@(_SidecarPublished->'$(PublishDir)backend\build\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- Sidecars: ma-hooks (Native AOT em hooks/ - enforcement dos guardrails nas
+       sessoes CLI; o preflight materializa no workspace) e o worker de execucao.
+       Migrations FORA do pacote (decisao 30/07).
+
+       O pb-mcp saiu na RIC-253: as tools proprias ja eram atendidas em processo
+       dentro da API (RIC-205) e o executavel sobrevivia apenas como fallback stdio
+       que nenhuma CLI consumia. Publicar um binario a mais por pacote so mantinha
+       viva a classe de falha da RIC-180, em que o exe desatualizado tirava as
+       tools do ar sem aviso. -->
+  <PropertyGroup>
+    <HooksProject>$(MSBuildThisFileDirectory)..\backend\PeopleBudget.Orchestrator.Hooks\PeopleBudget.Orchestrator.Hooks.csproj</HooksProject>
+    <WorkerProject>$(MSBuildThisFileDirectory)..\backend\PeopleBudget.Orchestrator.Worker\PeopleBudget.Orchestrator.Worker.csproj</WorkerProject>
+  </PropertyGroup>
+
+  <!-- Worker de execucao como sidecar em backend/worker. Desde a RIC-119 a API
+       apenas ENFILEIRA: sem este processo o pacote sobe inteiro, o Portal navega
+       normalmente e nenhuma atividade sai da fila. Mesma forma do backend/build
+       (self-contained), porque roda na mesma maquina e precisa do key ring do
+       DataProtection e da sessao das CLIs do host. -->
+  <Target Name="PublishWorkerSidecar" AfterTargets="Build"
+          Condition="'$(SkipSidecar)' != 'true'"
+          Inputs="@(_BackendSource)"
+          Outputs="$(TargetDir)backend\worker\PeopleBudget.Orchestrator.Worker.exe">
+    <Message Importance="high" Text="==> Publicando worker sidecar (self-contained, $(BackendRid)) em $(TargetDir)backend\worker ..." />
+    <Exec Command="dotnet publish &quot;$(WorkerProject)&quot; -c $(Configuration) -r $(BackendRid) --self-contained true -o &quot;$(TargetDir)backend\worker&quot;" />
+  </Target>
+
+  <Target Name="CopyWorkerSidecarToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_WorkerSidecarPublished Include="$(TargetDir)backend\worker\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_WorkerSidecarPublished)"
+          DestinationFiles="@(_WorkerSidecarPublished->'$(PublishDir)backend\worker\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="PublishHooksSidecar" AfterTargets="Build"
+          Condition="'$(SkipSidecar)' != 'true'"
+          Inputs="@(_BackendSource)"
+          Outputs="$(TargetDir)hooks\ma-hooks.dll">
+    <Message Importance="high" Text="==> Publicando ma-hooks sidecar (Native AOT, $(BackendRid)) em $(TargetDir)hooks ..." />
+    <Exec Command="dotnet publish &quot;$(HooksProject)&quot; -c $(Configuration) -r $(BackendRid) -o &quot;$(TargetDir)hooks&quot;" />
+  </Target>
+
+  <Target Name="CopyHooksSidecarToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_HooksSidecarPublished Include="$(TargetDir)hooks\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_HooksSidecarPublished)"
+          DestinationFiles="@(_HooksSidecarPublished->'$(PublishDir)hooks\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- Provisiona o bootstrapper evergreen do WebView2 Runtime ao lado do exe. O
+       launcher instala nativamente (com permissao) ANTES de criar o WebView, quando
+       o runtime falta. Download best-effort: publish sem rede ainda conclui e o
+       launcher orienta a instalacao manual se o arquivo estiver ausente. -->
+  <Target Name="ProvisionWebView2Bootstrapper" AfterTargets="Publish">
+    <Message Importance="high" Text="==> Provisionando WebView2 bootstrapper em $(PublishDir) ..." />
+    <DownloadFile
+      Condition="!Exists('$(PublishDir)MicrosoftEdgeWebView2Setup.exe')"
+      SourceUrl="https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+      DestinationFolder="$(PublishDir)"
+      DestinationFileName="MicrosoftEdgeWebView2Setup.exe"
+      ContinueOnError="true" />
+  </Target>
+
+</Project>

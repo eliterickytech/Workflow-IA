@@ -1,0 +1,94 @@
+{
+  "legacy": "SimulationManagement/script_simulacao_gestor_curva_ferias_cc_item_classe.txt",
+  "name": "Simulacao gestor curva de ferias mes a mes",
+  "description": "Exporta a curva de ferias ativa das simulacoes de gestor informadas com o percentual mes a mes (so percentuais maiores que zero; mes sem percentual sai 0), agrupada por centro de custo, classe de valor e item contabil. Parametros: SimulationManagementIds e Months (meses da curva no formato gravado MM/AAAA, na ordem das colunas, ex.: 10/2025,11/2025,12/2025,01/2026,...,12/2026). CSV: SimulationManagerName, SimulationName, EmployerLegalName, CostCenterCode, ValueClassNumber, AccountingItemNumber e uma coluna por mes (rotulo sem zero a esquerda, ex.: 1/2026).",
+  "capabilities": ["read", "extraction"],
+  "environments": ["dev", "prod"],
+  "parameters": [
+    { "name": "SimulationManagementIds", "type": "guid[]", "required": true, "label": "Simulacoes de gestor" },
+    { "name": "Months", "type": "string[]", "required": true, "label": "Meses MM/AAAA (ex.: 10/2025,11/2025,...,12/2026)" }
+  ],
+  "steps": [
+    {
+      "id": "curva_ferias_mensal",
+      "kind": "aggregate",
+      "collection": "SimulationManagementVacationCurve",
+      "pipeline": [
+        { "$match": {
+            "Active": true,
+            "SimulationManagementId": { "$in": { "$param": "SimulationManagementIds" } }
+        } },
+        { "$unwind": "$Months" },
+        { "$match": { "Months.VacationPercentage": { "$gt": 0 } } },
+        { "$lookup": { "from": "CostCenter", "localField": "CostCenterId", "foreignField": "_id", "as": "CostCenter" } },
+        { "$unwind": { "path": "$CostCenter", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "Employer", "localField": "CostCenter.EmployerId", "foreignField": "_id", "as": "Employer" } },
+        { "$unwind": { "path": "$Employer", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "ValueClass", "localField": "ValueClassId", "foreignField": "_id", "as": "ValueClass" } },
+        { "$unwind": { "path": "$ValueClass", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "AccountingItem", "localField": "AccountingItemId", "foreignField": "_id", "as": "AccountingItem" } },
+        { "$unwind": { "path": "$AccountingItem", "preserveNullAndEmptyArrays": true } },
+        { "$lookup": { "from": "SimulationManagement", "localField": "SimulationManagementId", "foreignField": "_id", "as": "SimulationManagement" } },
+        { "$unwind": { "path": "$SimulationManagement", "preserveNullAndEmptyArrays": true } },
+        { "$group": {
+            "_id": {
+              "CostCenterId": "$CostCenterId",
+              "ValueClassId": "$ValueClassId",
+              "AccountingItemId": "$AccountingItemId",
+              "Month": "$Months.Month"
+            },
+            "EmployerLegalName": { "$first": "$Employer.LegalName" },
+            "CostCenterCode": { "$first": "$CostCenter.Code" },
+            "ValueClassNumber": { "$first": "$ValueClass.Number" },
+            "AccountingItemNumber": { "$first": "$AccountingItem.Number" },
+            "SimulationManagerName": { "$first": "$SimulationManagement.ManagerName" },
+            "SimulationName": { "$first": "$SimulationManagement.Name" },
+            "Percent": { "$first": "$Months.VacationPercentage" }
+        } },
+        { "$group": {
+            "_id": {
+              "CostCenterId": "$_id.CostCenterId",
+              "ValueClassId": "$_id.ValueClassId",
+              "AccountingItemId": "$_id.AccountingItemId"
+            },
+            "EmployerLegalName": { "$first": "$EmployerLegalName" },
+            "CostCenterCode": { "$first": "$CostCenterCode" },
+            "ValueClassNumber": { "$first": "$ValueClassNumber" },
+            "AccountingItemNumber": { "$first": "$AccountingItemNumber" },
+            "SimulationManagerName": { "$first": "$SimulationManagerName" },
+            "SimulationName": { "$first": "$SimulationName" },
+            "Percents": { "$addToSet": { "k": "$_id.Month", "v": "$Percent" } }
+        } },
+        { "$sort": { "SimulationManagerName": 1, "SimulationName": 1, "CostCenterCode": 1, "AccountingItemNumber": 1, "ValueClassNumber": 1 } },
+        { "$replaceWith": { "$mergeObjects": [
+            {
+              "SimulationManagerName": "$SimulationManagerName",
+              "SimulationName": "$SimulationName",
+              "EmployerLegalName": "$EmployerLegalName",
+              "CostCenterCode": "$CostCenterCode",
+              "ValueClassNumber": "$ValueClassNumber",
+              "AccountingItemNumber": "$AccountingItemNumber"
+            },
+            { "$arrayToObject": { "$map": {
+                "input": { "$param": "Months" },
+                "as": "m",
+                "in": {
+                  "k": { "$ltrim": { "input": "$$m", "chars": "0" } },
+                  "v": { "$ifNull": [
+                    { "$arrayElemAt": [
+                      { "$map": {
+                          "input": { "$filter": { "input": "$Percents", "as": "p", "cond": { "$eq": ["$$p.k", "$$m"] } } },
+                          "as": "f",
+                          "in": "$$f.v"
+                      } },
+                      0
+                    ] },
+                    0
+                  ] }
+                }
+            } } }
+        ] } }
+      ]
+    }
+  ]
+}

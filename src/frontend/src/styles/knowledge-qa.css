@@ -1,0 +1,201 @@
+/* Pergunte para IA (Q&A sobre a base de conhecimento / RAG) — RIC-20.
+   Classes kqa-* portadas do mock (Multi Agentes Orchestrator.html) + qa layout. */
+
+/* Coluna de altura cheia: a conversa (flex:1) empurra o composer para o
+   RODAPE da tela, como num chat — mesmo com poucas mensagens. */
+.kqa-wrap { display: flex; flex-direction: column; gap: 12px; height: calc(100vh - 210px); }
+.density-comfy .kqa-wrap { height: calc(100vh - 230px); }
+
+/* Barra de modos */
+.kqa-modes { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.kqa-modes-label { font-size: 10.5px; font-weight: 700; color: var(--fg3); text-transform: uppercase; letter-spacing: .04em; }
+.kqa-mode {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--border-strong); background: var(--card-bg); color: var(--fg2);
+  font-family: var(--font-sans); font-size: 11px; font-weight: 700;
+  padding: 6px 13px; border-radius: 500px; cursor: pointer; transition: .13s;
+}
+.kqa-mode:hover { border-color: var(--tt-primary); color: var(--tt-primary); }
+.kqa-mode.active { background: var(--brand-gradient); border-color: transparent; color: #fff; }
+
+/* Conversa */
+.kqa-thread { display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.kqa-empty { color: var(--fg3); font-size: 13px; text-align: center; padding: 44px 12px; margin: auto; }
+.kqa-empty i { display: block; font-size: 26px; margin-bottom: 10px; color: var(--tt-primary); }
+
+.kqa-msg { display: flex; gap: 10px; align-items: flex-start; }
+.kqa-msg.user { justify-content: flex-end; }
+.kqa-ava { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex: 0 0 auto; }
+.kqa-ava.bot { background: var(--brand-gradient); color: #fff; }
+.kqa-ava.user { background: var(--silver); color: var(--fg2); border: 1px solid var(--border); }
+.kqa-bubble { border: 1px solid var(--border); background: var(--card-bg); border-radius: 12px; padding: 12px 14px; max-width: 82%; font-size: 13px; line-height: 1.55; color: var(--fg2); }
+.kqa-msg.user .kqa-bubble { background: var(--silver); }
+/* Resposta renderizada (markdown -> HTML). Os h2 dos templates (Resposta,
+   Detalhes, Exemplos, Objetivo, Passos, Resultado esperado) viram cabecalhos
+   de secao compactos, nao títulos gigantes dentro do balao. */
+.kqa-answer { word-break: break-word; color: var(--fg1); }
+.kqa-answer > *:first-child { margin-top: 0 !important; }
+.kqa-answer > *:last-child { margin-bottom: 0 !important; }
+.kqa-answer h1, .kqa-answer h2 {
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--tt-primary); margin: 14px 0 6px; padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.kqa-answer h1:first-child, .kqa-answer h2:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+.theme-dark .kqa-answer h1, .theme-dark .kqa-answer h2 { color: #4dd2ee; }
+.kqa-answer h3 { font-size: 12.5px; font-weight: 700; color: var(--fg1); margin: 12px 0 5px; }
+.kqa-answer h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--fg2); margin: 10px 0 4px; }
+.kqa-answer p { margin: 6px 0; }
+.kqa-answer ul, .kqa-answer ol { margin: 6px 0; padding-left: 20px; }
+.kqa-answer li { margin: 4px 0; }
+.kqa-answer ol li::marker { font-weight: 700; color: var(--tt-primary); }
+.kqa-answer code { background: var(--silver); padding: 1px 6px; border-radius: 4px; font-size: 11.5px; color: var(--st-failed); font-family: var(--font-mono); }
+.kqa-answer pre { background: #12171b; color: #cdd5dd; padding: 10px 12px; border-radius: 8px; overflow: auto; margin: 8px 0; font-size: 11.5px; line-height: 1.6; }
+.kqa-answer pre code { background: none; color: inherit; padding: 0; }
+.kqa-answer hr { border: none; border-top: 1px dashed var(--border); margin: 12px 0; }
+.kqa-answer strong { color: var(--fg1); font-weight: 700; }
+.kqa-answer a { color: var(--tt-primary); }
+
+/* Layout do template HTML (result/details.html): secoes com titulo + subtitulo */
+.kqa-answer .qa-sec { margin: 0 0 14px; }
+.kqa-answer .qa-sec:last-child { margin-bottom: 0; }
+.kqa-answer .qa-title {
+  font-size: 13px; font-weight: 800; color: var(--fg1);
+  text-transform: none; letter-spacing: 0;
+  margin: 0 0 1px; padding-top: 0; border-top: none;
+}
+.kqa-answer .qa-sec + .qa-sec { border-top: 1px dashed var(--border); padding-top: 12px; }
+.kqa-answer .qa-sub {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--tt-primary); margin: 0 0 7px;
+}
+.theme-dark .kqa-answer .qa-sub { color: #4dd2ee; }
+
+/* Citacao [n] -> chip sobrescrito, casa com a numeracao dos chips de fonte */
+.kqa-answer .md-cite {
+  display: inline-block; vertical-align: super; line-height: 1;
+  font-size: 9px; font-weight: 800; font-family: var(--font-mono);
+  color: var(--tt-primary-deep); background: var(--tt-primary-soft);
+  border-radius: 4px; padding: 1px 4px; margin: 0 1px;
+}
+.theme-dark .kqa-answer .md-cite { background: rgba(12,154,190,.22); color: #4dd2ee; }
+
+/* Fontes */
+.kqa-sources { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.kqa-sources-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--fg3); }
+.kqa-sources-label i { color: var(--tt-primary); margin-right: 4px; }
+.kqa-source { font-family: var(--font-mono); font-size: 10.5px; color: var(--fg2); background: var(--silver); border: 1px solid var(--border); border-radius: 500px; padding: 2px 10px; cursor: default; }
+
+/* Estado sem resposta */
+.kqa-nf { border-color: color-mix(in srgb, var(--st-retry) 40%, transparent) !important; }
+.kqa-nf-head { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--st-retry); margin-bottom: 7px; }
+.kqa-nf-head i { margin-right: 5px; }
+
+/* Composer */
+.kqa-composer { display: flex; gap: 8px; align-items: flex-end; border-top: 1px solid var(--border); padding-top: 12px; }
+.kqa-composer textarea { flex: 1; resize: vertical; min-height: 44px; max-height: 160px; font-family: var(--font-sans); }
+
+/* ── Modo Base de dados (RIC-229) ───────────────────────────────────────────
+   O link "Veja a consulta" e o modal existem para o usuario poder conferir de
+   onde saiu o numero. Sem isso, a diferenca entre 21 (todos) e 19 (so os ativos)
+   fica invisivel. Cores sempre por variavel de tema — nunca literal. */
+.kqa-query-link {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+  background: none; border: none; padding: 0; cursor: pointer;
+  font-family: var(--font-sans); font-size: 11.5px; font-weight: 700;
+  color: var(--tt-primary); text-decoration: underline; text-underline-offset: 3px;
+}
+.kqa-query-link:hover { color: var(--tt-primary-deep); }
+
+
+.kqa-modal-db { display: flex; align-items: center; gap: 9px; padding: 10px 16px; background: var(--silver); border-bottom: 1px solid var(--border); }
+.kqa-modal-db-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--fg3); }
+.kqa-modal-db code { font-family: var(--font-mono); font-size: 11px; color: var(--fg2); }
+
+.kqa-query { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.kqa-query.erro { border-color: color-mix(in srgb, var(--st-retry) 45%, transparent); }
+.kqa-query-head { display: flex; align-items: center; gap: 10px; padding: 8px 11px; background: var(--silver); }
+.kqa-query-step { font-size: 11px; font-weight: 800; color: var(--fg3); }
+.kqa-query-outcome { flex: 1; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--fg1); }
+.kqa-query.erro .kqa-query-outcome { color: var(--st-retry); }
+.kqa-query-code {
+  margin: 0; padding: 11px; overflow-x: auto; white-space: pre;
+  font-family: var(--font-mono); font-size: 11.5px; line-height: 1.6; color: var(--fg2);
+}
+.kqa-modal-foot { padding: 11px 16px; border-top: 1px solid var(--border); font-size: 11px; color: var(--fg3); }
+
+/* O bloco da consulta agora vem indentado e pode ser longo: quebrar em vez de
+   estourar a largura do modal (o filtro com data virava uma tira ilegivel). */
+.kqa-query-code { white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow-y: auto; }
+
+/* Cronometro do "Consultando…" (RIC-229): uma pergunta que le codigo-fonte passa de
+   100s; sem contador o usuario nao distingue demorando de travado. */
+.kqa-loading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.kqa-elapsed { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--tt-primary); white-space: nowrap; }
+/* Tempo FINAL: fica ao lado da bolha depois que a resposta chega, e nunca sai da tela.
+   Discreto de proposito — e referencia para comparar perguntas, nao informacao principal. */
+.kqa-elapsed-final { align-self: flex-end; color: var(--fg3); font-weight: 600; opacity: .85; padding-bottom: 2px; }
+.kqa-elapsed-final i { margin-right: 3px; }
+
+/* Apagar a troca. Fica discreto ate o hover na mensagem: e uma acao destrutiva e nao
+   deve competir com a leitura. */
+.kqa-remove {
+  align-self: center; border: none; background: none; cursor: pointer; padding: 4px 6px;
+  color: var(--fg3); font-size: 11px; transition: color .12s ease;
+}
+.kqa-msg:hover .kqa-remove {
+  align-self: center; border: none; background: none; cursor: pointer; padding: 4px 6px;
+  color: var(--fg3); font-size: 11px; transition: color .12s ease;
+}
+.kqa-remove:hover { color: var(--st-retry); }
+.kqa-remove:focus-visible { outline: 1px solid var(--tt-primary); border-radius: 4px; }
+.kqa-remove:disabled { opacity: .35; cursor: default; }
+
+/* Bloco alternativo do modal: a mesma consulta com o enum resolvido no proprio Mongo.
+   Separado do executado de proposito — nao pode passar por consulta que rodou. */
+.kqa-query-alt { border-top: 1px solid var(--border); }
+.kqa-query-alt .kqa-query-outcome { font-family: var(--font-sans); font-size: 10.5px; font-weight: 700; color: var(--fg3); text-transform: uppercase; letter-spacing: .03em; }
+/* Amostra do "Veja o script" (RIC-229): os documentos que o filtro alcanca. E o que
+   deixa o usuario conferir QUAIS registros o update pegaria, nao so quantos. */
+.kqa-sample-scroll { overflow-x: auto; max-height: 260px; overflow-y: auto; }
+.kqa-sample { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.kqa-sample th, .kqa-sample td {
+  padding: 6px 10px; text-align: left; white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.kqa-sample th { background: var(--silver); color: var(--fg3); font-weight: 700; }
+.kqa-sample td { font-family: var(--font-mono); color: var(--fg2); }
+.kqa-sample tr:last-child td { border-bottom: none; }
+
+/* ── Comparativo Vetorial x BM25 ────────────────────────────────────────────
+   Duas colunas lado a lado (empilham no celular), faixa de metricas e voto. O balao
+   ocupa a largura toda: comparar exige ver as duas respostas sem rolar de lado. */
+.kqa-cmp { max-width: 100%; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.kqa-cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kqa-cmp-col { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.kqa-cmp-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
+.kqa-cmp-title { flex: 1; font-size: 12px; font-weight: 800; color: var(--fg1); }
+.kqa-cmp-title i { color: var(--tt-primary); margin-right: 4px; }
+.kqa-cmp-reason { font-size: 12px; color: var(--fg3); }
+.kqa-cmp-reason i { color: var(--st-retry); margin-right: 4px; }
+.kqa-cmp-score { font-weight: 700; color: var(--tt-primary); margin-left: 4px; }
+.kqa-cmp-metrics { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 11.5px; color: var(--fg2); background: var(--silver); border-radius: 8px; padding: 8px 12px; }
+.kqa-cmp-metrics b { color: var(--fg1); }
+.kqa-cmp-vote { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.kqa-cmp-vote .kqa-mode:disabled { opacity: .55; cursor: default; }
+
+/* Placar acumulado + comparativo no conjunto de referencia. Rola sozinho para nao
+   espremer a conversa quando a tabela do golden set aparece. */
+.kqa-cmp-board { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border); background: var(--card-bg); border-radius: 10px; padding: 9px 12px; max-height: 40vh; overflow-y: auto; flex: 0 0 auto; }
+.kqa-cmp-board-title { font-size: 11px; font-weight: 800; color: var(--fg1); text-transform: uppercase; letter-spacing: .04em; }
+.kqa-cmp-board-title i { color: var(--st-retry); margin-right: 5px; }
+.kqa-cmp-score-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 11.5px; color: var(--fg2); }
+.kqa-cmp-score-line b { color: var(--fg1); }
+.kqa-cmp-muted { font-size: 11px; color: var(--fg3); }
+.kqa-cmp-golden { display: flex; flex-direction: column; gap: 8px; border-top: 1px dashed var(--border); padding-top: 8px; }
+.kqa-cmp-golden-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.kqa-cmp-golden-scroll { overflow-x: auto; display: flex; flex-direction: column; gap: 6px; }
+
+@media (max-width: 760px) {
+  .kqa-cmp-grid { grid-template-columns: 1fr; }
+}

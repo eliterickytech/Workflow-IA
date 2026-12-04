@@ -1,0 +1,92 @@
+---
+name: weekly-leader-report
+description: "Gerar relatorio semanal de atividades para a lider direta, com as issues do Jira trabalhadas pelo usuario na semana (segunda a sexta): atividades, tempo apontado, tarefas em andamento e impedimentos. Use toda sexta-feira ou quando o usuario pedir 'relatorio semanal', 'report da semana', 'enviar para a lider' ou similar. Os dados vem da tool jira_weekly_report do servidor MCP orchestrator, com a credencial do usuario no Portal, e o layout vem do template.md da skill."
+---
+
+# Goal
+
+Toda sexta-feira (ou sob demanda), produzir o relatorio executivo das atividades do usuario na semana, pronto para envio a lider direta.
+
+## Arquivos da skill
+
+```
+.ai/<slug>/skills/weekly-leader-report/
+  SKILL.md       # esta documentacao
+  template.md    # layout do relatorio, com placeholders {chave}
+```
+
+A coleta e a renderizacao rodam no orquestrador, na tool `jira_weekly_report` do servidor MCP `orchestrator` (no Claude Code: `mcp__peoplebudget__orchestrator__jira_weekly_report`). A credencial do Jira e a do usuario, cadastrada em Configuracao pessoal > Integracoes. Nada e lido do ambiente da maquina.
+
+## Conteudo do relatorio
+
+1. **Atividades realizadas na semana**, cada uma com link para o Jira.
+2. **Tempo gasto**: soma das horas apontadas pelo usuario em cada issue, dentro do periodo.
+3. **Tarefas atuais (em andamento)**: issues atribuidas e ainda nao resolvidas.
+4. **Impedimentos**: issues com label `impedimento`/`blocked`/`impediment` ou com flag.
+
+## Fluxo do agente
+
+1. Confirmar com o usuario, ou assumir os padroes se ele disser so "monta o relatorio":
+   - periodo (padrao: segunda a sexta da semana corrente);
+   - nome da lider (padrao: "Lider Direta").
+2. Ler o `template.md` da pasta da skill.
+3. Chamar `jira_weekly_report` com:
+
+   | Parametro | Valor |
+   |-----------|-------|
+   | `start` | inicio `yyyy-MM-dd` (omitir para a semana corrente) |
+   | `end` | fim `yyyy-MM-dd` (omitir para a semana corrente) |
+   | `leader` | nome da lider |
+   | `template` | conteudo do `template.md`, sem alteracao |
+
+4. Gravar o campo `markdown` da resposta, sem editar, em `docs/weekly-reports/<fileName>` (`fileName` vem na resposta: `<AAAA>-W<semana>-<usuario>.md`).
+5. Mostrar no chat:
+   - o caminho do arquivo (link clicavel);
+   - o resumo: `activities` atividades, `totalTime` de tempo total, `inProgress` em andamento, `impediments` impedimentos;
+   - o Markdown completo, pronto para copiar.
+
+## Como a tool calcula
+
+- Usuario: o dono da credencial no Jira (`/myself`); nao pergunte login.
+- Periodo padrao: segunda 00:00 a sexta 23:59 da semana corrente, em BRT.
+- Atividades: `(worklogAuthor = <usuario> AND worklogDate no periodo) OR (assignee = <usuario> AND updated no periodo)`.
+- Tempo: soma de `timeSpentSeconds` dos apontamentos do usuario com `started` no periodo.
+- Em andamento: `assignee = currentUser() AND statusCategory = "In Progress" AND resolution = Unresolved`.
+- Impedimentos: `assignee = currentUser() AND (labels in ("impedimento","blocked","impediment") OR flagged is not EMPTY) AND resolution = Unresolved`.
+
+## Template
+
+O `template.md` usa placeholders `{chave}`, substituidos pela tool num unico passe:
+
+| Placeholder | Conteudo |
+|-------------|----------|
+| `{periodo_inicio}` | Data inicio `DD/MM/AAAA` |
+| `{periodo_fim}` | Data fim `DD/MM/AAAA` |
+| `{display}` | Nome de exibicao do usuario |
+| `{user}` | Usuario no Jira |
+| `{lider}` | Nome da lider |
+| `{data_envio}` | Data de envio (sexta) |
+| `{tabela_atividades}` | Linhas da tabela de atividades em Markdown |
+| `{total_atividades}` | Quantidade de atividades |
+| `{total_tempo}` | Tempo total no formato `Xh Ym` |
+| `{lista_em_andamento}` | Lista de tarefas em andamento |
+| `{lista_impedimentos}` | Lista de impedimentos |
+| `{timestamp}` | `DD/MM/AAAA HH:MM` da geracao |
+
+Para mudar o layout, edite so o `template.md` no Portal. O codigo da tool nao muda.
+
+## Erros
+
+| Mensagem da tool | O que fazer |
+|------------------|-------------|
+| "Integracao com o Jira nao configurada para o seu usuario" | Pedir o cadastro de host e PAT em Configuracao pessoal > Integracoes |
+| "recusou a sua credencial (HTTP 401)" | PAT vencido: renovar em Configuracao pessoal > Integracoes |
+| Tool `jira_weekly_report` ausente | O projeto nao usa o Jira como rastreador; avise e pare |
+
+## Regras
+
+- Dados do Jira so pela tool `jira_weekly_report`. Nunca chame a REST do Jira nem leia `JIRA_HOST`/`JIRA_API_TOKEN`.
+- Nunca invente tempo: sem apontamento, a tool ja escreve `Sem apontamento`.
+- Nunca invente impedimento: sem nenhum, a tool ja escreve `Sem impedimentos no periodo`.
+- Nao acrescente issue que o usuario nao tocou na semana.
+- Idioma: portugues (pt-BR). Tempo no formato `Xh Ym`.
